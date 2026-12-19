@@ -314,7 +314,7 @@ def change_view(target):
         guide_view=sideshow.panel(inside,inventory_area,lambda:change_view('test'))
     if target=='guide':
         import catalog
-        guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0),inventory_window is None)
+        guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0))
     if target=='souvenirs':
         import souvenirs
         guide_view=souvenirs.panel(inside,lambda:getattr(inventory_window,'selected_hero',0))

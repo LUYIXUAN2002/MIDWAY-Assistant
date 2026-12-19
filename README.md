@@ -1,12 +1,12 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03k
+# MIDWAY Assistant / 迷乱奇境助手 1.03l
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03j/MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03k/MIDWAY-Assistant-1.03k-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
-**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03j/MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip)**
+**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03k/MIDWAY-Assistant-1.03k-All-You-Can-Eat-Windows-x64.zip)**
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03j/MIDWAY-Assistant-1.03j-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03k/MIDWAY-Assistant-1.03k-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
 
-**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03j/MIDWAY-Assistant-1.03j-Windows.zip)**
+**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03k/MIDWAY-Assistant-1.03k-Windows.zip)**
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
 
@@ -21,9 +21,9 @@
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03k once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03l once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03k**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03l**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -31,9 +31,9 @@
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03k. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03l. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03k，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03l，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -98,6 +98,12 @@ Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://d
 
 ## Live inventory / 实时背包
 
+**Shop hints (experimental) / 商店提示（测试中）**
+
+With Items running, hover near the center of a shop icon for two scans. Green means the last missing component, amber means it pairs with a held part, blue means a recipe component or unconfirmed hero. STOP means no matching recipe for this hero. Check gold and scrolls separately. Recognition samples a small area around the pointer above the HUD and can miss icons or match similar artwork outside the shop. It does not buy items.
+
+打开背包识别，将鼠标停在商店图标中央等待两次扫描。绿灯表示最后一件配件，黄灯表示可与背包搭配，蓝灯表示古董配件或英雄尚未确认。STOP 表示当前英雄没有对应古董配方。金币与卷轴需自行确认。仅识别底部界面上方的鼠标周边小区域，可能漏识别或误识别商店外的相似图案，不会自动购买。
+
 Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms and confirms changes after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
 
 请使用默认底部界面。程序每 250 毫秒检查六格主物品栏，连续两次识别一致才更新。优先使用指定选区，否则跟随 Dota 2 窗口或使用所在显示器。浏览器回放请使用全屏。
@@ -111,6 +117,12 @@ Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms 
 | Icons / 图标 | Downloaded reference icons. Steam supplies 60 templates and extra item images. Dagon 5 and Devil’s Will share artwork. Missing icons still allow manual entry. | 已下载的参考图标数。程序从 Steam 获取 60 个模板和其他物品图片。Dagon 5 和 Devil’s Will 共用图标，请按名称区分。图片缺失时可手动输入。 |
 
 ## Antiques / 古董图鉴
+
+Choose a hero or Antique from the three-column grid. Expand **Details** to read the effect or upgrade path. Icon files are cached from Steam and the Vermillion Robe image from Dota Counter Pick. Names work offline.
+
+点击英雄或古董按钮，在三列图标中选择。展开**详情**查看效果或升级方向。图标从 Steam 缓存，朱红长袍图标来自 Dota Counter Pick。离线时仍显示名称。
+
+[Effects / 效果参考](https://midwaymadness.org/antiques) · [Shrine Codex / 技能参考](https://shrinecodex.com/midway-of-madness/antiques)
 
 Search by hero, item or ingredient in either language. Select one route per branch and check off purchases. Costs include recipe scrolls. The panel uses the current hero when opened. Click **Open in browser** to read **Antiques.html** without Python. Its text works offline, images load from Steam, and refreshing clears check marks.
 

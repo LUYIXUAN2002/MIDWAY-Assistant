@@ -305,6 +305,8 @@ def panel(root,game):
     def toggle():
         nonlocal paused
         paused=not paused
+        show_hint()
+        hover.previous=0
         pause.config(text='Resume 继续' if paused else 'Pause 暂停')
         if not paused and loading:status.config(text='Loading icons • 正在加载图标')
     pause=btn(controls,'Pause 暂停',toggle)
@@ -312,6 +314,13 @@ def panel(root,game):
         pins.clear()
         refresh()
     btn(controls,'Unpin 取消锁定',clear)
+    import shop
+    hover=shop.Hover()
+    hint=line('Shop • Hover over an icon / 商店 · 鼠标悬停在物品图标中央',MUTED)
+    def show_hint(item=0):
+        slots=[pins[j][0] if j in pins else i for j,i in enumerate(watch.slots)]
+        color,text=shop.message(item,slots,w.selected_hero) or (MUTED,'Shop • Hover over an icon / 商店 · 鼠标悬停在物品图标中央')
+        hint.config(text=text,fg=color)
     heading=line('',WHITE)
     cards=[]
     for _ in range(3):
@@ -340,7 +349,9 @@ def panel(root,game):
             if pins[j][1]!=watch.slots[j]:pins.pop(j)
         slots=[pins[j][0] if j in pins else i for j,i in enumerate(watch.slots)]
         key=(tuple(slots),w.selected_hero,automatic)
-        if key!=last:page=0
+        if key!=last:
+            page=0
+            show_hint()
         last=key
         for j,i in enumerate(slots):
             item_image=photo(i,24) or thumbs[j] or empty
@@ -358,7 +369,9 @@ def panel(root,game):
                 for band,strip,lab in c:band.pack_forget()
                 continue
             score,i,missing,fee,held=matches[idx]
-            title='➜  '+name(i)
+            light='● ' if w.selected_hero else '○ '
+            title=light+name(i)
+            c[0][2].config(fg=('#FFD064' if missing else '#78F1AE') if w.selected_hero else WHITE)
             own='✓  '+describe(held)
             need='+  '+describe(missing) if missing else 'Parts complete / 配件齐全'
             if fee:need+=f'   •   Scrolls / 卷轴 {fee:,} G'
@@ -385,6 +398,7 @@ def panel(root,game):
             try:
                 view=game()
                 if view is None:
+                    show_hint()
                     status.config(text='Dota minimized / 游戏最小化')
                     w.after(300,tick)
                     return
@@ -392,6 +406,13 @@ def panel(root,game):
                     if automatic:
                         head=grab.grab(hero_reader.hud_box(view))
                         detect_hero(Image.frombytes('RGB',head.size,head.rgb))
+                    hovered=0
+                    if bank.ids and w.winfo_viewable():
+                        try:
+                            point=w.winfo_pointerxy()
+                            if w.winfo_containing(*point) is None:hovered=hover.read(grab,view,point,bank)
+                            else:hover.previous=0
+                        except Exception:hover.previous=0
                     screen=grab.grab(capture_area(view))
                     raw=Image.frombytes('RGB',screen.size,screen.rgb)
                 frame,area=aligned(raw,view)
@@ -405,9 +426,11 @@ def panel(root,game):
                         if not new[j] and j not in pins:
                             buttons[j].config(image=thumbs[j])
                 if new!=old or moved:refresh()
+                show_hint(hovered)
                 info='Loading / 加载中' if loading else f'Icons 图标 {len(bank.ids)}/{len(ICONS)}'
                 status.config(text=f'Matched 已匹配 {sum(bool(i) for i in new)}/6   •   '+info)
             except Exception:
+                show_hint()
                 status.config(text='Retrying screen capture / 正在重试截屏')
                 watch=AutoWatch()
                 pins.clear()

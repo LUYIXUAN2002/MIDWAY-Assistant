@@ -6,6 +6,13 @@ from catalog import results
 import catalog,inventory,souvenirs,sideshow
 
 class Layout(unittest.TestCase):
+    def test_catalog_content(self):
+        self.assertEqual(set(catalog.HEROES),set(range(10,41)))
+        self.assertEqual(set(catalog.EFFECTS),set(catalog.ITEMS))
+        for i,(en,zh) in catalog.EFFECTS.items():
+            self.assertTrue(catalog.asset(i))
+            self.assertRegex(en,'[A-Za-z]')
+            self.assertRegex(zh,'[一-鿿]')
     def test_guide(self):
         self.assertEqual(len(results(0,'')),31)
         self.assertEqual(results(13,'鹰歌弓'),results(13,'Eaglesong'))
