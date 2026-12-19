@@ -36,10 +36,27 @@ def ready():
     if not marker:return
     from theme import VERSION
     if marker==VERSION and read(UPDATES,'pending')==VERSION:
+        previous=read(UPDATES,'current')
+        if previous!=VERSION:write(UPDATES,'previous',previous)
         write(UPDATES,'current',VERSION)
         write(UPDATES,'pending','')
 
+def promote(folder):
+    # Store downloads separately so an earlier trial can exit normally even if
+    # another update arrives in the same session (including the 1.03h launcher).
+    if not read(folder,'pending') and read(folder,'queued'):
+        os.replace(folder/'queued',folder/'pending')
+        return True
+    return False
+
+def legacy_handoff():
+    # 1.03h only knows 'pending'. Re-enter the starter before creating any UI.
+    if not os.environ.get('MIDWAY_TRIAL') and promote(UPDATES):
+        launch()
+        raise SystemExit(0)
+
 def launch(folder=UPDATES,base=BASE):
+    promote(folder)
     current=read(folder,'current')
     pending=read(folder,'pending')
     bundled=(base/'Files/Runtime/python.exe').is_file()
@@ -55,7 +72,7 @@ def launch(folder=UPDATES,base=BASE):
             if not (files/'app.py').is_file():raise FileNotFoundError()
             result=subprocess.run([str(exe),'-E','-s','-B','app.py'],cwd=files,env=env)
             if not trial and not result.returncode:return
-            if trial and read(folder,'current')==v and not read(folder,'pending'):
+            if trial and read(folder,'current')==v and read(folder,'pending')!=v:
                 if result.returncode:raise SystemExit(result.returncode)
                 return
         except OSError:pass

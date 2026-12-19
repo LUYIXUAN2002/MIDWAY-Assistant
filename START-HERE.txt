@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03h   |   迷乱奇境助手
+MIDWAY Assistant 1.03i   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -54,10 +54,12 @@ Rows A–D from top, columns 1–6 from left. 行号从上到下，列号从左�
 
 5. Updates / 软件更新
 Settings → Updates → Auto-update. The default only checks at startup.
-Stop Items and Shuffle to download. Once ready, reopen the same EXE.
+Stop Items and Shuffle to download. Choose Restart Now or Update on Exit.
+Save any needed maps before restarting. Open the original EXE next time.
 Choose Manual only to turn off startup checks.
 设置 → 更新 → 自动更新。默认只在启动时检查。
-请先停止背包识别和洗牌。下载就绪后重新打开原来的 EXE。
+请先停止背包识别和洗牌。更新就绪后选择“立即重启”或“退出后更新”。
+重启前请保存所需地图。下次仍打开原来的 EXE。
 选择“仅手动检查”可关闭启动检查。
 
 6. Help / 排查

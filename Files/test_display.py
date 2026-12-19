@@ -49,6 +49,11 @@ class Display(unittest.TestCase):
             next(b for b in walk(dlg) if isinstance(b,tk.Button) and b.cget('text')=='Updates 更新').invoke()
             app.root.update_idletasks()
             self.assertEqual(set(app.updater.buttons),{'manual','notify','auto'})
+            app.updater.pending='1.04b'
+            app.updater.paint()
+            self.assertTrue(app.updater.choices.winfo_manager())
+            self.assertEqual(len(app.updater.choices.winfo_children()),2)
+            app.updater.pending=''
             dlg.destroy()
             app.shuffle_button.invoke()
             app.root.update_idletasks()

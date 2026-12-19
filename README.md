@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03h
+# MIDWAY Assistant / 迷乱奇境助手 1.03i
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03h/MIDWAY-Assistant-1.03h-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -17,15 +17,26 @@
 
 ## Updates / 软件更新
 
-**Install 1.03h once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03i once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03h**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03i**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
 | Check at startup / 启动时检查 | Default. Checks GitHub for a stable release. An orange dot on Settings indicates news. Choose **Download update** to install. | 默认仅在启动时查询 GitHub 稳定版。设置按钮出现橙色提示时，进入更新页面点击**下载更新**。 |
-| Auto-update / 自动更新 | Downloads the same edition while idle. Close and reopen the app after it says ready. | 空闲时自动下载同一版本类型。提示就绪后关闭并重新打开应用。 |
+| Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
+
+**Already using 1.03h?** Check for updates and download 1.03i. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+
+**正在使用 1.03h？** 检查更新并下载 1.03i，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+
+- **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
+- **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
+
+After a successful startup, the assistant keeps the original installation and one previous managed update for recovery. Older managed folders are cleaned only when all files match the package manifest. Folders with added or edited files are skipped.
+
+新版窗口成功打开后，助手保留原始安装目录及上一个受管理的更新版本，用于恢复。只清理与安装清单完全一致的更早更新目录。包含新增或修改文件的目录会保留。
 
 Updates use GitHub release metadata and SHA-256 checksums. No screenshots or inventory data are sent to check for updates. Stop Items and Shuffle to let queued downloads proceed. Keep the hidden `.midway-updates` folder with the app. If the new window cannot initialize, the launcher tries the previous version. A shortcut should point to the original EXE.
 

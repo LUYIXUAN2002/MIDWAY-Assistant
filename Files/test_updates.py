@@ -40,8 +40,9 @@ class TestUpdates(unittest.TestCase):
 
     def test_validate_both_editions(self):
         for bundled in (True,False):
+            self.folder=self.root/str(bundled)
             self.stage(fixture(bundled=bundled),bundled)
-            self.assertEqual(boot.read(self.folder,'pending'),'1.04a')
+            self.assertEqual(boot.read(self.folder,'queued'),'1.04a')
             self.assertFalse(boot.read(self.folder,'current'))
 
     def test_broken_or_wrong_zip(self):
@@ -91,3 +92,60 @@ class TestUpdates(unittest.TestCase):
             with patch.object(u2,'run') as run:
                 u2.startup()
                 run.assert_not_called()
+
+    def test_restart_guard_and_exit(self):
+        self.stage(fixture())
+        with patch.object(updates,'UPDATES',self.folder),patch.dict(os.environ,{'MIDWAY_FALLBACK':'','MIDWAY_TRIAL':''}):
+            busy=MagicMock(return_value=True)
+            restart=MagicMock(return_value=True)
+            u=updates.Updater(MagicMock(),busy,MagicMock(),restart)
+            u.apply_update(True)
+            restart.assert_not_called()
+            busy.return_value=False
+            u.apply_update(True)
+            restart.assert_called_once()
+            u.apply_update(False)
+            self.assertTrue(u.on_exit)
+            self.assertFalse(boot.read(self.folder,'pending'))
+            u.closing()
+            self.assertEqual(boot.read(self.folder,'pending'),'1.04a')
+            self.assertFalse(boot.read(self.folder,'queued'))
+            restart.assert_called_once()
+
+    def test_trial_deferred_handoff(self):
+        self.stage(fixture())
+        with patch.object(updates,'UPDATES',self.folder),patch.dict(os.environ,{'MIDWAY_TRIAL':'1.03i','MIDWAY_FALLBACK':''}):
+            u=updates.Updater(MagicMock(),lambda:False,MagicMock())
+            u.apply_update(False)
+            u.closing()
+            self.assertFalse(boot.read(self.folder,'pending'))
+            self.assertTrue(boot.promote(self.folder))
+            self.assertEqual(boot.read(self.folder,'pending'),'1.04a')
+
+    def test_backup_record_only_after_ready(self):
+        self.stage(fixture())
+        boot.write(self.folder,'current','1.03i')
+        boot.promote(self.folder)
+        with patch.object(boot,'UPDATES',self.folder),patch.dict(os.environ,{'MIDWAY_TRIAL':'1.04a'}),patch('theme.VERSION','1.04a'):
+            boot.ready()
+        self.assertEqual(boot.read(self.folder,'previous'),'1.03i')
+        self.assertEqual(boot.read(self.folder,'current'),'1.04a')
+
+    def test_cleanup_protects_files(self):
+        from maintenance import manifest,prune
+        for v in ['1.03i','1.03j','1.03k','1.03l','1.03m','1.03n','1.03o']:
+            buf=io.BytesIO(fixture(v))
+            with zipfile.ZipFile(buf,'a') as z:manifest(z)
+            raw=buf.getvalue()
+            with patch.object(updates,'fetch',return_value=io.BytesIO(raw)):
+                updates.stage((v,'url',len(raw),hashlib.sha256(raw).hexdigest()),self.folder,False)
+        boot.write(self.folder,'previous','1.03m')
+        boot.write(self.folder,'current','1.03n')
+        (self.folder/'1.03i'/'saved.png').write_bytes(b'my map')
+        (self.folder/'1.03j/Files/app.py').write_text('local changes')
+        (self.folder/'1.03k/.midway-managed').unlink()
+        prune(self.folder,'1.03n')
+        self.assertFalse((self.folder/'1.03l').exists())
+        for v in ('1.03i','1.03j','1.03k','1.03m','1.03n','1.03o'):
+            self.assertTrue((self.folder/v/'Files/app.py').is_file())
+        self.assertEqual((self.folder/'1.03i/saved.png').read_bytes(),b'my map')

@@ -1,3 +1,6 @@
+if __name__=='__main__':
+    from boot import legacy_handoff
+    legacy_handoff()
 import selection, shortcuts, overlay
 from theme import TITLE,NAME,VERSION,BLUE,ORANGE,NAVY,WHITE,INK,MUTED,mark,TILE,AMBER
 import ctypes as ct
@@ -544,8 +547,20 @@ def save(event=None):
             out=Image.new('RGB',(1080,1400))
             out.paste(render(original),(0,0));out.paste(render(saved),(0,700))
             out.save(path)
+def restart_app():
+    if saved is not None and not messagebox.askokcancel(
+            'Restart now / 立即重启',
+            'The current map will close. Save it first if needed.\n当前地图将关闭。如需保留，请先保存。',parent=root):
+        return False
+    store_opacity()
+    from boot import BASE
+    subprocess.Popen([str(BASE/'MIDWAY Assistant.exe')],cwd=BASE)
+    updater.on_exit=False
+    quit_app()
+    return True
+
 def quit_app():
-    updater.cancel.set()
+    updater.closing()
     store_opacity()
     quit_now.set()
     if cancel:cancel.set()
@@ -556,12 +571,18 @@ from updates import Updater
 def update_notice(text):
     settings_btn.config(text='Settings •\n设置 •',fg='#FFBA8B')
     if not active:audio.config(text=text)
-updater=Updater(root,lambda:active or inventory_window is not None or mode=='test',update_notice)
+updater=Updater(root,lambda:active or inventory_window is not None or mode=='test',update_notice,restart_app)
 layout()
 keys=shortcuts.Keys(root,dict(items=lambda *args:change_view("items"),guide=open_guide,shuffle=toggle,reset=reset,save=save))
 overlay.watch(root,keys)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()
-root.after_idle(ready)
+def initialized():
+    ready()
+    from boot import UPDATES
+    if UPDATES.is_dir():
+        from maintenance import prune
+        threading.Thread(target=prune,args=(UPDATES,VERSION),daemon=True).start()
+root.after_idle(initialized)
 root.mainloop()

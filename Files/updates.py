@@ -94,14 +94,18 @@ def stage(asset,folder=UPDATES,bundled=BUNDLED,progress=lambda n:None,wait=lambd
         target=folder/v
         (dest/'.midway-managed').write_text(digest,encoding='ascii')
         if target.exists():
-            if v==read(folder,'current') or not (target/'.midway-managed').is_file():raise ValueError()
+            from maintenance import intact
+            if v in (read(folder,'current'),read(folder,'previous')) or not intact(target):raise ValueError()
             # Keep an earlier failed attempt separate until replacement succeeds.
             target.rename(Path(tmp)/'old')
         dest.rename(target)
-        write(folder,'pending',v)
+        write(folder,'queued',v)
 
 class Updater:
-    def __init__(self,root,busy,notice):
+    def __init__(self,root,busy,notice,restart=None):
+        self.restart=restart
+        self.on_exit=False
+        self.trial=bool(os.environ.get('MIDWAY_TRIAL'))
         self.root,self.busy,self.notice=root,busy,notice
         self.channel=queue.Queue()
         self.block=threading.Event()
@@ -113,7 +117,7 @@ class Updater:
         try:mode=self.pref.read_text(encoding='ascii').strip()
         except (OSError,ValueError):mode='notify'
         self.mode=mode if mode in ('manual','notify','auto') else 'notify'
-        self.pending=read(UPDATES,'pending')
+        self.pending=read(UPDATES,'queued') or read(UPDATES,'pending')
         if self.pending==VERSION:self.pending=''
         self.view=None
         self.status='Ready to check / 可检查更新'
@@ -124,7 +128,7 @@ class Updater:
             self.status='Startup failed. Previous version restored. / 新版启动失败，已恢复旧版'
             self.notice(self.status)
         elif self.pending:
-            self.status=f'{self.pending} ready. Reopen the app. / 已就绪，重新打开应用生效'
+            self.status=f'{self.pending} ready / 更新已就绪'
             self.notice(self.status)
         else:root.after(3000,self.startup)
 
@@ -189,7 +193,7 @@ class Updater:
                 else:self.status='Up to date / 已是最新版本'
             elif key=='done':
                 self.pending=value
-                self.status=f'{value} ready. Reopen the app. / 已就绪，重新打开应用生效'
+                self.status=f'{value} ready / 更新已就绪'
                 self.notice(self.status)
             elif key=='cancel':self.status='Cancelled / 已取消'
             elif self.downloading:
@@ -198,12 +202,40 @@ class Updater:
         self.paint()
         if self.running:self.root.after(150,self.poll)
 
+    def apply_update(self,now):
+        if not self.pending or read(UPDATES,'queued')!=self.pending:
+            self.status='Update unavailable / 更新不可用'
+        elif not now:
+            self.on_exit=True
+            self.status='Update on exit. Open the same EXE next time.\n退出后更新，下次打开原程序即可。'
+            self.notice(self.status)
+        elif self.busy():
+            self.status='Stop monitoring first. / 请先停止监测。'
+        else:
+            try:
+                if self.restart and self.restart():return
+            except OSError:
+                self.status='Restart failed. Reopen manually. / 请手动重新打开应用。'
+        self.paint()
+
+    def closing(self):
+        self.cancel.set()
+        if self.on_exit and not self.trial and self.pending==read(UPDATES,'queued'):
+            from boot import promote
+            try:promote(UPDATES)
+            except OSError:pass  # An interrupted handoff is retried by the starter.
+
     def paint(self):
         if self.view is None or not self.view.winfo_exists():return
         waiting=self.running and self.downloading and self.block.is_set()
         self.label.config(text='Waiting for tracking to stop / 等待监测结束' if waiting else self.status)
         self.action.config(state='disabled' if self.running or self.pending else 'normal',
                            text='Download update 下载更新' if self.asset and not self.pending else 'Check now 立即检查')
+        if self.pending:
+            self.defer.config(text='Scheduled\n已安排' if self.on_exit else 'Update on Exit\n退出后更新')
+            self.action.pack_forget()
+            if not self.choices.winfo_manager():
+                self.choices.pack(fill='x',before=self.back)
         for m,b in self.buttons.items():
             b.config(bg='#FA4616' if m==self.mode else '#152B52',fg='#080F25' if m==self.mode else 'white')
 
@@ -229,5 +261,12 @@ class Updater:
         line('Auto-update downloads while idle. Reopen the app to apply.\n空闲时自动下载，下次打开应用时生效。',MUTED,14)
         self.label=line(self.status)
         self.action=button('',lambda:self.run(bool(self.asset)))
-        button('Back 返回',close)
+        self.choices=tk.Frame(self.view,bg=NAVY)
+        for now,title in [(True,'Restart Now\n立即重启'),(False,'Update on Exit\n退出后更新')]:
+            choice=tk.Button(self.choices,text=title,command=lambda n=now:self.apply_update(n),
+                      bg='#FA4616' if now else BLUE,fg='#080F25' if now else WHITE,
+                      font=('Segoe UI',-15,'bold'),cursor='hand2',relief='flat')
+            choice.pack(side='left',expand=True,fill='both',padx=2)
+            if not now:self.defer=choice
+        self.back=button('Back 返回',close)
         self.paint()
