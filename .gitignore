@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+launcher/*.o
+launcher/*.exe
+launcher/data.s
+launcher/imports
+launcher/resources
+*.mp4
+*.log
+SHUFFLE-Traker-map*.png
