@@ -35,7 +35,7 @@ def position(win,x,y):
     handle=hwnd(win.winfo_id(),2)
     ct.windll.user32.SetWindowPos(wt.HWND(handle),wt.HWND(-1),x,y,0,0,0x0011)
 
-def choose(root,display,current,accept):
+def choose(root,display,current,accept,edit_keys):
     dlg=tk.Toplevel(root)
     dlg.title('Capture settings')
     dlg.transient(root)
@@ -89,7 +89,7 @@ def choose(root,display,current,accept):
             dlg.focus_force()
     button('Select area',begin)
     info=line('Include the full game view and BEGIN banner.',MUTED)
-    dlg.bind('<Escape>',lambda e:dlg.destroy())
+    button('Shortcuts / 快捷键',lambda:edit_keys(dlg))
     dlg.update_idletasks()
     position(dlg,display['left']+(display['width']-dlg.winfo_reqwidth())//2,
              display['top']+(display['height']-dlg.winfo_reqheight())//2)
@@ -105,7 +105,7 @@ def select_rectangle(root,display,fixed,prompt=None):
     canvas=tk.Canvas(win,bg='#000000',cursor='crosshair',highlightthickness=0)
     canvas.pack(fill='both',expand=True)
     tip='Click to place the rectangle' if fixed else (prompt or 'Drag around the game view')
-    hint=canvas.create_text(display['width']//2,36,text=tip+'   •   Esc to cancel',fill=WHITE,font=('Segoe UI',-24,'bold'))
+    hint=canvas.create_text(display['width']//2,36,text=tip+'   •   Right-click to cancel',fill=WHITE,font=('Segoe UI',-24,'bold'))
     start=None
     result=None
     def paint(e):
@@ -115,7 +115,7 @@ def select_rectangle(root,display,fixed,prompt=None):
         w,h=rect['width'],rect['height']
         canvas.delete('region')
         canvas.create_rectangle(x,y,x+w-1,y+h-1,outline=ORANGE,width=5,fill=BLUE,tags='region')
-        canvas.itemconfig(hint,text=f'{w} × {h} px   •   {tip}   •   Esc to cancel')
+        canvas.itemconfig(hint,text=f'{w} × {h} px   •   {tip}   •   Right-click to cancel')
         canvas.tag_raise(hint)
         return rect
     def press(e):
@@ -133,7 +133,6 @@ def select_rectangle(root,display,fixed,prompt=None):
     canvas.bind('<B1-Motion>',paint)
     if fixed:canvas.bind('<Motion>',paint)
     canvas.bind('<ButtonRelease-1>',release)
-    win.bind('<Escape>',lambda e:win.destroy())
     win.bind('<Button-3>',lambda e:win.destroy())
     try:
         position(win,display['left'],display['top'])

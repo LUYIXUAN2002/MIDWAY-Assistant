@@ -196,7 +196,7 @@ class AutoWatch:
 def panel(root,game,display):
     import tkinter as tk
     from tkinter import ttk
-    import mss,selection
+    import mss,selection,hero_reader
     from PIL import ImageTk
     from theme import BLUE,NAVY,WHITE,ORANGE,MUTED,INK
     w=tk.Toplevel(root)
@@ -217,10 +217,28 @@ def panel(root,game,display):
         f=tk.Frame(w,bg=NAVY)
         f.pack(fill='x',pady=3)
         return f
-    heroes=['All heroes • 全部英雄']+[name(i) for i in range(10,41)]
+    w.inventory_panel=True
+    w.selected_hero=0
+    reader=hero_reader.HeroLock()
+    automatic=True
+    heroes=['Auto / 自动识别','All heroes / 全部英雄']+[name(i) for i in range(10,41)]
     hero=ttk.Combobox(w,values=heroes,state='readonly',font=('Segoe UI',-14),width=43)
     hero.current(0)
     hero.pack(fill='x',pady=3)
+    def choose_hero(event):
+        nonlocal automatic,reader
+        idx=hero.current()
+        automatic=idx==0
+        reader=hero_reader.HeroLock()
+        w.selected_hero=idx+8 if idx>=2 else 0
+        w.focus_set()
+        refresh()
+    def detect_hero(pic):
+        new=reader.feed(hero_reader.identify(pic))
+        if new!=w.selected_hero:
+            w.selected_hero=new
+            hero.set('Auto • '+name(new) if new else heroes[0])
+            refresh()
     line('Live slots / 实时背包   •   Click to correct / 点击修正',WHITE)
     watch=AutoWatch()
     pins={}
@@ -280,8 +298,6 @@ def panel(root,game,display):
         btn(actions,'Use 确定',confirm,ORANGE)
         box.bind('<Double-1>',confirm)
         query.bind('<KeyRelease>',lambda e:update() if e.keysym not in ('Return','Escape') else None)
-        dialog.bind('<Return>',confirm)
-        dialog.bind('<Escape>',lambda e:dialog.destroy())
         update()
         query.focus_set()
     empty=tk.PhotoImage(master=w,width=1,height=1)
@@ -328,7 +344,7 @@ def panel(root,game,display):
         for j in list(pins):
             if pins[j][1]!=watch.slots[j]:pins.pop(j)
         slots=[pins[j][0] if j in pins else i for j,i in enumerate(watch.slots)]
-        key=(tuple(slots),hero.current())
+        key=(tuple(slots),w.selected_hero,automatic)
         if key!=last:page=0
         last=key
         for j,i in enumerate(slots):
@@ -336,11 +352,11 @@ def panel(root,game,display):
             buttons[j].photo=item_image
             buttons[j].config(image=item_image,text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else ('—' if j in pins else '·')),
                               bg=BLUE if j in pins else INK)
-        matches=plans(slots,hero.current()+9 if hero.current()>0 else 0)
+        matches=plans(slots,w.selected_hero)
         prev.config(state='normal' if page else 'disabled')
         nxt.config(state='normal' if (page+1)*3<len(matches) else 'disabled')
         heading.config(text=(f'Builds / 合成   {page+1} / {(len(matches)+2)//3}' if matches else 'Watching for parts • 等待配件')+
-                       ('   •   All heroes / 全部英雄' if hero.current()==0 else ''))
+                       (('   •   Scanning / 识别中' if automatic else '   •   All heroes / 全部英雄') if not w.selected_hero else ''))
         for n,c in enumerate(cards):
             idx=page*3+n
             if idx>=len(matches):
@@ -356,7 +372,7 @@ def panel(root,game,display):
                 draw_icons(strip,ids,height)
                 lab.config(text=text,wraplength=395-len(ids)*(round(height*1.375)+3))
                 if not band.winfo_manager():band.pack(fill='x',padx=6)
-    hero.bind('<<ComboboxSelected>>',lambda e:refresh())
+    hero.bind('<<ComboboxSelected>>',choose_hero)
     def tick():
         nonlocal bank,watch,loading
         if stop.is_set():return
@@ -378,6 +394,9 @@ def panel(root,game,display):
                     w.after(300,tick)
                     return
                 with mss.mss() as grab:
+                    if automatic:
+                        head=grab.grab(hero_reader.hud_box(view))
+                        detect_hero(Image.frombytes('RGB',head.size,head.rgb))
                     screen=grab.grab(capture_area(view))
                     raw=Image.frombytes('RGB',screen.size,screen.rgb)
                 frame,area=aligned(raw,view)

@@ -1,4 +1,4 @@
-SHUFFLE-Traker 1.01e for Windows x64
+SHUFFLE-Traker 1.01f for Windows x64
 
 Extract the whole ZIP. Double-click SHUFFLE-Traker.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
@@ -10,7 +10,7 @@ starting if you want to change the capture region.
 Full screen uses the entire monitor and is the default on launch.
 Select area lets you drag a rectangle. For an exact size, fill in Width
 and Height in pixels, click Select area, then click the top-left corner
-of the game view. Esc or right-click cancels selection. Include the whole
+of the game view. A right-click cancels selection. Include the whole
 game or video frame, including the BEGIN text. Cropping to just the boxes
 can prevent recognition. A 16:9 view works best.
 
@@ -38,7 +38,7 @@ Rows A-D run down. Columns 1-6 run right. GB = 500, GS = 150,
 BO = book, HA = life. Amber borders mean uncertain. ? means unknown.
 The classifier estimates rewards by appearance. Camera motion, effects,
 compression, missed frames and overlap can still lead to wrong guesses.
-Ctrl+S after capture saves the available maps as a PNG.
+Clicking Save after capture saves the available maps as a PNG.
 
 The program samples the entire selected monitor. Processing is local.
 No automatic recording. Close to exit. Use where allowed.
@@ -80,7 +80,7 @@ Version 0.15 had 12 stable labels. A stable label can still be wrong.
 Both versions placed all 288 boxes in a separate controlled simulation
 of adjacent swaps. The simulation omits live effects and camera motion.
 
-For troubleshooting, press Ctrl+S after the result appears to save
+For troubleshooting, click Save after the result appears to save
 both maps. Check the top map against the visible rewards. If that map
 matches but the bottom one is wrong, a recording from the reveal through
 the opened boxes is the best evidence for checking the missed exchange.

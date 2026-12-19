@@ -1,4 +1,4 @@
-import selection
+import selection, shortcuts
 from theme import TITLE,NAME,VERSION,BLUE,ORANGE,NAVY,WHITE,INK,MUTED,mark
 import ctypes as ct
 from ctypes import wintypes as w
@@ -171,7 +171,7 @@ def showmap():
     note.config(text='Starting rewards before any moves' if showing_start else last_note)
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
-        audio.config(text=('Click map for result' if showing_start else 'Click map for starting board')+'  •  Ctrl+S saves both')
+        audio.config(text=('Click map for result' if showing_start else 'Click map for starting board')+'')
     panel.image=ImageTk.PhotoImage(image.resize((396,257)))
     panel.delete('all')
     panel.create_image(0,0,anchor='nw',image=panel.image)
@@ -188,6 +188,10 @@ note=line(body,'GB  500     GS  150     BO  Book     HA  Life',10,WHITE)
 def open_guide(event=None):
     guide=Path(__file__).resolve().parent.parent/'Antiques.html'
     try:
+        chosen=getattr(inventory_window,'selected_hero',0) if inventory_window and inventory_window.winfo_exists() else 0
+        if chosen:
+            import webbrowser
+            if webbrowser.open(guide.as_uri()+'#hero='+str(chosen)):return
         os.startfile(str(guide))
     except OSError as exc:
         messagebox.showerror(TITLE, 'Open Antiques.html from the extracted folder.\n请打开解压目录中的 Antiques.html。\n'+str(exc))
@@ -228,14 +232,12 @@ def show_items(event=None):
     except Exception as exc:
         messagebox.showerror(TITLE,str(exc))
 guide_btn=tk.Frame(root,bg=BLUE)
-tk.Button(guide_btn,text='Items 背包  F3',command=show_items,relief='flat',
+tk.Button(guide_btn,text='Items 背包',command=show_items,relief='flat',
           font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2').pack(side='left',expand=True,fill='x')
-tk.Button(guide_btn,text='Antiques 古董  F2',command=open_guide,
+tk.Button(guide_btn,text='Antiques 古董',command=open_guide,
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',
           cursor='hand2',pady=6).pack(side='left',expand=True,fill='x',padx=(3,0))
-root.bind('<F3>',show_items)
 guide_btn.pack(fill='x',padx=6)
-root.bind('<F2>',open_guide)
 bar=tk.Frame(root,bg=bg)
 bar.pack(fill='x',padx=6,pady=5)
 mini=tk.Frame(root,bg=bg)
@@ -249,7 +251,7 @@ def waiting():
     step.config(text='SCANNING')
     field.delete('all')
     field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for the reveal',width=170,font=('Segoe UI',-13),fill=MUTED)
-audio=line(root,'Full screen • Ctrl+S saves the maps',9,MUTED)
+audio=line(root,'Full screen',9,MUTED)
 
 def screen_at(displays,x,y):
     return next((d for d in displays if d['left']<=x<d['left']+d['width'] and d['top']<=y<d['top']+d['height']),displays[0]).copy()
@@ -260,7 +262,7 @@ def display_here(displays):
 def set_area(area):
     global selected
     selected=area
-    audio.config(text=selection.label(area)+' • Ctrl+S saves the maps')
+    audio.config(text=selection.label(area))
     if saved is None:
         heading.config(text='Ready • '+selection.label(area))
         note.config(text='GB  500     GS  150     BO  Book     HA  Life')
@@ -271,7 +273,7 @@ def settings():
     try:
         with mss.mss() as grab:
             display=display_here(grab.monitors[1:])
-        selection.choose(root,display,selected,set_area)
+        selection.choose(root,display,selected,set_area,keys.edit)
     except Exception as exc:
         note.config(text='Settings unavailable • '+str(exc)[:80])
 
@@ -317,6 +319,7 @@ def toggle():
     body.pack_forget()
     audio.pack_forget()
     settings_btn.pack_forget()
+    save_btn.pack_forget()
     live.config(text='Starting • '+selection.label(selected))
     field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
     mini.pack(before=guide_btn,padx=4)
@@ -349,6 +352,7 @@ def secondary(text,fn):
                      padx=9,cursor='hand2')
 reset_btn=secondary('Reset',reset)
 reset_btn.pack(side='left',fill='both',padx=(5,0))
+save_btn=secondary('Save',lambda:save())
 settings_btn=secondary('Settings',settings)
 settings_btn.pack(side='left',fill='both',padx=(5,0))
 
@@ -357,8 +361,10 @@ def finish(label,message):
     active=False
     showing_start=False
     last_note=message
-    audio.config(text=selection.label(selected)+' • Ctrl+S saves the maps')
+    audio.config(text=selection.label(selected))
     settings_btn.pack(side='left',fill='both',padx=(5,0))
+    if saved is not None:save_btn.pack(side='left',fill='both',padx=(5,0))
+    else:save_btn.pack_forget()
     panel.config(cursor='')
     root.title(TITLE)
     mini.pack_forget()
@@ -420,8 +426,7 @@ def quit_app():
     if cancel:cancel.set()
     speech.put(None)
     root.destroy()
-root.bind('<Control-s>',save)
-root.bind('<Escape>',lambda e:toggle() if active else None)
+keys=shortcuts.Keys(root,dict(items=show_items,guide=open_guide,shuffle=toggle,reset=reset,save=save))
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()

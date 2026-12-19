@@ -1,24 +1,30 @@
 # SHUFFLE-Traker
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01e-Windows.zip)
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01f-Windows.zip)
 
-**Version 1.01e · Windows x64 · Dota 2 Mystery Shuffle**
+**Version 1.01f · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
 
+## Settings · 快捷键
+
+All shortcuts are unassigned initially. In **Settings → Shortcuts / 快捷键**, choose your own keys and optional modifiers. Select the dash to remove a binding, then save. Settings are stored locally under %LOCALAPPDATA%/SHUFFLE-Traker/keys.json. Shortcuts apply only while the main or inventory window has focus. No global game keys are registered.
+
+默认不设置快捷键。在设置中点击 **Shortcuts / 快捷键**，自行选择按键组合后保存。选择横线可取消单项绑定。快捷键仅在本程序主窗口或背包窗口获得焦点时生效。
+
 ## Live inventory · 实时背包
 
-**Open SHUFFLE-Traker.exe and click Items 背包** or press **F3** with the tracker focused. Inventory stays closed until you open it. Start Shuffle controls only the mystery boxes. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
+**Open SHUFFLE-Traker.exe and click Items 背包**. Inventory stays closed until you open it. Start Shuffle controls only the mystery boxes. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
 
 The tracker checks the six equipped slots every 250 ms, skipping repeat recognition on unchanged frames between periodic checks. Two consistent readings confirm a change. It follows the Dota 2 client area when the foreground window is named Dota 2. Otherwise it initially uses the selected game frame or the tracker's monitor. For a replay in a browser, use full screen.
 
 - **➜** shows a possible Antique or event component. Each suggestion uses the same inventory independently.
 - **✓** shows the parts you have. **+** shows what you still need. Scroll costs include intermediate recipes. Check your gold and scrolls in the game.
-- The default view covers all heroes. Choose your hero to restrict the suggestions. The tracker does not detect the hero.
+- Auto reads the English or Simplified Chinese hero name above the portrait. Once confirmed, both names appear and recipes are filtered. If the label is unreadable, results may cover all heroes. Pick a hero to override, or select Auto to resume detection.
 - A dash means empty or unknown. Click a slot to correct it. A correction clears when the recognized item changes. Unpin clears all corrections.
-- Pause holds the map. Closing the panel stops inventory capture. Click Items or press F3 in the main window to reopen it.
+- Pause holds the map. Closing the panel stops inventory capture. Click Items in the main window to reopen it.
 
-点击 **Items 背包** 或在主窗口按 **F3**，开启后自动检测底部六格主物品栏，无需框选。启动时默认不弹出背包。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。默认显示所有英雄的配方，可选择英雄筛选。关闭悬浮窗即停止检测，在主窗口按 F3 可重新打开。
+点击 **Items 背包**，开启后自动检测底部六格主物品栏，无需框选。启动时默认不弹出背包。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。自动识别头像上方的中文或英文英雄名，确认后显示双语名称并筛选配方。手动选择可锁定英雄，选择“自动识别”恢复检测。关闭悬浮窗即停止检测，在主窗口点击背包 可重新打开。
 
 The six slots and each build show item art beside the bilingual names. Green checks mark owned parts. Orange plus signs mark missing parts. The tracker uses Dota item images from Steam, including the same Dagon 5 image for Devil’s Will. The item name distinguishes those two. No changes to the Dota installation are required.
 
@@ -28,13 +34,13 @@ On first use the inventory panel requests 60 reference icons and additional Anti
 
 ## Antiques · 古董合成
 
-Open **Antiques / 古董合成** or press **F2** with the tracker focused. You can also open **Antiques.html** directly in your browser without installing Python. The guide’s text, search and recipes work offline. Images load from Steam when available, using the browser’s own cache.
+Open **Antiques / 古董合成**. You can also open **Antiques.html** directly in your browser without installing Python. The guide’s text, search and recipes work offline. Images load from Steam when available, using the browser’s own cache.
 
 Choose English, 简体中文 or both. Filter by hero and search by item or ingredient in either language. Select a result to see its components, total cost and eligible heroes. Pick one route at each fork. Check off items as you buy them. Check marks last until you close or refresh the page.
 
-点击 **古董合成**，或在追踪器窗口按 **F2**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
+点击 **古董合成**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
 
-Includes 26 Antiques and 5 event components. Standard shop items appear as individual ingredients. Hero selection is manual. The guide uses a fixed [English](https://dotacounterpick.com/midway-of-madness/antiques) and [Chinese](https://dotacounterpick.com/zh/midway-of-madness/antiques) recipe snapshot checked December 15, 2026. Check the in-game shop after updates.
+Includes 26 Antiques and 5 event components. Standard shop items appear as individual ingredients. The tracker passes the current hero when opening the guide. Opening the HTML directly uses manual selection. The guide uses a fixed [English](https://dotacounterpick.com/midway-of-madness/antiques) and [Chinese](https://dotacounterpick.com/zh/midway-of-madness/antiques) recipe snapshot checked December 15, 2026. Check the in-game shop after updates.
 
 ## Start here
 
@@ -42,7 +48,7 @@ Includes 26 Antiques and 5 event components. Standard shop items appear as indiv
 2. Extract the entire ZIP into a writable folder. **Double-click SHUFFLE-Traker.exe**, the blue and orange box with swords. Keep the Files folder beside it.
 3. Move the tracker to the monitor showing the game or replay. Keep it away from the boxes.
 4. Click **Start Shuffle** before the rewards appear. Keep the camera still and the entire game visible through BEGIN.
-5. Click the finished map to switch between the starting rewards and estimated destinations. Press **Ctrl+S** in the app to save the maps as a PNG.
+5. Click the finished map to switch between the starting rewards and estimated destinations. Click **Save** after the shuffle to save the maps as a PNG.
 
 ## Read the map
 

@@ -90,7 +90,7 @@ class InventoryTest(unittest.TestCase):
         from pathlib import Path
         src=Path(__file__).with_name("app.py").read_text(encoding="utf-8")
         self.assertNotIn('after(400,show_items)',src)
-        self.assertIn("root.bind('<F3>',show_items)",src)
+        self.assertNotIn("root.bind('<F3>'",src)
         self.assertLess(src.index("command=show_items"),src.index("command=open_guide"))
 
     def test_live_sequence(self):
