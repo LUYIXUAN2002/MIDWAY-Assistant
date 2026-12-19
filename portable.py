@@ -21,4 +21,5 @@ with zipfile.ZipFile("MIDWAY-Assistant-1.03i-Windows.zip") as app, zipfile.ZipFi
             out.write(f,folder+rel.as_posix())
     for n in ['python.exe','python312.dll','Lib/encodings/__init__.py','DLLs/_tkinter.pyd','tcl/tcl8.6/init.tcl','tcl/tk8.6/tk.tcl','Lib/site-packages/cv2/cv2.pyd','Lib/site-packages/mss/__init__.py','Lib/site-packages/PIL/Image.py','Lib/site-packages/numpy/__init__.py']:
         assert 'Files/Runtime/'+n in out.namelist(),n
+with zipfile.ZipFile("MIDWAY-Assistant-1.03i-All-You-Can-Eat-Windows-x64.zip","a",zipfile.ZIP_DEFLATED) as out:
     manifest(out)

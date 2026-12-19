@@ -18,4 +18,5 @@ with ZipFile(f'MIDWAY-Assistant-{version}-Windows.zip','w',ZIP_DEFLATED) as z:
     for f in sorted(Path('Files').iterdir()):
         if f.is_file() and f.suffix in {'.py','.npy','.npz','.json','.txt','.ico','.cmd'}:
             z.write(f)
+with ZipFile(f'MIDWAY-Assistant-{version}-Windows.zip','a',ZIP_DEFLATED) as z:
     manifest(z)
