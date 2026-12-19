@@ -1,11 +1,10 @@
 import selection, shortcuts, overlay
-from theme import TITLE,NAME,VERSION,BLUE,ORANGE,NAVY,WHITE,INK,MUTED,mark
+from theme import TITLE,NAME,VERSION,BLUE,ORANGE,NAVY,WHITE,INK,MUTED,mark,TILE,AMBER
 import ctypes as ct
 from ctypes import wintypes as w
 import time, threading, subprocess, queue, os
 import tkinter as tk
 import mss
-import numpy as np
 
 
 user=ct.WinDLL('user32')
@@ -20,33 +19,35 @@ selected=None
 monitor_area=None
 def speaker():
     from announcement import SCRIPT as ps,announcement
-    try:
-        with subprocess.Popen(['powershell.exe','-NoProfile','-NonInteractive','-Command',ps],stdin=subprocess.PIPE,text=True,creationflags=subprocess.CREATE_NO_WINDOW) as proc:
-            while True:
-                line=speech.get()
-                if line is None:break
-                gen,line=line
-                if gen!=request[0]:continue
-                if proc.poll() is not None:raise RuntimeError('Voice unavailable')
-                proc.stdin.write(announcement(line)+'\n');proc.stdin.flush()
-            proc.stdin.close()
-    except Exception:events.put(('audio','Voice unavailable 请查看屏幕，语音不可用'))
-from rewardmap import draw_map
-from live import live_data,paint_live
+    while True:
+        item=speech.get()
+        if item is None:return
+        gen,line=item
+        if gen!=request[0]:continue
+        try:
+            subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',ps],
+                           input=announcement(line)+'\n',text=True,check=True,timeout=40,
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+        except Exception:events.put(('audio','Voice unavailable 请查看屏幕，语音不可用'))
 from tkinter import filedialog, messagebox
 from pathlib import Path
 
-from engine import Session, crop, trim_bars
+
 
 from PIL import ImageTk,Image
 request=(0,'Stopped',None,False)
 
 def run_round(grab,job,cancel):
+    import numpy as np
+    from engine import Session,crop,trim_bars
+    from rewardmap import snapshot
+    from live import live_data
     gen,src,area,red=job
     sess=Session(red)
     lastshow=lastmap=-1
     phase=None
     held=False
+    last_cells=None
     initial=None
     current=None
     retries=0
@@ -68,23 +69,27 @@ def run_round(grab,job,cancel):
         if sess.paused and not sess.finished:
             if not held:events.put(('paused',(gen,None)))
             held=True
-            cancel.wait(.035)
+            cancel.wait(.065)
             continue
         if held:
             held=False
+            last_cells=None
             lastshow=lastmap=-1
             if not sess.stage():events.put(('clear',(gen,None)))
         stage=sess.stage()
         if stage and not sess.finished and (stage!=phase or now-lastmap>=.065):
             w=sess.watch
             if stage!=phase and w.state=='Locked':
-                initial=draw_map(w,'START 初始布局')
+                initial=snapshot(w,'START 初始布局')
             if stage!=phase and w.state=='Tracking':
-                initial=draw_map(w,'START 初始布局')
-            events.put(('live',(gen,(w.state,live_data(w),(w.moved or bool(w.burst)) if w.state=='Tracking' else False))))
+                initial=snapshot(w,'START 初始布局')
+            cells=(w.state,live_data(w),(w.moved or bool(w.burst)) if w.state=='Tracking' else False)
+            if cells!=last_cells:
+                events.put(('live',(gen,cells)))
+                last_cells=cells
             lastmap=now
         if stage and sess.finished:
-            current=draw_map(sess.watch,stage)
+            current=snapshot(sess.watch,stage)
         if not stage and phase and not sess.finished:
             current=initial=None
             events.put(('clear',(gen,None)))
@@ -99,28 +104,32 @@ def run_round(grab,job,cancel):
             if sess.watch.state=='Scanning' and label=='Board not detected':label='Scanning for rewards 扫描奖励'
             events.put(('status',(gen,f'{label}  ·  Frame 帧 {sess.n}')))
             lastshow=now
-        cancel.wait(max(.001,(.085 if sess.watch.state=='Scanning' else .020)-(time.monotonic()-now)))
+        cancel.wait(max(.001,(.085 if sess.watch.state=='Scanning' else .042 if sess.watch.state=='Locked' else .020)-(time.monotonic()-now)))
     if sess.watch.state=='Tracking' and sess.watch.moved and sess.watch.recent:
         w=sess.watch
         w.pos,w.miss,w.broken,w.doubt,_=w.recent[-1]
         label='MANUAL STOP 手动停止时的位置'
-        return draw_map(w,label),initial,label,'Stopped before BEGIN 提前停止，显示最后位置'
+        return snapshot(w,label),initial,label,'Stopped before BEGIN 提前停止，显示最后位置'
     if initial is not None:
         return None,None,'No motion tracked 未检测到移动','Only the reveal was detected. No final positions were confirmed.\n仅识别到初始奖励，无法确认最终位置。'
     return None,None,'Stopped 已停止','No reward board detected 未发现奖励区'
 
 def monitor():
     while not quit_now.is_set():
-        try:job,cancel=jobs.get(timeout=.15)
-        except queue.Empty:continue
+        job,cancel=jobs.get()
+        if cancel.is_set():continue
         gen=job[0]
         try:
             with mss.mss() as grab:
-                cancel.wait(.25)
                 report=run_round(grab,job,cancel)
             events.put(('end',(gen,report)))
         except Exception as exc:
             events.put(('error',(gen,type(exc).__name__+' '+str(exc)[:100])))
+        finally:
+            import sys
+            for module,attr in (('grid','tables'),('engine','coordinates')):
+                cache=getattr(sys.modules.get(module),attr,None)
+                if cache is not None:cache.cache_clear()
 
 jobs=queue.Queue()
 try:
@@ -131,10 +140,10 @@ root=tk.Tk()
 root.title(TITLE)
 root.geometry('+12+45')
 root.attributes('-topmost',True)
-bg=BLUE
+bg=INK
 app_icons=[ImageTk.PhotoImage(mark(n)) for n in (64,48,32,24,16,128,256)]
 root.iconphoto(True,*app_icons)
-tk.Frame(root,height=4,bg=ORANGE).pack(fill='x')
+tk.Frame(root,height=3,bg=BLUE).pack(fill='x')
 root.configure(bg=bg)
 root.resizable(False,False)
 saved=original=None
@@ -142,11 +151,11 @@ stage_name=''
 active=False
 cancel=None
 def line(parent,text,size,color):
-    a=tk.Label(parent,text=text,font=('Segoe UI',-round(size*1.3),'bold'),bg=bg,fg=color,wraplength=398,justify='center')
+    a=tk.Label(parent,text=text,font=('Segoe UI',-round(size*1.45),'bold'),bg=bg,fg=color,wraplength=398,justify='center')
     a.pack(pady=4)
     return a
 store_opacity=overlay.slider(root)
-guide_btn=tk.Frame(root,bg=BLUE)
+guide_btn=tk.Frame(root,bg=INK)
 guide_btn.pack(fill='x',padx=6,pady=4)
 shuffle_host=tk.Frame(root,bg=bg)
 shuffle_host.pack(fill='x')
@@ -183,24 +192,44 @@ panel.bind('<Button-1>',switch_map)
 def showmap():
     if saved is None:return
     image=original if showing_start else saved
-    heading.config(text='Stopped 已停止 • Start 初始布局' if showing_start else 'Stopped 已停止 • Result 最后结果')
+    heading.config(text='Starting map 初始布局' if showing_start else stage_name)
     note.config(text='Starting rewards 洗牌前的奖励' if showing_start else last_note)
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
         audio.config(text=('Click for result 点击地图查看结果' if showing_start else 'Click for start 点击地图查看初始布局')+'')
-    size=(270,175) if mode else (396,257)
+    size=(324,194) if mode else (396,250)
     panel.config(width=size[0],height=size[1])
-    panel.image=ImageTk.PhotoImage(image.resize(size))
+    from rewardmap import CODES,COLORS
     panel.delete('all')
-    panel.create_image(0,0,anchor='nw',image=panel.image)
-brand=ImageTk.PhotoImage(mark(56))
+    w,h=size
+    dx,dy=(w-26)/6,(h-50)/4
+    def text(x,y,t,px,color=MUTED):
+        panel.create_text(x,y,text=t,font=('Segoe UI',-px,'bold'),fill=color)
+    for j in range(6):text(23+dx*(j+.5),12,str(j+1),14)
+    for j in range(4):text(11,23+dy*(j+.5),'ABCD'[j],14)
+    for j,(label,weak) in enumerate(image[1]):
+        x=23+dx*(j%6);y=23+dy*(j//6)
+        panel.create_rectangle(x+2,y+2,x+dx-2,y+dy-2,fill=TILE,
+                               outline=AMBER if weak else '#345487',width=2 if weak else 1)
+        text(x+dx/2,y+dy/2,CODES[label],20 if mode else 25,COLORS[label])
+    text(w/2,h-13,'GB 500     GS 150     BO 书     HA 红心',14)
+
+brand=ImageTk.PhotoImage(mark(66))
 def welcome():
     panel.delete('all')
-    panel.create_image(198,52,image=brand)
-    panel.create_text(198,111,text=NAME,fill=WHITE,font=('Segoe UI',-32,'bold'))
-    panel.create_text(198,144,text='迷乱奇境助手  ·  '+VERSION,fill=MUTED,font=('Segoe UI',-15,'bold'))
-    panel.create_rectangle(171,165,225,168,fill=ORANGE,outline='')
-    panel.create_text(198,208,text='Items • Live builds  背包与实时合成\nStart Shuffle • Track boxes  开始追踪箱子',justify='center',fill=WHITE,font=('Segoe UI',-16))
+    panel.create_rectangle(0,0,396,104,fill=TILE,outline='')
+    panel.create_image(53,51,image=brand)
+    def title(x,y,t,size,color):
+        panel.create_text(x,y,anchor='w',text=t,fill=color,font=('Segoe UI',-size,'bold'))
+    title(100,36,NAME,27,WHITE)
+    title(101,71,'迷乱奇境助手     /     '+VERSION,16,MUTED)
+    for j,(code,t,subtitle) in enumerate((('01','Start before the reveal','奖励出现前点击「开始洗牌」'),
+                                         ('02','Keep the camera still until BEGIN','保持镜头稳定，等到 BEGIN 查看结果'))):
+        y=139+71*j
+        title(17,y,code,19,'#FF946C')
+        title(57,y-10,t,17,WHITE)
+        title(57,y+15,subtitle,15,MUTED)
+        if not j:panel.create_line(18,176,378,176,fill='#294673')
 welcome()
 note=line(body,'GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命',10,WHITE)
 mode=''
@@ -222,12 +251,12 @@ def layout():
     if mode:
         limit=min(535,root.winfo_screenheight()-255) if not (active or saved is not None) else min(820,root.winfo_screenheight()-300)
         if active:limit-=field.winfo_reqheight()+57
-        elif saved is not None:limit-=252
-        viewport.config(height=max(156,limit))
+        elif saved is not None:limit-=314
+        viewport.config(height=max(100,limit))
         dock.pack(before=bar,padx=4,fill='x')
     for button,key in ((items_button,'items'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
-        button.config(bg=ORANGE if mode==key or (not mode and key=='items') else NAVY,
-                      fg=INK if mode==key or (not mode and key=='items') else WHITE)
+        button.config(bg=ORANGE if mode==key else '#152B52',
+                      fg=INK if mode==key else WHITE)
     items_button.config(text='Items\n背包 ×' if mode=='items' else 'Items\n背包')
     souvenir_button.config(text='Souvenir win rates\n纪念品胜率 ×' if mode=='souvenirs' else 'Souvenir win rates\n纪念品胜率')
     guide_button.config(text='Antiques\n古董图鉴 ×' if mode=='guide' else 'Antiques\n古董图鉴')
@@ -295,27 +324,28 @@ user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
     change_view('items')
 items_button=tk.Button(guide_btn,text='Items\n背包',command=show_items,relief='flat',
-          font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2')
+          font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,pady=6,cursor='hand2')
 items_button.pack(side='left',expand=True,fill='x')
 guide_button=tk.Button(guide_btn,text='Antiques\n古董图鉴',command=open_guide,
-          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
+          font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 guide_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 souvenir_button=tk.Button(guide_btn,text='Souvenir win rates\n纪念品胜率',command=lambda:change_view('souvenirs'),
-          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
+          font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 souvenir_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 bar=tk.Frame(root,bg=bg)
 bar.pack(fill='x',padx=6,pady=5)
 mini=tk.Frame(shuffle_host,bg=bg)
-step=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-13,'bold'))
+step=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-15,'bold'))
 step.pack(pady=2)
 field=tk.Canvas(mini,width=224,height=124,bg=NAVY,highlightthickness=0)
 field.pack()
-live=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-12),wraplength=340)
+live=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-14),wraplength=340)
 live.pack(pady=2)
 def waiting():
     step.config(text='SCANNING 扫描中')
     field.delete('all')
-    field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for reveal\n等待展示奖励',justify='center',width=170,font=('Segoe UI',-13),fill=MUTED)
+    field.tiles=None
+    field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for reveal\n等待展示奖励',justify='center',width=170,font=('Segoe UI',-15),fill=MUTED)
 audio=line(root,'Full screen 全屏',9,MUTED)
 
 def screen_at(displays,x,y):
@@ -389,19 +419,21 @@ def toggle():
     settings_btn.pack_forget()
     save_btn.pack_forget()
     live.config(text='Starting 启动中 • '+selection.label(selected))
-    field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
+    field.config(width=max(276,min(344,int(area['width']*.205))),height=max(156,min(196,int(area['height']*.185))))
     layout()
     waiting()
     action.config(text='Stop 停止',width=0,bg=ORANGE,fg=INK)
     root.title(TITLE+' • Running 运行中')
     root.update_idletasks()
     jobs.put((request,cancel))
+    root.after_cancel(refresh_timer)
+    refresh()
 
-action=tk.Button(bar,text='Start Shuffle\n开始洗牌',command=toggle,relief='flat',font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
+action=tk.Button(bar,text='Start Shuffle\n开始洗牌',command=toggle,relief='flat',font=('Segoe UI',-17,'bold'),bg=ORANGE,fg=INK,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
 action.pack(side='left',fill='x',expand=True)
 def secondary(text,fn):
-    return tk.Button(bar,text=text,command=fn,relief='flat',font=('Segoe UI',-14,'bold'),
-                     bg=NAVY,fg=WHITE,activebackground=WHITE,activeforeground=BLUE,
+    return tk.Button(bar,text=text,command=fn,relief='flat',font=('Segoe UI',-15,'bold'),
+                     bg=TILE,fg=WHITE,activebackground=WHITE,activeforeground=BLUE,
                      padx=9,cursor='hand2')
 reset_btn=secondary('Reset\n重置',reset)
 reset_btn.pack(side='left',fill='both',padx=(5,0))
@@ -423,14 +455,13 @@ def finish(label,message):
     mini.pack_forget()
     layout()
     audio.pack(pady=4)
-    action.config(state='normal',text='Start Shuffle\n开始洗牌',bg=NAVY,fg=WHITE,width=0)
+    action.config(state='normal',text='Start Shuffle\n开始洗牌',bg=ORANGE,fg=INK,width=0)
     heading.config(text=label)
     note.config(text=message)
-    if saved is not None:showmap()
-    else:clear(message)
+    if saved is None:clear(message)
 
 def refresh():
-    global saved,original,stage_name
+    global saved,original,stage_name,refresh_timer
     try:
         while not events.empty():
             k,v=events.get()
@@ -445,6 +476,7 @@ def refresh():
             elif k=='live':
                 state,cells,moved=v[1]
                 step.config(text='REWARDS • waiting for lids 奖励已记录，等待盖箱' if state=='Locked' else ('TRACKING 实时跟踪' if moved else 'LIDS • waiting for motion 已盖箱，等待移动'))
+                from live import paint_live
                 paint_live(field,cells,field.winfo_reqwidth(),field.winfo_reqheight())
             elif k=='clear':waiting()
             elif k=='end':
@@ -455,16 +487,17 @@ def refresh():
         if active:cancel.set()
         live.config(text='Display error 显示错误')
         note.config(text='Check monitor / 请检查显示器 • '+str(e)[:90])
-    finally:root.after(55,refresh)
+    finally:refresh_timer=root.after(25 if active else 220,refresh)
 
 def save(event=None):
     if active or saved is None:return
     path=filedialog.asksaveasfilename(parent=root,title='Save map 保存地图',defaultextension='.png',initialfile=NAME+'-map.png',filetypes=[('PNG','*.png')])
     if path:
-        if original is None or stage_name.startswith('START'):saved.save(path)
+        from rewardmap import render
+        if original is None or stage_name.startswith('START'):render(saved).save(path)
         else:
             out=Image.new('RGB',(1080,1400))
-            out.paste(original,(0,0));out.paste(saved,(0,700))
+            out.paste(render(original),(0,0));out.paste(render(saved),(0,700))
             out.save(path)
 def quit_app():
     store_opacity()

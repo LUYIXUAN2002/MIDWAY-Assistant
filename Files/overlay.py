@@ -13,10 +13,10 @@ def opacity(value):
 def slider(root):
     try:initial=opacity(PREF.read_text())
     except (OSError,UnicodeError):initial=100
-    bar=tk.Frame(root,bg=NAVY,padx=6)
+    bar=tk.Frame(root,bg=NAVY,padx=10,pady=6)
     bar.pack(side='bottom',fill='x')
-    tk.Label(bar,text='Opacity 不透明度',bg=NAVY,fg=WHITE,font=('Segoe UI',-12)).pack(side='left')
-    percent=tk.Label(bar,bg=NAVY,fg=WHITE,width=5,font=('Segoe UI',-12,'bold'))
+    tk.Label(bar,text='Opacity 不透明度',bg=NAVY,fg=WHITE,font=('Segoe UI',-14)).pack(side='left')
+    percent=tk.Label(bar,bg=NAVY,fg=WHITE,width=5,font=('Segoe UI',-14,'bold'))
     percent.pack(side='right')
     def write():
         try:

@@ -11,7 +11,7 @@ Settings → Shortcuts → Show / Hide changes the global key. Click Record, pre
 设置 → 快捷键 → 显示或隐藏可修改全局按键。点击 Record，按下快捷键，点击 Done 保存。点击清除可禁用。
 
 English / 英文
-MIDWAY Assistant 1.03d for Windows x64
+MIDWAY Assistant 1.03e for Windows x64
 
 Extract the whole ZIP. Double-click MIDWAY Assistant.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
@@ -192,9 +192,9 @@ The new tools have synthetic tests only for Cannonball and Balance Act. Real gam
 Names are working translations. These guides cannot unlock retired modes or rewards. 中文名为暂译。攻略无法解锁已下线的模式或奖励。
 
 
-**1.03d** checks small swaps in direct game captures by looking for lids that leave and return, then comparing their travel directions. When a hero covers one end, the tracker can use the visible lid. Close alternative paths get amber borders. The voice skips flagged GBs. A completely blocked swap can still be missed.
+**1.03e** checks small swaps in direct game captures by looking for lids that leave and return, then comparing their travel directions. When a hero covers one end, the tracker can use the visible lid. Close alternative paths get amber borders. The voice skips flagged GBs. A completely blocked swap can still be missed.
 
-**1.03d** 在游戏直录画面中检测少量箱子互换，检查箱盖是否离开并归位，再比对移动方向。英雄挡住一端时，助手会参考另一端可见的箱盖。存在接近的其他路径时，相关位置会标为橙框。语音会跳过标记为不确定的大金袋。完全被遮挡的交换仍可能漏判。
+**1.03e** 在游戏直录画面中检测少量箱子互换，检查箱盖是否离开并归位，再比对移动方向。英雄挡住一端时，助手会参考另一端可见的箱盖。存在接近的其他路径时，相关位置会标为橙框。语音会跳过标记为不确定的大金袋。完全被遮挡的交换仍可能漏判。
 
 **Test limits / 测试范围**  
 Run `python Files/test_shuffle.py` with dependencies installed. The benchmark starts with known lid locations and compares 60 simulated waves, half with one simulated obstruction. It counts all 24 destinations per wave, including stationary boxes. Correct positions rose from 1,283 to 1,351 out of 1,440 versus 1.03b. Errors without an amber warning fell from 132 to 46. This measures the motion tracker only. One recorded game produced seven waves across four sampling rates, with some different final positions. The true final map and live Windows accuracy remain unverified.

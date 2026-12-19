@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo Starting MIDWAY Assistant / 正在启动 MIDWAY Assistant
-title MIDWAY Assistant 1.03d
+title MIDWAY Assistant 1.03e
 cd /d "%~dp0"
 if exist "Runtime\python.exe" goto portable
 if not exist ".venv\Scripts\python.exe" (

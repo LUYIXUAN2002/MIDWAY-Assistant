@@ -1,4 +1,4 @@
-from theme import BLUE,AMBER,ORANGE
+from theme import BLUE,AMBER,ORANGE,TILE
 import numpy as np
 from rewardmap import CODES,COLORS
 
@@ -25,13 +25,24 @@ def live_data(w):
     return cells
 
 def paint_live(canvas,cells,width,height):
-    canvas.delete('all')
     dx,dy=width/6,height/4
-    for i in range(24):
-        x,y=(i%6+.5)*dx,(i//6+.5)*dy
-        canvas.create_oval(x-2,y-2,x+2,y+2,fill=ORANGE,outline='')
-    for a,b,code,color,weak in cells:
-        x=min(width-dx*.42,max(dx*.42,(a+.5)*dx))
-        y=min(height-dy*.4,max(dy*.4,(b+.5)*dy))
-        canvas.create_rectangle(x-dx*.41,y-dy*.39,x+dx*.41,y+dy*.39,fill=BLUE,outline=AMBER if weak else '#5376FF',width=2 if weak else 1)
-        canvas.create_text(x,y,text=code,fill=color,font=('Segoe UI',-max(10,int(min(dy*.48,dx*.41))),'bold'))
+    if not getattr(canvas,'tiles',None):
+        canvas.delete('all')
+        canvas.tiles=[]
+        for _ in cells:
+            box=canvas.create_rectangle(0,0,0,0,fill=TILE)
+            label=canvas.create_text(0,0,font=('Segoe UI',-max(15,int(min(dy*.50,dx*.43))),'bold'))
+            canvas.tiles.append((box,label))
+        canvas.previous=[None]*len(cells)
+    for i,cell in enumerate(cells):
+        if cell==canvas.previous[i]:continue
+        a,b,code,color,weak=cell
+        box,label=canvas.tiles[i]
+        x=min(width-dx*.45,max(dx*.45,(a+.5)*dx))
+        y=min(height-dy*.44,max(dy*.44,(b+.5)*dy))
+        canvas.coords(box,x-dx*.44,y-dy*.43,x+dx*.44,y+dy*.43)
+        canvas.coords(label,x,y)
+        if canvas.previous[i] is None or canvas.previous[i][2:]!=cell[2:]:
+            canvas.itemconfigure(box,outline=AMBER if weak else '#5076B4',width=2 if weak else 1)
+            canvas.itemconfigure(label,text=code,fill=color)
+        canvas.previous[i]=cell

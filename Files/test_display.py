@@ -1,0 +1,65 @@
+import os
+import unittest
+from unittest.mock import MagicMock,patch
+from types import SimpleNamespace
+from live import paint_live
+from rewardmap import snapshot,render
+
+class Display(unittest.TestCase):
+    def test_only_changed_tiles_redraw(self):
+        canvas=MagicMock()
+        canvas.tiles=None
+        cells=[(i%6,i//6,'GB','yellow',False) for i in range(24)]
+        paint_live(canvas,cells,340,180)
+        canvas.reset_mock()
+        paint_live(canvas,cells,340,180)
+        canvas.coords.assert_not_called()
+        cells[0]=(.5,.5,'GB','yellow',False)
+        paint_live(canvas,cells,340,180)
+        self.assertEqual(canvas.coords.call_count,2)
+        canvas.create_text.assert_not_called()
+
+    def test_compact_snapshot(self):
+        w=SimpleNamespace(rewards=[(None,'book',True)]*24)
+        board=snapshot(w,'START')
+        w.rewards.clear()
+        self.assertEqual(board[1],(('book',True),)*24)
+        self.assertEqual(render(board).size,(1080,700))
+
+    @unittest.skipUnless(os.name=='nt','Windows UI')
+    def test_windows_views(self):
+        import tempfile,tkinter as tk
+        from pathlib import Path
+        from PIL import Image
+        with patch.object(tk.Tk,'mainloop'):
+            import app
+        try:
+            app.root.update_idletasks()
+            for item in app.panel.find_all():
+                if app.panel.type(item)=='text':
+                    x,y,r,b=app.panel.bbox(item)
+                    self.assertGreaterEqual(x,0)
+                    self.assertLessEqual(r,396)
+                    self.assertLessEqual(b,257)
+            app.active=True
+            app.layout()
+            app.waiting()
+            app.root.update_idletasks()
+            app.stage_name='PARTIAL • Amber uncertain 橙框待确认'
+            app.saved=(app.stage_name,(('goldB',True),)*24)
+            app.original=('START 初始布局',(('book',False),)*24)
+            app.finish(app.stage_name,'GB A2')
+            app.root.update_idletasks()
+            app.switch_map()
+            self.assertTrue(app.showing_start)
+            with tempfile.TemporaryDirectory() as tmp:
+                file=Path(tmp)/'map.png'
+                with patch.object(app.filedialog,'asksaveasfilename',return_value=str(file)):
+                    app.save()
+                with Image.open(file) as pic:self.assertEqual(pic.size,(1080,1400))
+            app.reset()
+            self.assertIsNone(app.saved)
+        finally:
+            app.quit_now.set()
+            app.speech.put(None)
+            app.root.destroy()

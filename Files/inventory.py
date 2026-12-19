@@ -298,7 +298,7 @@ def panel(root,game):
     empty=tk.PhotoImage(master=w,width=1,height=1)
     for j in range(6):
         b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
-        b.config(image=empty,compound='left',width=124,height=44,padx=2,font=('Segoe UI',-11),wraplength=95)
+        b.config(image=empty,compound='left',width=124,height=44,padx=2,font=('Segoe UI',-13),wraplength=95)
         buttons.append(b)
     status=line('Loading icons • 正在加载图标')
     controls=row()
@@ -322,7 +322,7 @@ def panel(root,game):
             band=tk.Frame(box,bg=INK)
             strip=tk.Frame(band,bg=INK)
             strip.pack(side='left')
-            label=tk.Label(band,fg=color,bg=INK,anchor='w',justify='left',wraplength=395,font=('Segoe UI',-13,'bold' if not labels else 'normal'))
+            label=tk.Label(band,fg=color,bg=INK,anchor='w',justify='left',wraplength=395,font=('Segoe UI',-14,'bold' if not labels else 'normal'))
             label.pack(side='left',fill='x',expand=True)
             labels.append((band,strip,label))
         cards.append(labels)
@@ -413,7 +413,9 @@ def panel(root,game):
                 pins.clear()
                 refresh()
         elif paused:status.config(text='Paused / 已暂停')
-        w.after(250,tick)
+        # Confirm changed slots quickly. Slow down while paused or stable.
+        delay=750 if paused else 90 if watch.previous!=watch.slots else 330 if watch.idle>=3 else 210
+        w.after(delay,tick)
     w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
     refresh()
     threading.Thread(target=load_bank,args=(result,stop),daemon=True).start()

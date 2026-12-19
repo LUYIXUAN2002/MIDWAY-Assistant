@@ -5,13 +5,30 @@ def layout(lid):
     x,y,p,s=np.mgrid[385:581:7,135:340:8,77:128:3,.88:1.10:.10].reshape(4,-1,1)
     dx=(c-2.5)*np.array([.79,.88,1,1.16] if lid else [.80,.89,1,1.13])[r]
     dy=np.array([-1.27,-.71,0,.94] if lid else [-1.33,-.74,0,.92])[r]
-    a=x+p*dx;b=y+p*s*dy
-    return np.concatenate([np.stack([a,b],2),np.stack([a+p*(.085*(r-2)+(.024+.003*r)*(c-2.5)**2),b+p*((r-2)*.023*(c-2.5)-.01*(c-2.5))],2)]).round().astype("i")
-models=[layout(i) for i in range(2)]
-def index(model):
+    # Build in bounded chunks. The normalized view fits signed 16-bit pixels.
+    n=len(x)
+    out=np.empty((2*n,24,2),dtype=np.int16)
+    ux=.085*(r-2)+(.024+.003*r)*(c-2.5)**2
+    uy=(r-2)*.023*(c-2.5)-.01*(c-2.5)
+    for start in range(0,n,1024):
+        ix=slice(start,min(n,start+1024))
+        a=x[ix]+p[ix]*dx
+        b=y[ix]+p[ix]*s[ix]*dy
+        out[:n][ix,:,0]=a.round()
+        out[:n][ix,:,1]=b.round()
+        out[n:][ix,:,0]=(a+p[ix]*ux).round()
+        out[n:][ix,:,1]=(b+p[ix]*uy).round()
+    return out
+
+from functools import lru_cache
+@lru_cache(2)
+def tables(lid):
+    model=layout(lid)
     x,y=model.transpose(2,0,1)
-    return np.where((x<191)|(x>876),0,y.clip(0,505)*900+x),np.maximum(0,195-x[:,18])*1.1
-indices=list(map(index,models))
+    idx=y.clip(0,505).astype(np.int32)*900+x
+    idx[(x<191)|(x>876)]=0
+    return model,idx,np.maximum(0,195-x[:,18])*1.1
+
 def maps(im,green=None):
     g=im[:,:,1].astype('f') if green is None else green
     a=cv2.blur(g,(21,15))
@@ -26,9 +43,8 @@ def sample(f,pts):
 def fit(m,lid):
     d,k,g=m
     f=d+(.39*k if lid else .37*g-.15*k)
-    models0=models[lid]
+    models0,ix,penalty=tables(lid)
     flat=cv2.dilate(f,np.ones((13,15),'B'))
-    ix,penalty=indices[lid]
     flat[0,0]=0
     v=np.clip(flat-19,0,48).ravel()
     short=(v[ix[:,::2]].sum(1)-penalty*.5)

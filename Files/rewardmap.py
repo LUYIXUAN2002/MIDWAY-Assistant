@@ -127,9 +127,15 @@ def font(size):
         except OSError:pass
     return ImageFont.load_default()
 CODES={'goldB':'GB','goldS':'GS','book':'BO','Heart':'HA','?':'?'}
-def draw_map(w,stage='PREDICTED MAP 预测地图'):
+def snapshot(w,stage):
     initial=stage.startswith('START')
     order=[(j,False) for j in range(24)] if initial else mapping(w)
+    cells=tuple((w.rewards[i][1],bool(weak or w.rewards[i][2]))
+                if i is not None else ('?',True) for i,weak in order)
+    return stage,cells
+
+def render(board):
+    stage,cells=board
     im=Image.new('RGB',(1080,700),NAVY)
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,1079,62),fill=BLUE)
@@ -143,11 +149,13 @@ def draw_map(w,stage='PREDICTED MAP 预测地图'):
         d.text((157+165*c,94),str(c+1),font=font(33),fill=MUTED,anchor='mm')
     for r in range(4):
         d.text((39,180+124*r),'ABCD'[r],font=font(33),fill=MUTED,anchor='mm')
-    for j,(i,weak) in enumerate(order):
-        _,label,border=w.rewards[i] if i is not None else (None,'?',True)
+    for j,(label,weak) in enumerate(cells):
         x=80+j%6*165;y=122+j//6*124
-        d.rounded_rectangle((x,y,x+154,y+114),12,fill=BLUE,outline=AMBER if weak or border else '#2446C8',width=4)
+        d.rounded_rectangle((x,y,x+154,y+114),12,fill=BLUE,outline=AMBER if weak else '#2446C8',width=4)
         d.text((x+77,y+55),CODES[label],anchor='mm',font=font(65),fill=COLORS[label])
     for i,(item,key) in enumerate([('goldB','GB 500 Big 大袋'),('goldS','GS 150 Small 小袋'),('book','BO Book 书'),('Heart','HA Life 生命')]):
         d.text((145+263*i,652),key,font=font(25),fill=COLORS[item],anchor='mm')
     return im
+
+def draw_map(w,stage='PREDICTED MAP 预测地图'):
+    return render(snapshot(w,stage))
