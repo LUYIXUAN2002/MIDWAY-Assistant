@@ -1,13 +1,13 @@
 # MIDWAY Assistant / 迷乱奇境助手 1.03f
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
-**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip)**
+**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip)**
 
 **Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
 **Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
 
-[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03e · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Windows.zip)
+[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03f · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-Windows.zip)
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
 
