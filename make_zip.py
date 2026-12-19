@@ -1,11 +1,19 @@
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED
-with ZipFile('MIDWAY-Assistant-1.03e-Windows.zip','w',ZIP_DEFLATED) as z:
-    for f in ['START-HERE.txt','README.md','Antiques.html','MIDWAY Assistant.exe','docs/download-windows.svg']:
-        if f=='README.md' and '1.03d' in Path(f).read_text(encoding='utf8').splitlines()[0]:
-            guide=Path(f).read_text(encoding='utf8').replace('1.03d','1.03e',7).replace('raw/refs/heads/main/MIDWAY-Assistant-1.03e','releases/download/v1.03e/MIDWAY-Assistant-1.03e')
-            z.writestr(f,guide)
-        else:z.write(f)
+import re
+
+version=re.search(r"VERSION='([^']+)'",Path('Files/theme.py').read_text(encoding='utf8'))[1]
+with ZipFile(f'MIDWAY-Assistant-{version}-Windows.zip','w',ZIP_DEFLATED) as z:
+    # The repository links stay on the previous release while Windows tests run.
+    guide=Path('README.md').read_text(encoding='utf8')
+    guide=re.sub(r'releases/download/v[^/]+/MIDWAY-Assistant-[^/]+?-Windows-x64.zip',
+                 f'releases/download/v{version}/MIDWAY-Assistant-{version}-All-You-Can-Eat-Windows-x64.zip',guide)
+    guide=re.sub(r'releases/download/v[^/]+/MIDWAY-Assistant-[\d.]+[a-z]-Windows.zip',
+                 f'releases/download/v{version}/MIDWAY-Assistant-{version}-Windows.zip',guide)
+    guide=re.sub(r'需安装 Python · [\d.]+[a-z] ·',f'需安装 Python · {version} ·',guide)
+    z.writestr('README.md',guide)
+    for f in ['START-HERE.txt','Antiques.html','MIDWAY Assistant.exe','docs/download-windows.svg']:
+        z.write(f)
     for f in sorted(Path('Files').iterdir()):
         if f.is_file() and f.suffix in {'.py','.npy','.npz','.json','.txt','.ico','.cmd'}:
             z.write(f)

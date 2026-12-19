@@ -2,11 +2,11 @@ from pathlib import Path
 import sys, zipfile
 base=Path(sys.argv[1])
 packages=Path(sys.argv[2])
-with zipfile.ZipFile("MIDWAY-Assistant-1.03e-Windows.zip") as app, zipfile.ZipFile("MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip","w",zipfile.ZIP_DEFLATED) as out:
+with zipfile.ZipFile("MIDWAY-Assistant-1.03f-Windows.zip") as app, zipfile.ZipFile("MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip","w",zipfile.ZIP_DEFLATED) as out:
     for n in app.namelist():
         data=app.read(n)
         if n=='README.md':
-            data=b"**Portable edition / "+'便携版** — Python included / 已内置 Python。\n\n'.encode()+data
+            data=b"**All You Can Eat edition / "+'自助餐版** — Python included / 已内置 Python。\n\n'.encode()+data
         out.writestr(n,data)
     for root,folder in [(base,'Files/Runtime/'),(packages,'Files/Runtime/Lib/site-packages/')]:
         for f in sorted(root.rglob('*')):

@@ -1,8 +1,8 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03e
+# MIDWAY Assistant / 迷乱奇境助手 1.03f
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
-**[Download Portable · No Python installation / 下载便携版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip)**
+**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip)**
 
 **Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
 **Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
@@ -183,6 +183,6 @@ Names are working translations. These guides cannot unlock retired modes or rewa
 
 ## Privacy and testing / 隐私与测试
 
-The portable version runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The small ZIP creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
+The All You Can Eat edition runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The small ZIP creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
 
-便携版内置 Python、NumPy、Pillow、OpenCV 和 MSS。小型版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。
+自助餐版内置 Python、NumPy、Pillow、OpenCV 和 MSS。小型版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。

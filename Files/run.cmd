@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo Starting MIDWAY Assistant / 正在启动 MIDWAY Assistant
-title MIDWAY Assistant 1.03e
+title MIDWAY Assistant 1.03f
 cd /d "%~dp0"
 if exist "Runtime\python.exe" goto portable
 if not exist ".venv\Scripts\python.exe" (
@@ -19,8 +19,8 @@ exit /b
 if errorlevel 1 goto damaged
 exit /b 0
 :damaged
-echo Portable startup failed. Extract the entire ZIP to a fresh folder.
-echo 便携版启动失败。请将整个 ZIP 解压至新文件夹。
+echo All You Can Eat startup failed. Extract the entire ZIP to a fresh folder.
+echo 自助餐版启动失败。请将整个 ZIP 解压至新文件夹。
 pause
 exit /b 1
 :fail

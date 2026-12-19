@@ -1,14 +1,14 @@
-MIDWAY Assistant 1.03e   |   迷乱奇境助手
+MIDWAY Assistant 1.03f   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
 https://github.com/LUYIXUAN2002/MIDWAY-Assistant
-Choose the Portable ZIP if available. It includes Python and the required packages.
-优先选 Portable 便携版 ZIP，已包含 Python 和运行所需的依赖。
+Choose the All You Can Eat ZIP if available. It includes Python and the required packages.
+优先选 All You Can Eat 自助餐版 ZIP，已包含 Python 和运行所需的依赖。
 
 2. Install / 安装
-Portable — Skip Python installation. You can start offline.
-便携版 — 跳过 Python 安装，可离线启动。
+All You Can Eat — Skip Python installation. You can start offline.
+自助餐版 — 跳过 Python 安装，可离线启动。
 
 Small ZIP only — If you already have Python 3.12 with pip and Tk, skip this step.
 小型版 — 如果电脑已安装带 pip 和 Tk 的 Python 3.12，可跳过此步。
