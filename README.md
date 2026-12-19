@@ -1,8 +1,8 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03b
+# MIDWAY Assistant / 迷乱奇境助手 1.03c
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03b-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03c-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
 
-[Direct download / 直接下载 · 1.03b · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03b-Windows.zip)
+[Direct download / 直接下载 · 1.03c · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03c-Windows.zip)
 
 **Extract the ZIP and open `MIDWAY Assistant.exe`.** Requires Python 3.12.  
 **完整解压后双击 `MIDWAY Assistant.exe`。** 需要安装 Python 3.12。
@@ -80,6 +80,15 @@ Search by hero, item or ingredient in either language. Select one route per bran
 26 Antiques and 5 event components, checked December 15, 2026. Verify in the shop after updates. 共 26 件古董和 5 个活动配件，核对日期为 2026 年 12 月 15 日。更新后请以游戏商店为准。[English recipes 英文配方](https://dotacounterpick.com/midway-of-madness/antiques) · [Chinese recipes 中文配方](https://dotacounterpick.com/zh/midway-of-madness/antiques)
 
 ## Shuffle map / 洗牌地图
+
+**1.03c** checks small swaps in direct game captures by looking for lids that leave and return, then comparing their travel directions. When a hero covers one end, the tracker can use the visible lid. Close alternative paths get amber borders. The voice skips flagged GBs. A completely blocked swap can still be missed.
+
+**1.03c** 在游戏直录画面中检测少量箱子互换，检查箱盖是否离开并归位，再比对移动方向。英雄挡住一端时，助手会参考另一端可见的箱盖。存在接近的其他路径时，相关位置会标为橙框。语音会跳过标记为不确定的大金袋。完全被遮挡的交换仍可能漏判。
+
+**Test limits / 测试范围**  
+Run `python Files/test_shuffle.py` with dependencies installed. The benchmark starts with known lid locations and compares 60 simulated waves, half with one simulated obstruction. It counts all 24 destinations per wave, including stationary boxes. Correct positions rose from 1,283 to 1,351 out of 1,440 versus 1.03b. Errors without an amber warning fell from 132 to 46. This measures the motion tracker only. One recorded game produced seven waves across four sampling rates, with some different final positions. The true final map and live Windows accuracy remain unverified.
+
+安装依赖后运行 `python Files/test_shuffle.py`。测试从已知箱盖位置开始，共模拟 60 轮，其中一半有一处模拟遮挡。每轮统计全部 24 个位置，包括未移动的箱子。相比 1.03b，正确位置从 1,283 个增加到 1,351 个，共 1,440 个。没有橙框提示的错误从 132 个减少到 46 个。此测试仅评估移动追踪。同一段录像在四种采样率下都识别到七轮，但部分最终位置不同。真实答案和 Windows 实机准确率仍未验证。
 
 Rows A–D run down, columns 1–6 run right. C2 is row 3, column 2. Amber borders indicate uncertainty. Any prediction may be wrong.
 

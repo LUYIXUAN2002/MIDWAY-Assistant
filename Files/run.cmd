@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo Starting MIDWAY Assistant / 正在启动 MIDWAY Assistant
-title MIDWAY Assistant 1.03b
+title MIDWAY Assistant 1.03c
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
  py -3.12 -m venv .venv || python -m venv .venv || goto fail

@@ -86,12 +86,12 @@ def solve(score):
                 if s+score[k]>best[0]:best=s+score[k],(k,)+a
         return best
     return list(go(0,0)[1])
-def pair(L,M,q,m):
+def pair(L,M,q,m,sparse=False):
     shade=np.clip((L[:,1]-q[:,:,1])/105,-.2,1.3)
     q=q[:,:,0];L=L[:,0]
     loss=np.clip((L-q)/np.maximum(L,30),0,1.2)
     active=loss.sum(1)
-    ids=active>=max(4,active.max()*.7)
+    ids=active>=max(0.42 if sparse else 4,active.max()*.7)
     if not ids.any():return [],np.zeros(len(edges))
     drop=loss[ids].mean(0)
     delta=(m-M)
@@ -103,3 +103,20 @@ def pair(L,M,q,m):
     still=(shade.max(0)<.21)
     score+=21-58*still[edges].sum(1)
     return solve(score),score
+
+def close_calls(scores, chosen, margin=10.):
+    """Challenge the winning assignment with a small penalty per chosen edge."""
+    uncertain=np.zeros(24,bool)
+    if chosen:
+        challenge=np.asarray(scores,float).copy()
+        challenge[chosen]-=margin
+        alternative=solve(challenge)
+        for k in set(chosen).symmetric_difference(alternative):
+            uncertain[edges[k]]=True
+    return uncertain
+
+def small_motion(L,q):
+    # Only open a small wave if two adjoining lids disappear together
+    # and verify their trajectories before committing. Ignore a lone moving hero.
+    dim=(L[:,1]-q[:,1]>38)&(L[:,0]-q[:,0]>16)
+    return bool(np.any(dim[edges].all(1)))

@@ -6,7 +6,7 @@ def shape(x,y,z,lids=False):
     dy=np.array([-33,21,87,170] if lids else [0,53,117,196])[row]
     return np.stack([x+z*(col-2.5)*pitch,y+z*dy],axis=-1).round().astype(int)
 from cover import bars,covered
-from grid import local,fit,maps,observe,sample,pair,edges
+from grid import small_motion,close_calls,local,fit,maps,observe,sample,pair,edges
 from reveal import measure,identify
 def name(i):return 'ABCD'[i//6]+str(i%6+1)
 class Watch:
@@ -27,7 +27,7 @@ class Watch:
         self.lastfit=-1
         self.moved=False
         self.burst=[]
-        self.low=False
+        self.sparse=False
     def update(self,img,now):
         if self.state=='Tracking':
             self.follow(img,now)
@@ -145,27 +145,43 @@ class Watch:
         if progress==1:self.order=self.order[dest]
     def resolve(self):
         q,m=zip(*self.burst)
-        return pair(self.L,self.M,np.array(q),np.array(m))
+        return pair(self.L,self.M,np.array(q),np.array(m),self.sparse)
     def commit(self):
         keys,s=self.resolve()
-        if keys and self.frames:
+        if (keys or self.sparse) and self.frames:
             from motion import directions,alignment
             from grid import solve
             hidden=np.mean(self.blocked,axis=0)>.32
             vectors=directions(self.settled[0],self.frames,self.current,self.slots,hidden.any())
             appearance=set(keys)
-            s=s+30*alignment(np.median(vectors,axis=0),self.slots)
+            direction=alignment(np.median(vectors,axis=0),self.slots)
+            s=s+45*direction
             if hidden.any():
                 from motion import obscured_scores
                 s=obscured_scores(s,vectors,hidden,self.slots)
                 self.doubt[self.order[hidden]]=True
+            if self.sparse:
+                # Require reciprocal travel, plus a return to two settled lids.
+                returned=self.current_q[:,1] >= self.L[:,1]-32
+                dim=(self.L[:,1]-np.min([q[:,1] for q,m in self.burst],axis=0))>38
+                valid=(direction>1.15)&returned[edges].all(1)&dim[edges].all(1)&(s>35)
+                if hidden.any():
+                    one=hidden[edges].sum(1)==1
+                    visible=(dim&~hidden)[edges].any(1)
+                    valid|=one&visible&(direction>.80)&(s>35)&returned[edges].all(1)
+                    self.doubt[self.order[dim]]=True
+                if len(self.burst)<2:valid[:]=False
+                s[~valid]=-1
+                appearance={k for k in appearance if valid[k]}
             keys=solve(s)
+            self.doubt[self.order[close_calls(s,keys)]]=True
             for k in keys:
                 if hidden[edges[k]].any():self.doubt[self.order[edges[k]]]=True
             # A conflicting path matters even if the endpoint is now empty.
             for k in appearance.symmetric_difference(keys):
                 self.doubt[self.order[edges[k]]]=True
-            if len(self.burst)<2:self.doubt[:]=True
+            if keys and len(self.burst)<2:self.doubt[:]=True
+        self.sparse=False
         self.frames=[]
         self.blocked=[]
         if keys:
@@ -188,11 +204,21 @@ class Watch:
         mm=maps(img,green)
         self.slots,q,m=observe(mm,self.slots,green)
         activity=np.clip((self.L[:,0]-q[:,0])/np.maximum(self.L[:,0],30),0,1.2).sum()
-        if activity>(4 if self.burst else 5.6):
+        self.current_q=q
+        if activity>5.6:
+            self.sparse=False
+        elif not self.burst and self.direct_mode and activity>.45:
+            self.sparse=small_motion(self.L,q)
+            if not self.sparse and (self.L[:,1]-q[:,1]>45).any():
+                hidden=covered(self.slots,bars(img))
+                dim=self.L[:,1]-q[:,1]>45
+                self.sparse=bool((hidden[edges].any(1)&(dim&~hidden)[edges].any(1)&(m[:,4]-self.M[:,4]>10)).any())
+        if activity>(4 if self.burst else 5.6) or (self.sparse and (self.L[:,1]-q[:,1]>30).any()):
             self.burst.append((q,m))
             self.frames.append(self.current)
             self.blocked.append(covered(self.slots,bars(img) if self.direct_mode else []))
             if len(self.burst)>65:
+                self.sparse=False
                 self.burst=[]
                 self.frames=[]
                 self.blocked=[]
@@ -221,7 +247,11 @@ class Watch:
             self.message=f'{self.waves} waves recorded 已记录轮数，监测中' if self.moved else 'Watching for motion 等待移动'
             self.recent=[(self.pos.copy(),self.miss.copy(),self.broken.copy(),self.doubt.copy(),now)]
     def freeze(self,now):
-        if self.burst:self.commit()
+        if self.burst:
+            if self.sparse:
+                self.doubt[self.order[(self.L[:,1]-self.current_q[:,1])>30]]=True
+            self.commit()
+            self.pos[self.order]=self.slots
         if not self.moved:
             self.state='NoResult'
             self.message='No shuffle recorded 未记录到洗牌'
