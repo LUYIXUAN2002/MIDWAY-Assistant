@@ -35,6 +35,13 @@ class Display(unittest.TestCase):
             import app
         try:
             app.root.update_idletasks()
+            self.assertTrue(app.home.winfo_manager())
+            self.assertFalse(app.action.winfo_manager())
+            self.assertIsNone(app.inventory_window)
+            app.shuffle_button.invoke()
+            app.root.update_idletasks()
+            self.assertTrue(app.action.winfo_manager())
+            self.assertFalse(app.home.winfo_manager())
             for item in app.panel.find_all():
                 if app.panel.type(item)=='text':
                     x,y,r,b=app.panel.bbox(item)

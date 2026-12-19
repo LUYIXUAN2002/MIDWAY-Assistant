@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03f   |   迷乱奇境助手
+MIDWAY Assistant 1.03g   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -36,20 +36,21 @@ away from the board and bottom inventory. Full screen is the default.
 将 Dota 设为无边框窗口模式。将助手拖到游戏所在屏幕，避开棋盘和底部背包。
 默认识别全屏。
 
-Mystery Shuffle — Click Start Shuffle BEFORE the rewards appear. Keep the camera
+Items is the home page. Click Check Items to scan the bottom six slots.
+Click Stop Items to end monitoring. Antiques opens the recipe guide.
+Some icons need internet on first use. Press [ to hide or restore the app.
+背包是首页。点击“开始识别”监测底部六格物品，点击“停止识别”结束。
+点击“古董图鉴”查看合成路线。首次加载部分图标需要联网。按 [ 隐藏或显示助手。
+
+Mystery Shuffle — Click Shuffle → Start Shuffle BEFORE the rewards appear. Keep the camera
 still until BEGIN. Click the map to switch between start and result. Save exports
 a PNG. Amber means uncertain, including inferred swaps. Reset clears the maps.
-猜箱子 — 奖励出现前点击“开始洗牌”。保持镜头不动，直到英文 BEGIN 出现。
+猜箱子 — 奖励出现前点击“洗牌 → 开始洗牌”。保持镜头不动，直到英文 BEGIN 出现。
 点击地图切换初始布局和预测结果。“保存”导出 PNG。橙框代表不确定，包括推断的交换。
 “重置”清空地图。
 
 GB = 500 gold 大金袋    GS = 150 gold 小金袋    BO = book 书    HA = life 红心
 Rows A–D from top, columns 1–6 from left. 行号从上到下，列号从左到右。
-
-Items watches the bottom inventory. Antiques shows recipes. Internet may be
-needed for uncached item icons. Press [ to hide or show the assistant.
-点击“背包”识别底部物品，点击“古董图鉴”查看合成路线。首次加载部分图标需要联网。
-按 [ 隐藏或显示助手。
 
 5. Help / 排查
 No map? Include the entire 16:9 game view, including the English BEGIN banner.

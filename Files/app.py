@@ -197,7 +197,7 @@ def showmap():
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
         audio.config(text=('Click for result 点击地图查看结果' if showing_start else 'Click for start 点击地图查看初始布局')+'')
-    size=(324,194) if mode else (396,250)
+    size=(324,194) if mode not in ("","shuffle") else (396,250)
     panel.config(width=size[0],height=size[1])
     from rewardmap import CODES,COLORS
     panel.delete('all')
@@ -211,7 +211,7 @@ def showmap():
         x=23+dx*(j%6);y=23+dy*(j//6)
         panel.create_rectangle(x+2,y+2,x+dx-2,y+dy-2,fill=TILE,
                                outline=AMBER if weak else '#345487',width=2 if weak else 1)
-        text(x+dx/2,y+dy/2,CODES[label],20 if mode else 25,COLORS[label])
+        text(x+dx/2,y+dy/2,CODES[label],20 if mode not in ("","shuffle") else 25,COLORS[label])
     text(w/2,h-13,'GB 500     GS 150     BO 书     HA 红心',14)
 
 brand=ImageTk.PhotoImage(mark(66))
@@ -232,33 +232,65 @@ def welcome():
         if not j:panel.create_line(18,176,378,176,fill='#294673')
 welcome()
 note=line(body,'GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命',10,WHITE)
+home=tk.Frame(root,bg=NAVY,padx=14,pady=12)
+tk.Label(home,image=brand,bg=NAVY).grid(row=0,column=0,rowspan=2,padx=(0,12))
+tk.Label(home,text='Check Items  背包识别',bg=NAVY,fg=WHITE,
+         font=('Segoe UI',-23,'bold')).grid(row=0,column=1,sticky='sw')
+tk.Label(home,text='Live builds  /  实时合成推荐',bg=NAVY,fg=MUTED,
+         font=('Segoe UI',-15)).grid(row=1,column=1,sticky='nw')
+slots=tk.Frame(home,bg=NAVY)
+slots.grid(row=2,column=0,columnspan=2,sticky='ew',pady=(12,8))
+for i in range(6):
+    slots.columnconfigure(i%3,weight=1)
+    tk.Button(slots,text='＋',command=lambda:change_view('items'),bg=TILE,fg=MUTED,
+              activebackground=BLUE,activeforeground=WHITE,relief='flat',cursor='hand2',
+              font=('Segoe UI',-18,'bold'),pady=6).grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+tk.Label(home,text='Start to read the six bottom slots.\n开启后自动识别底部六格背包，物品变化时更新。',
+         font=('Segoe UI',-15),bg=NAVY,fg=WHITE,justify='center').grid(row=3,column=0,columnspan=2,pady=4)
+home.columnconfigure(1,weight=1)
 mode=''
 inventory_window=None
 guide_view=None
 def layout():
+    home.pack_forget()
+    item_action.pack_forget()
+    action.pack_forget()
+    reset_btn.pack_forget()
+    save_btn.pack_forget()
+    settings_btn.pack_forget()
+    if active or mode=='shuffle':
+        action.pack(side='left',fill='x',expand=True)
+        reset_btn.pack(side='left',fill='both',padx=(5,0))
+        if not active and saved is not None:save_btn.pack(side='left',fill='both',padx=(5,0))
+    elif mode in ('','items'):
+        item_action.config(text='Stop Items  停止识别' if mode=='items' else 'Check Items  开始识别')
+        item_action.pack(side='left',fill='both',expand=True)
+    if not active:settings_btn.pack(side='right',fill='both',padx=(5,0))
+    if not mode and not active:home.pack(before=bar,fill='x',padx=8,pady=4)
     body.pack_forget()
     mini.pack_forget()
     dock.pack_forget()
     shuffle_host.pack_forget()
-    if active or saved is not None or not mode:
+    display_map=saved is not None and bool(mode)
+    if active or display_map or mode=='shuffle':
         shuffle_host.pack(before=bar,fill='x')
     if active:
         mini.pack(padx=4)
-    elif saved is not None or not mode:
+    elif display_map or mode=='shuffle':
         body.pack(padx=9,pady=4)
         if saved is not None:showmap()
         else:panel.config(width=396,height=257)
-    if mode:
+    if mode and mode!='shuffle':
         limit=min(535,root.winfo_screenheight()-255) if not (active or saved is not None) else min(820,root.winfo_screenheight()-300)
         if active:limit-=field.winfo_reqheight()+57
         elif saved is not None:limit-=314
         viewport.config(height=max(100,limit))
         dock.pack(before=bar,padx=4,fill='x')
-    for button,key in ((items_button,'items'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
-        button.config(bg=ORANGE if mode==key else '#152B52',
-                      fg=INK if mode==key else WHITE)
-    items_button.config(text='Items\n背包 ×' if mode=='items' else 'Items\n背包')
-    souvenir_button.config(text='Souvenir win rates\n纪念品胜率 ×' if mode=='souvenirs' else 'Souvenir win rates\n纪念品胜率')
+    for button,key in ((items_button,'items'),(shuffle_button,'shuffle'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
+        button.config(bg=ORANGE if (mode or "items")==key else '#152B52',
+                      fg=INK if (mode or "items")==key else WHITE)
+    items_button.config(text='Items\n背包 ●' if inventory_window is not None else 'Items\n背包')
+    souvenir_button.config(text='Win rates\n纪念品胜率 ×' if mode=='souvenirs' else 'Win rates\n纪念品胜率')
     guide_button.config(text='Antiques\n古董图鉴 ×' if mode=='guide' else 'Antiques\n古董图鉴')
 
 def change_view(target):
@@ -266,7 +298,7 @@ def change_view(target):
     previous=mode
     old_view=guide_view
     if mode==target:
-        target='items' if mode in ('guide','souvenirs','test','events') and inventory_window is not None else ''
+        target='items' if mode in ('shuffle','guide','souvenirs','test','events') and inventory_window is not None else ''
     if target=='items' and inventory_window is None:
         import inventory
         inventory_window=inventory.panel(inside,inventory_area)
@@ -295,7 +327,8 @@ def change_view(target):
     mode=target
     layout()
     viewport.yview_moveto(0)
-    if saved is None:audio.config(text=('Items active • 背包监测中' if inventory_window is not None else selection.label(selected)))
+    if saved is None or not mode:
+        audio.config(text='Items active • 背包监测中' if inventory_window is not None else selection.label(selected))
 def open_guide(event=None):
     change_view('guide')
 def inventory_area():
@@ -322,14 +355,20 @@ def inventory_area():
 game_hwnd=None
 user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
-    change_view('items')
+    if mode not in ('','items'):
+        change_view('items' if active or inventory_window is not None else '')
+    elif not mode or event is not None:
+        change_view('items')
 items_button=tk.Button(guide_btn,text='Items\n背包',command=show_items,relief='flat',
           font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,pady=6,cursor='hand2')
 items_button.pack(side='left',expand=True,fill='x')
+shuffle_button=tk.Button(guide_btn,text='Shuffle\n洗牌',command=lambda:change_view('shuffle'),
+          font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,relief='flat',cursor='hand2',pady=6)
+shuffle_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 guide_button=tk.Button(guide_btn,text='Antiques\n古董图鉴',command=open_guide,
           font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 guide_button.pack(side='left',expand=True,fill='x',padx=(3,0))
-souvenir_button=tk.Button(guide_btn,text='Souvenir win rates\n纪念品胜率',command=lambda:change_view('souvenirs'),
+souvenir_button=tk.Button(guide_btn,text='Win rates\n纪念品胜率',command=lambda:change_view('souvenirs'),
           font=('Segoe UI',-15,'bold'),bg=TILE,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 souvenir_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 bar=tk.Frame(root,bg=bg)
@@ -373,7 +412,7 @@ def settings():
             display=display_here(grab.monitors[1:])
         selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events')
     except Exception as exc:
-        note.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
+        audio.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
 
 def reset():
     global cancel,request,saved,original,stage_name
@@ -392,6 +431,7 @@ def toggle():
         cancel.set()
         action.config(state='disabled',text='Stopping 正在停止…')
         return
+    if mode!='shuffle':change_view('shuffle')
     try:
         with mss.mss() as grab:
             displays=grab.monitors[1:]
@@ -429,6 +469,8 @@ def toggle():
     root.after_cancel(refresh_timer)
     refresh()
 
+item_action=tk.Button(bar,command=lambda:change_view('items'),relief='flat',font=('Segoe UI',-17,'bold'),
+                      bg=ORANGE,fg=INK,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=7)
 action=tk.Button(bar,text='Start Shuffle\n开始洗牌',command=toggle,relief='flat',font=('Segoe UI',-17,'bold'),bg=ORANGE,fg=INK,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
 action.pack(side='left',fill='x',expand=True)
 def secondary(text,fn):
@@ -446,6 +488,7 @@ def finish(label,message):
     active=False
     showing_start=False
     last_note=message
+    if not mode and stage_name:change_view('shuffle')
     audio.config(text=selection.label(selected))
     settings_btn.pack(side='left',fill='both',padx=(5,0))
     if saved is not None:save_btn.pack(side='left',fill='both',padx=(5,0))
@@ -482,7 +525,9 @@ def refresh():
             elif k=='end':
                 saved,original,stage_name,msg=v[1]
                 finish(stage_name,msg)
-            elif k=='error':finish('Capture stopped 截屏停止 • '+stage_name,v[1])
+            elif k=='error':
+                if not mode:change_view('shuffle')
+                finish('Capture stopped 截屏停止 • '+stage_name,v[1])
     except Exception as e:
         if active:cancel.set()
         live.config(text='Display error 显示错误')
@@ -505,7 +550,8 @@ def quit_app():
     if cancel:cancel.set()
     speech.put(None)
     root.destroy()
-keys=shortcuts.Keys(root,dict(items=show_items,guide=open_guide,shuffle=toggle,reset=reset,save=save))
+layout()
+keys=shortcuts.Keys(root,dict(items=lambda *args:change_view("items"),guide=open_guide,shuffle=toggle,reset=reset,save=save))
 overlay.watch(root,keys)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()

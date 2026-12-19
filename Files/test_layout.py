@@ -18,19 +18,31 @@ class Layout(unittest.TestCase):
             for unwanted in ('tk.Toplevel(', 'webbrowser.open(', 'os.startfile(', 'user.SetWindowPos('):
                 self.assertNotIn(unwanted,text)
         nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout')]
-        env={s:MagicMock() for s in 'root body mini dock shuffle_host bar viewport items_button souvenir_button guide_button inside audio field selection inventory_area showmap panel'.split()}
+        env={s:MagicMock() for s in 'root body mini dock shuffle_host home item_action action reset_btn save_btn settings_btn shuffle_button bar viewport items_button souvenir_button guide_button inside audio field selection inventory_area showmap panel'.split()}
         env.update(mode='',active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
         env['root'].winfo_screenheight.return_value=1080
         env['field'].winfo_reqheight.return_value=140
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'app.py','exec'),env)
         with patch.object(inventory,'panel') as inv,patch.object(catalog,'panel') as guide:
             change=env['change_view']
+            env['layout']()
+            env['home'].pack.assert_called_once()
+            env['item_action'].pack.assert_called_once()
+            env['action'].pack.assert_not_called()
+            change('shuffle')
+            env['action'].pack.assert_called_once()
+            change('shuffle')
+            self.assertEqual(env['mode'],'')
             change('guide')
             inv.assert_not_called()
             change('guide')
             self.assertEqual(env['mode'],'')
             change('items')
             env['shuffle_host'].pack_forget.assert_called()
+            change('shuffle')
+            inv.return_value.destroy.assert_not_called()
+            change('shuffle')
+            self.assertEqual(env['mode'],'items')
             import event_tools
             with patch.object(event_tools,'panel') as events:
                 change('events')

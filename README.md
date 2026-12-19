@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03f
+# MIDWAY Assistant / 迷乱奇境助手 1.03g
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -15,9 +15,9 @@
 
 **[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
 
-**1.03e** draws map labels directly at display size and highlights Start Shuffle in orange. Tracking loads on demand. Idle views refresh less often, and the app releases the board lookup tables after each round. Both ZIPs are under [Releases](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases).
+**Items is now the home page.** Select **Check Items** to start reading your six inventory slots. For Mystery Shuffle, select **Shuffle → Start Shuffle**. Both tools use the same window.
 
-**1.03e** 地图文字按实际显示尺寸绘制，橙色主按钮用于开始洗牌。按需加载追踪模块，空闲时降低刷新频率，每轮结束后释放棋盘查找表。两个安装包均在[发布页](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases)下载。
+**背包识别现已设为首页。** 点击**开始识别**监测底部六格背包。猜箱子请点击**洗牌 → 开始洗牌**。两个功能共用同一个窗口。
 
 ## Start here / 快速开始
 
@@ -28,9 +28,9 @@ Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 | 1 | À La Carte only — Open the Python installer above. Select **Add python.exe to PATH → Install Now**. Keep pip and Tk. Stay online for the first launch. | 仅单点版需要安装 Python。打开上面的安装包，勾选 **Add python.exe to PATH**，点击 **Install Now**。保留 pip 和 Tk，首次启动需要联网。 |
 | 2 | Right-click the ZIP → **Extract All → Extract**. Open the new folder. Double-click **MIDWAY Assistant.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 右键 ZIP → **全部解压缩 → 提取**。打开新文件夹，双击蓝橙色宝箱图标 **MIDWAY Assistant.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
 | 3 | Use borderless windowed mode. Move the tracker to the game monitor, clear of the boxes, hero name and inventory. | 推荐使用无边框窗口模式。把追踪器放到游戏所在的显示器上，避免遮挡箱子、英雄名称和底部物品栏。 |
-| 4 | Open **Items 背包** for live builds. Select **Antiques 古董图鉴** to search recipes in English or Chinese. | 点击 **背包** 自动识别英雄和六格主物品栏，查看推荐合成路线。点击 **古董图鉴** 可用中英文搜索配方。 |
+| 4 | Select **Check Items** on the home page. **Antiques** opens the recipe guide. | 首页点击**开始识别**，自动识别英雄和底部六格物品。点击**古董图鉴**查看合成路线。 |
 | 5 | Click **Souvenir win rates 纪念品胜率**, confirm your hero, and choose **Picked win %**. Click the names of your offered souvenirs, then **Compare**. | 点击 **纪念品胜率**，确认英雄，选择 **选取胜率**。依次点选游戏中出现的纪念品名称，再点 **对比**。 |
-| 6 | For Mystery Shuffle, click **Start Shuffle** before the rewards appear. Keep the camera still through **BEGIN**. Click the map to switch views, then **Save** to export a PNG. | 玩猜箱子时，在奖励出现前点击 **开始洗牌**。保持镜头不动，直至出现英文 **BEGIN**。点击地图切换初始位置和预测结果，点击 **保存** 保存 PNG。 |
+| 6 | For Mystery Shuffle, click **Shuffle → Start Shuffle** before the rewards appear. Keep the camera still through **BEGIN**. Click the map to switch views, then **Save** to export a PNG. | 玩猜箱子时，在奖励出现前点击 **洗牌 → 开始洗牌**。保持镜头不动，直至出现英文 **BEGIN**。点击地图切换初始位置和预测结果，点击 **保存** 保存 PNG。 |
 
 ## Visibility and opacity / 显示与不透明度
 
@@ -65,9 +65,9 @@ Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://d
 
 ## One window / 单窗口
 
-**Items** starts inventory monitoring. Click again to stop. **Antiques** and **Souvenir win rates** use the same space. Click the current tab again to return. An active inventory keeps scanning behind these panels. Opening a guide alone does not start capture. The shuffle map stays above the open panel. Scroll below it for details.
+**Check Items** starts screen capture. **Stop Items** ends it. Opening the app alone does not capture your screen. **Shuffle** is the second tab. An active inventory keeps scanning when you change tabs. Select **Items** to see it alongside an active shuffle or its result.
 
-点击**背包**开启物品监测，再点一次关闭。**古董图鉴**和**纪念品胜率**在同一位置显示，再点当前标签即可返回。已开启的背包监测会在后台继续，单独打开图鉴不会启动截屏。洗牌地图显示在面板上方，下方可以滚动查看详情。
+点击**开始识别**才会开始截屏，点击**停止识别**关闭背包监测。仅打开应用不会截屏。**洗牌**是第二个标签页，切换页面不会中断已开启的背包监测。点击**背包**即可同时查看背包与洗牌进度或结果。
 
 ## Live inventory / 实时背包
 

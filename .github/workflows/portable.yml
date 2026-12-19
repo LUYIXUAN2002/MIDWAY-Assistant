@@ -26,7 +26,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python portable.py "$env:pythonLocation" pkgs
           if ($LASTEXITCODE) { exit 1 }
-          Expand-Archive MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
+          Expand-Archive MIDWAY-Assistant-1.03g-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
           Set-Location 'Test Folder/Files'
           $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
           .\Runtime\python.exe -E -s -B -c "import mss, cv2, inventory, tkinter, vision, native, theme; w=tkinter.Tk(); w.withdraw(); theme.mark(); w.destroy()"
@@ -37,8 +37,8 @@ jobs:
         with:
           name: all-you-can-eat-x64
           path: |
-            MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip
-            MIDWAY-Assistant-1.03f-Windows.zip
+            MIDWAY-Assistant-1.03g-All-You-Can-Eat-Windows-x64.zip
+            MIDWAY-Assistant-1.03g-Windows.zip
           compression-level: 0
   publish:
     needs: build
@@ -54,4 +54,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.03f MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03f-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03f · All You Can Eat / 自助餐版" --notes "All You Can Eat includes Python. Extract the entire ZIP and open MIDWAY Assistant.exe. 自助餐版已内置 Python。完整解压后双击 MIDWAY Assistant.exe。"
+          gh release create v1.03g MIDWAY-Assistant-1.03g-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03g-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03g · All You Can Eat / 自助餐版" --notes "Items is now the home page. Select Shuffle for box tracking. All You Can Eat includes Python. Extract the entire ZIP and open MIDWAY Assistant.exe. 背包识别现为首页，猜箱子请点击洗牌。自助餐版已内置 Python。完整解压后双击 MIDWAY Assistant.exe。"
