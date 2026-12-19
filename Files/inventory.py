@@ -17,6 +17,9 @@ NAMES={int(k):v for k,v in data['names'].items()}
 ITEMS={x['id']:x for x in data['items']}
 ICONS={"42":"vambrace","43":"reaver","45":"mystic_staff","46":"eagle","48":"consecrated_wraps","49":"pipe","50":"buckler","52":"enchanted_quiver","53":"dragon_lance","55":"necronomicon_3","56":"dagon_5","58":"pelt_of_the_old_wolf","59":"hyperstone","60":"talisman_of_evasion","62":"boots","63":"force_staff","64":"aether_lens","66":"ring_of_health","67":"ogre_axe","69":"chasm_stone","70":"mithril_hammer","72":"phylactery","73":"lesser_crit","75":"sange","76":"vanguard","77":"wind_lace","79":"vampire_fangs","81":"broom_handle","82":"broadsword","83":"relic","85":"falcon_blade","86":"mage_slayer","88":"phase_boots","89":"mask_of_madness","91":"quickening_charm","92":"ultimate_orb","94":"keen_optic","96":"fairys_trinket","98":"power_treads","100":"solar_crest","101":"glimmer_cape","103":"kaya","104":"yasha","105":"kaya_and_sange","106":"sange_and_yasha","107":"yasha_and_kaya","108":"bracer","109":"null_talisman","110":"wraith_band","112":"radiance","113":"crimson_guard","115":"demon_edge","118":"desolator","119":"helm_of_iron_will","120":"staff_of_wizardry","121":"fluffy_hat","122":"mantle","123":"sobi_mask","124":"ring_of_protection","125":"pers"}
 ICONS={int(k):v for k,v in ICONS.items()}
+# The display catalog includes finished items. Only ingredients participate in recognition.
+ART={int(k):v for k,v in json.JSONDecoder().raw_decode(
+    GUIDE.read_text(encoding='utf8').split('const icons=',1)[1])[0].items()}
 def name(i):
     return ' / '.join(NAMES[i])
 
@@ -79,6 +82,7 @@ def variants(im):
 
 class Matcher:
     def __init__(self,images):
+        self.images=images.copy()
         self.ids=list(images)
         self.bank=np.array([list(variants(pic)) for pic in images.values()])
     def match(self,pic):
@@ -115,8 +119,14 @@ def load_bank(out,stop):
     try:
         with ThreadPoolExecutor(max_workers=6) as pool:
             images=dict(x for x in pool.map(fetch,ICONS.items()) if x)
-        out.put(Matcher(images))
-    except Exception:out.put(Matcher({}))
+            if stop.is_set():return
+            bank=Matcher(images)
+            out.put(bank)
+            # Don't delay the scanner while downloading the remaining display art.
+            extra={i:k for i,k in ART.items() if i not in ICONS}
+            out.put(dict(x for x in pool.map(fetch,extra.items()) if x))
+    except Exception:
+        if 'bank' not in locals():out.put(Matcher({}))
 
 class Stable:
     def __init__(self):
@@ -156,6 +166,7 @@ def panel(root,game,display):
     import tkinter as tk
     from tkinter import ttk
     import mss,selection
+    from PIL import ImageTk
     from theme import BLUE,NAVY,WHITE,ORANGE,MUTED,INK
     w=tk.Toplevel(root)
     w.title('SHUFFLE-Traker   •   Inventory / 背包')
@@ -185,6 +196,21 @@ def panel(root,game,display):
     result=queue.Queue()
     stop=threading.Event()
     bank=None
+    pictures={}
+    @lru_cache(maxsize=300)
+    def photo(i,height):
+        if i not in pictures:return ''
+        pic=pictures[i].resize((round(height*1.375),height),Image.Resampling.LANCZOS)
+        return ImageTk.PhotoImage(pic,master=w)
+    def draw_icons(strip,ids,height):
+        for widget in strip.winfo_children():widget.destroy()
+        for i in ids:
+            icon=photo(i,height)
+            if icon:
+                part=tk.Label(strip,image=icon,bg=INK,borderwidth=0,padx=0,pady=0)
+                part.photo=icon
+                part.pack(side='left',padx=1)
+
     paused=False
     page=0
     last=None
@@ -225,9 +251,10 @@ def panel(root,game,display):
         dialog.bind('<Escape>',lambda e:dialog.destroy())
         update()
         query.focus_set()
+    empty=tk.PhotoImage(master=w,width=1,height=1)
     for j in range(6):
         b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
-        b.config(width=16,height=2,font=('Segoe UI',-12),wraplength=122)
+        b.config(image=empty,compound='left',width=133,height=44,padx=2,font=('Segoe UI',-11),wraplength=95)
         buttons.append(b)
     status=line('Loading icons • 正在加载图标')
     controls=row()
@@ -248,8 +275,12 @@ def panel(root,game,display):
         box.pack(fill='x',pady=2)
         labels=[]
         for color in (WHITE,'#83F2BC','#FFBD80'):
-            label=tk.Label(box,fg=color,bg=INK,anchor='w',justify='left',wraplength=395,font=('Segoe UI',-13,'bold' if not labels else 'normal'))
-            labels.append(label)
+            band=tk.Frame(box,bg=INK)
+            strip=tk.Frame(band,bg=INK)
+            strip.pack(side='left')
+            label=tk.Label(band,fg=color,bg=INK,anchor='w',justify='left',wraplength=395,font=('Segoe UI',-13,'bold' if not labels else 'normal'))
+            label.pack(side='left',fill='x',expand=True)
+            labels.append((band,strip,label))
         cards.append(labels)
     nav=row()
     def turn(delta):
@@ -268,7 +299,9 @@ def panel(root,game,display):
         if key!=last:page=0
         last=key
         for j,i in enumerate(slots):
-            buttons[j].config(text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else '—'),
+            item_image=photo(i,24) or empty
+            buttons[j].photo=item_image
+            buttons[j].config(image=item_image,text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else '—'),
                               bg=BLUE if j in pins else INK)
         matches=plans(slots,hero.current()+9 if hero.current()>0 else 0)
         prev.config(state='normal' if page else 'disabled')
@@ -278,21 +311,30 @@ def panel(root,game,display):
         for n,c in enumerate(cards):
             idx=page*3+n
             if idx>=len(matches):
-                for lab in c:lab.pack_forget()
+                for band,strip,lab in c:band.pack_forget()
                 continue
             score,i,missing,fee,held=matches[idx]
             title='➜  '+name(i)
             own='✓  '+describe(held)
             need='+  '+describe(missing) if missing else 'Parts complete / 配件齐全'
             if fee:need+=f'   •   Scrolls / 卷轴 {fee:,} G'
-            for lab,text in zip(c,(title,own,need)):
-                lab.config(text=text)
-                if not lab.winfo_manager():lab.pack(fill='x',padx=6)
+            groups=((i,),held,missing+((44,) if fee else ()))
+            for (band,strip,lab),text,ids,height in zip(c,(title,own,need),groups,(24,17,17)):
+                draw_icons(strip,ids,height)
+                lab.config(text=text,wraplength=395-len(ids)*(round(height*1.375)+3))
+                if not band.winfo_manager():band.pack(fill='x',padx=6)
     hero.bind('<<ComboboxSelected>>',lambda e:refresh())
     def tick():
         nonlocal bank,watch
         if stop.is_set():return
-        if bank is None and not result.empty():bank=result.get()
+        while not result.empty():
+            update=result.get()
+            if isinstance(update,Matcher):
+                bank=update
+                pictures.update(bank.images)
+            else:pictures.update(update)
+            photo.cache_clear()
+            refresh()
         if not paused and bank is not None:
             try:
                 if bank.ids:

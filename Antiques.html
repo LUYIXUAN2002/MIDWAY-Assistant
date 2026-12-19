@@ -1,8 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHUFFLE-Traker • Antiques 古董合成</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08132b;color:#f5f8ff;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:16px 22px}header,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #294067}strong{letter-spacing:1px}strong:before{content:"";display:inline-block;background:#fa4616;width:10px;height:15px;margin-right:9px;transform:skew(-15deg)}main{display:grid;grid-template-columns:33% 1fr;gap:28px}button,input,select{font:inherit;border:1px solid #34496b;border-radius:8px;padding:9px 12px;color:inherit;background:#132545;min-width:0}button,select,label{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#ff8759;background:#233c68}button[aria-pressed=true]{box-shadow:inset 4px 0 #fa4616}input[type=search],select,#list button{width:100%;margin-bottom:6px;text-align:left}input::placeholder,small,footer,a,.sub{color:#b3c5e6}small{display:block;font-size:13px}#list{height:calc(100vh - 290px);min-height:260px;overflow:auto;padding-right:5px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:23px}h2{font-size:27px;line-height:1.2}h3{font-size:14px;color:#c0d1ef;letter-spacing:.5px;margin-top:18px}#count{margin:6px 0 10px}.price{color:#ffcf72;font-weight:bold;white-space:nowrap}.target{background:linear-gradient(110deg,#0021a5,#153573);padding:18px;border-radius:12px;border-top:3px solid #fa4616}.target small{color:white;font-size:16px}.branch{border-left:2px solid #49618b;padding-left:19px;margin-left:17px}.node{position:relative;margin-top:9px;background:#132545;padding:10px 14px;border-radius:9px}.node:before{content:"";position:absolute;left:-21px;top:50%;width:21px;border-top:2px solid #49618b}.node label{justify-content:flex-start}input[type=checkbox]{width:19px;height:19px;accent-color:#fa4616}label:has(:checked){opacity:.65;text-decoration:line-through}.routes{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.routes button{padding:6px 12px;font-size:14px}.chip{display:inline-block;background:#182c4e;margin:2px 4px 2px 0;border-radius:5px;padding:4px 8px;font-size:13px}footer{font-size:12px}#clear{padding:5px 10px}aside,article{min-width:0}@media(max-width:720px){main{display:block;padding:12px}#list{min-height:0;height:155px;margin-bottom:16px}header{padding:10px;font-size:13px}h2{font-size:21px}}
+
+.item {display:inline-flex;align-items:center;gap:10px;min-width:0}
+.item img {object-fit:cover;width:44px;height:32px;flex:none;border-radius:4px;box-shadow:0 0 0 1px #6580ae}
+.target .item img {width:66px;height:48px}
+.item img[hidden]{display:none}
+@media(max-width:720px){.item img,.target .item img{width:33px;height:24px}.item{gap:5px}.branch{margin-left:5px;padding-left:12px}.node{padding:7px}}
 </style>
-<header><strong>SHUFFLE-Traker <span class="sub">1.01c</span></strong><select id="lang" style="width:auto" aria-label="Language 语言"><option value="2">EN + 中文</option><option value="0">English</option><option value="1">简体中文</option></select></header>
+<header><strong>SHUFFLE-Traker <span class="sub">1.01d</span></strong><select id="lang" style="width:auto" aria-label="Language 语言"><option value="2">EN + 中文</option><option value="0">English</option><option value="1">简体中文</option></select></header>
 <main><aside><h1 id="title"></h1><input type="search" id="q" aria-label="Search 搜索"><select id="hero" aria-label="Hero 英雄"></select><small id="count"></small><div id="list"></div></aside><article id="map"></article></main>
 <footer>2026-12-15 · <a href="https://dotacounterpick.com/midway-of-madness/antiques">Recipe data</a> · <a href="https://dotacounterpick.com/zh/midway-of-madness/antiques">配方来源</a> · <span id="patch"></span></footer>
 <script>
@@ -10,8 +16,14 @@ const {items,names}={"items": [{"id": 41, "cost": 7800, "fee": 3000, "routes": [
 const $=id=>document.getElementById(id), lang=$('lang'),hero=$('hero'),q=$('q'),map=$('map'),list=$('list');
 const tr=(a,b)=>lang.value==='2'?a+' · '+b:[a,b][+lang.value],nameOf=id=>tr(...names[id]),money=n=>n.toLocaleString('en-US')+' G';
 const byId=new Map(items.map(i=>[i.id,i])),routes={},checked=new Set();
-const caption=id=>lang.value==='2'?names[id][0]+'<small>'+names[id][1]+'</small>':nameOf(id);
+const icons={"42": "vambrace", "43": "reaver", "45": "mystic_staff", "46": "eagle", "48": "consecrated_wraps", "49": "pipe", "50": "buckler", "52": "enchanted_quiver", "53": "dragon_lance", "55": "necronomicon_3", "56": "dagon_5", "58": "pelt_of_the_old_wolf", "59": "hyperstone", "60": "talisman_of_evasion", "62": "boots", "63": "force_staff", "64": "aether_lens", "66": "ring_of_health", "67": "ogre_axe", "69": "chasm_stone", "70": "mithril_hammer", "72": "phylactery", "73": "lesser_crit", "75": "sange", "76": "vanguard", "77": "wind_lace", "79": "vampire_fangs", "81": "broom_handle", "82": "broadsword", "83": "relic", "85": "falcon_blade", "86": "mage_slayer", "88": "phase_boots", "89": "mask_of_madness", "91": "quickening_charm", "92": "ultimate_orb", "94": "keen_optic", "96": "fairys_trinket", "98": "power_treads", "100": "solar_crest", "101": "glimmer_cape", "103": "kaya", "104": "yasha", "105": "kaya_and_sange", "106": "sange_and_yasha", "107": "yasha_and_kaya", "108": "bracer", "109": "null_talisman", "110": "wraith_band", "112": "radiance", "113": "crimson_guard", "115": "demon_edge", "118": "desolator", "119": "helm_of_iron_will", "120": "staff_of_wizardry", "121": "fluffy_hat", "122": "mantle", "123": "sobi_mask", "124": "ring_of_protection", "125": "pers", "41": "apex", "44": "recipe", "47": "force_field", "51": "ballista", "54": "demonicon", "57": "elven_tunic", "61": "force_boots", "65": "giants_ring", "68": "havoc_hammer", "71": "angels_demise", "74": "minotaur_horn", "78": "paladin_sword", "80": "penta_edged_sword", "84": "princes_knife", "87": "slippers_of_the_abyss", "90": "spell_prism", "93": "spy_gadget", "95": "timeless_relic", "97": "treads_of_ermacor", "99": "trickster_cloak", "102": "trident", "111": "vermillion_robe", "114": "vindicators_axe", "116": "wand_of_the_brine", "117": "watchers_gaze", "126": "dagon_5"};
+const labelFor=id=>lang.value==='2'?names[id][0]+'<small>'+names[id][1]+'</small>':nameOf(id);
 let selected=41;
+function caption(id){
+ const label=id===44?tr('Recipe','卷轴'):labelFor(id);
+ const img='<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/'+icons[id]+'.png">';
+ return '<span class="item">'+img+'<span>'+label+'</span></span>'
+}
 function localize(){
  const h=hero.value;document.documentElement.lang=lang.value==='1'?'zh-CN':'en';
  $('title').textContent=tr('Antiques','古董合成');q.placeholder=tr('Item or part','搜索古董或配件');
@@ -45,7 +57,7 @@ function branch(x,path){
  if(x.routes.length>1)html+='<div class="routes">'+x.routes.map((p,i)=>'<button data-item="'+x.id+'" data-route="'+i+'" aria-pressed="'+(r===i)+'">'+tr('Route','路线')+' '+(i+1)+'</button>').join('')+'</div>';
  for(const [i,id] of [...parts,...(x.fee?[0]:[])].entries()){
  const key=path+'-'+r+'-'+i,child=byId.get(id);
- html+='<div class="node row"><label><input type="checkbox" data-key="'+key+'" '+(checked.has(key)?'checked':'')+'><b>'+(id?caption(id):tr('Recipe','卷轴'))+'</b></label><span class="price">'+(child?money(child.cost):id?'':money(x.fee))+'</span></div>';
+ html+='<div class="node row"><label><input type="checkbox" data-key="'+key+'" '+(checked.has(key)?'checked':'')+'><b>'+caption(id||44)+'</b></label><span class="price">'+(child?money(child.cost):id?'':money(x.fee))+'</span></div>';
  if(child)html+=branch(child,key)
  }
  return html+'</div>'

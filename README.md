@@ -1,8 +1,8 @@
 # SHUFFLE-Traker
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01c-Windows.zip)
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01d-Windows.zip)
 
-**Version 1.01c · Windows x64 · Dota 2 Mystery Shuffle**
+**Version 1.01d · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
 
@@ -20,11 +20,15 @@ The tracker checks the six equipped slots every 250 ms, skipping repeat recognit
 
 启动程序后自动检测底部六格主物品栏，无需框选或点击开始。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。默认显示所有英雄的配方，可选择英雄筛选。关闭悬浮窗即停止检测，在主窗口按 F3 可重新打开。
 
-On first use the inventory panel requests 60 reference icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. Tested on synthetic slots only. Live Windows capture and recognition require validation.
+The six slots and each build show item art beside the bilingual names. Green checks mark owned parts. Orange plus signs mark missing parts. The tracker uses Dota item images from Steam, including the same Dagon 5 image for Devil’s Will. The item name distinguishes those two. No changes to the Dota installation are required.
+
+背包格子和合成路线同时显示物品图标和中英文名称。绿色勾号表示已有配件，橙色加号表示缺少的配件。首次加载需要联网，图片缺失时仍显示文字。
+
+On first use the inventory panel requests 60 reference icons and additional Antique and recipe icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. Tested on synthetic slots only. Live Windows capture and recognition require validation.
 
 ## Antiques · 古董合成
 
-Open **Antiques / 古董合成** or press **F2** with the tracker focused. You can also open **Antiques.html** directly in your browser without installing Python. The guide works offline.
+Open **Antiques / 古董合成** or press **F2** with the tracker focused. You can also open **Antiques.html** directly in your browser without installing Python. The guide’s text, search and recipes work offline. Images load from Steam when available, using the browser’s own cache.
 
 Choose English, 简体中文 or both. Filter by hero and search by item or ingredient in either language. Select a result to see its components, total cost and eligible heroes. Pick one route at each fork. Check off items as you buy them. Check marks last until you close or refresh the page.
 

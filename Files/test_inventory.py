@@ -2,6 +2,35 @@ import unittest
 from inventory import ICONS,ITEMS,Stable,Matcher,suggest,region,tiles,Image,np
 
 class InventoryTest(unittest.TestCase):
+    def test_display_catalog(self):
+        from inventory import ART
+        self.assertEqual(set(ART),set(ICONS)|set(ITEMS)|{44})
+        self.assertEqual(ART[41],'apex')
+        self.assertEqual(ART[44],'recipe')
+        self.assertEqual(ART[43],'reaver')
+
+    def test_icon_cache_and_scanner(self):
+        import tempfile, queue, threading, io
+        from unittest.mock import patch
+        from inventory import ART,load_bank
+        raw=io.BytesIO()
+        Image.new("RGB",(88,64),"navy").save(raw,format="PNG")
+        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ",{"LOCALAPPDATA":folder}):
+            for cached in (False,True):
+                q=queue.Queue()
+                def download(url,timeout):
+                    return io.BytesIO(raw.getvalue())
+                with patch("urllib.request.urlopen",side_effect=download) as request:
+                    load_bank(q,threading.Event())
+                    bank=q.get_nowait()
+                    self.assertEqual(set(bank.ids),set(ICONS))
+                    self.assertEqual(set(bank.images)|set(q.get_nowait()),set(ART))
+                    if cached:request.assert_not_called()
+            with patch.dict("os.environ",{"LOCALAPPDATA":folder+"/empty"}),patch("urllib.request.urlopen",side_effect=OSError):
+                load_bank(q,threading.Event())
+                self.assertFalse(q.get_nowait().ids)
+                self.assertFalse(q.get_nowait())
+
     def test_builds(self):
         for i,x in ITEMS.items():
             for route in x['routes']:
