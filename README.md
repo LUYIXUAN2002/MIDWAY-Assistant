@@ -1,8 +1,20 @@
 # SHUFFLE-Traker
 
-**Version 1.00d · Windows x64 · Dota 2 Mystery Shuffle**
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01a-Windows.zip)
+
+**Version 1.01a · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
+
+## Antiques · 古董合成
+
+Open **Antiques / 古董合成** or press **F2** with the tracker focused. You can also open **Antiques.html** directly in your browser without installing Python. The guide works offline.
+
+Choose English, 简体中文 or both. Filter by hero and search by item or ingredient in either language. Select a result to see its components, total cost and eligible heroes. Pick one route at each fork. Check off items as you buy them. Check marks last until you close or refresh the page.
+
+点击 **古董合成**，或在追踪器窗口按 **F2**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
+
+Includes 26 Antiques and 5 event components. Standard shop items appear as individual ingredients. Hero selection is manual. The guide uses a fixed [English](https://dotacounterpick.com/midway-of-madness/antiques) and [Chinese](https://dotacounterpick.com/zh/midway-of-madness/antiques) recipe snapshot checked December 15, 2026. Check the in-game shop after updates.
 
 ## Start here
 

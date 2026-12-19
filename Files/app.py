@@ -36,7 +36,8 @@ while ($null -ne ($line=[Console]::ReadLine())) { $s.Speak($line) }"""
     except Exception:events.put(('audio','Voice unavailable • use display'))
 from rewardmap import draw_map
 from live import live_data,paint_live
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
+from pathlib import Path
 
 from engine import Session, crop, trim_bars
 
@@ -184,6 +185,17 @@ def welcome():
     panel.create_text(198,208,text='Press Start before the rewards appear.\nThe map freezes at BEGIN.',justify='center',fill=WHITE,font=('Segoe UI',-16))
 welcome()
 note=line(body,'GB  500     GS  150     BO  Book     HA  Life',10,WHITE)
+def open_guide(event=None):
+    guide=Path(__file__).resolve().parent.parent/'Antiques.html'
+    try:
+        os.startfile(str(guide))
+    except OSError as exc:
+        messagebox.showerror(TITLE, 'Open Antiques.html from the extracted folder.\n请打开解压目录中的 Antiques.html。\n'+str(exc))
+guide_btn=tk.Button(root,text='Antiques  /  古董合成     F2',command=open_guide,
+          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',
+          cursor='hand2',pady=4)
+guide_btn.pack(fill='x',padx=6)
+root.bind('<F2>',open_guide)
 bar=tk.Frame(root,bg=bg)
 bar.pack(fill='x',padx=6,pady=5)
 mini=tk.Frame(root,bg=bg)
@@ -267,7 +279,7 @@ def toggle():
     settings_btn.pack_forget()
     live.config(text='Starting • '+selection.label(selected))
     field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
-    mini.pack(before=bar,padx=4)
+    mini.pack(before=guide_btn,padx=4)
     waiting()
     action.config(text='Stop',width=9,bg=ORANGE)
     root.title(TITLE+' • Running')
@@ -310,7 +322,7 @@ def finish(label,message):
     panel.config(cursor='')
     root.title(TITLE)
     mini.pack_forget()
-    body.pack(before=bar,padx=9,pady=6)
+    body.pack(before=guide_btn,padx=9,pady=6)
     audio.pack(pady=4)
     action.config(state='normal',text='Start',bg=ORANGE,width=0)
     heading.config(text=label)

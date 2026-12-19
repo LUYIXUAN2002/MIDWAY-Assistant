@@ -1,5 +1,5 @@
 @echo off
-title SHUFFLE-Traker 1.00d
+title SHUFFLE-Traker 1.01a
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
  py -3.12 -m venv .venv || python -m venv .venv || goto fail
