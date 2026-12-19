@@ -56,10 +56,32 @@ def suggest(slots,hero=0):
 def describe(ids):
     return ' + '.join(name(i)+(f' ×{n}' if n>1 else '') for i,n in Counter(ids).items())
 
-def region(game):
+def region(game,replay=False):
     h=game['height']
-    return dict(left=round(game['left']+game['width']/2+.115*h),
-                top=game['top']+round(.871*h),width=round(.19*h),height=round(.094*h))
+    x,y,width,height=(132,1003,219,108) if replay else (168,1004,211,104)
+    return dict(left=round(game['left']+game['width']/2+x*h/1152),
+                top=game['top']+round(y*h/1152),width=round(width*h/1152),height=round(height*h/1152))
+
+def capture_area(game):
+    a,b=region(game),region(game,True)
+    return dict(left=b['left'],top=b['top'],width=a['left']+a['width']-b['left'],height=b['height'])
+
+def aligned(frame,game):
+    # Dividers run the full height of the two inventory rows. Their luminance
+    # varies less than pixels running through the centre of an item or ability.
+    area=capture_area(game)
+    candidates=[]
+    for replay in (False,True):
+        rect=region(game,replay)
+        x=rect['left']-area['left']
+        y=rect['top']-area['top']
+        part=frame.crop((x,y,x+rect['width'],y+rect['height']))
+        a=np.asarray(part.convert('L').resize((210,104)),float)
+        cols=a[5:-5].std(axis=0)
+        score=sum(min(cols[j-3:j+4]) for j in (70,140))
+        candidates.append((score,part,rect))
+    live,observer=candidates
+    return (observer if observer[0]+5<live[0] else live)[1:]
 
 def tiles(frame):
     w,h=frame.size
@@ -80,14 +102,23 @@ def variants(im):
             canvas.paste(pic,(4+round(dx*64),4+round(dy*48)))
             yield descriptor(canvas.crop((4-inset*40,4-inset*34,68+inset*40,52+inset*34)))
 
+BOOT_HASH=0x4e6c85f2a4159ea413e6685403e01de69efde97e87ed831060
+def boot_signature(pic):
+    # Compact comparison of the brown boot silhouette from the live HUD sample.
+    a=np.asarray(pic.convert('L').resize((12,9)),dtype=int)
+    bits=np.concatenate([(a[:,1:]>a[:,:-1]).ravel(),(a[1:]>a[:-1]).ravel()])
+    return int.from_bytes(np.packbits(bits).tobytes(),'big')
+
 class Matcher:
     def __init__(self,images):
         self.images=images.copy()
         self.ids=list(images)
         self.bank=np.array([list(variants(pic)) for pic in images.values()])
     def match(self,pic):
-        if not self.ids:return 0
         a=np.asarray(pic.convert('RGB'),dtype=float)
+        if a[:,:,0].mean()>a[:,:,2].mean()+12 and (boot_signature(pic)^BOOT_HASH).bit_count()<=24:
+            return 62
+        if not self.ids:return 0
         if a.mean(axis=2).std()<12:return 0
         scores=np.einsum('ijk,k->ij',self.bank,descriptor(pic)).max(axis=1)
         order=scores.argsort()
@@ -190,12 +221,14 @@ def panel(root,game,display):
     hero=ttk.Combobox(w,values=heroes,state='readonly',font=('Segoe UI',-14),width=43)
     hero.current(0)
     hero.pack(fill='x',pady=3)
-    line('AUTO   •   Bottom inventory / 自动识别底部物品栏',WHITE)
+    line('Live slots / 实时背包   •   Click to correct / 点击修正',WHITE)
     watch=AutoWatch()
     pins={}
     result=queue.Queue()
     stop=threading.Event()
-    bank=None
+    bank=Matcher({})
+    loading=True
+    thumbs=[None]*6
     pictures={}
     @lru_cache(maxsize=300)
     def photo(i,height):
@@ -262,7 +295,7 @@ def panel(root,game,display):
         nonlocal paused
         paused=not paused
         pause.config(text='Resume 继续' if paused else 'Pause 暂停')
-        if not paused and bank is None:status.config(text='Loading icons • 正在加载图标')
+        if not paused and loading:status.config(text='Loading icons • 正在加载图标')
     pause=btn(controls,'Pause 暂停',toggle)
     def clear():
         pins.clear()
@@ -299,9 +332,9 @@ def panel(root,game,display):
         if key!=last:page=0
         last=key
         for j,i in enumerate(slots):
-            item_image=photo(i,24) or empty
+            item_image=photo(i,24) or thumbs[j] or empty
             buttons[j].photo=item_image
-            buttons[j].config(image=item_image,text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else '—'),
+            buttons[j].config(image=item_image,text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else ('—' if j in pins else '·')),
                               bg=BLUE if j in pins else INK)
         matches=plans(slots,hero.current()+9 if hero.current()>0 else 0)
         prev.config(state='normal' if page else 'disabled')
@@ -325,35 +358,41 @@ def panel(root,game,display):
                 if not band.winfo_manager():band.pack(fill='x',padx=6)
     hero.bind('<<ComboboxSelected>>',lambda e:refresh())
     def tick():
-        nonlocal bank,watch
+        nonlocal bank,watch,loading
         if stop.is_set():return
         while not result.empty():
             update=result.get()
             if isinstance(update,Matcher):
                 bank=update
+                loading=False
+                watch.last=None
                 pictures.update(bank.images)
             else:pictures.update(update)
             photo.cache_clear()
             refresh()
-        if not paused and bank is not None:
+        if not paused:
             try:
-                if bank.ids:
-                    view=game()
-                    if view is None:
-                        status.config(text='Dota minimized / 游戏最小化')
-                        w.after(300,tick)
-                        return
-                    area=region(view)
-                    with mss.mss() as grab:
-                        screen=grab.grab(area)
-                        frame=Image.frombytes('RGB',screen.size,screen.rgb)
-                    old=watch.slots.copy()
-                    moved=area!=watch.location
-                    new=watch.read(frame,area,bank)
-                    if moved:pins.clear()
-                    if new!=old or moved:refresh()
-                    status.config(text=f'Live 实时   •   {len(bank.ids)}/{len(ICONS)} icons 图标   •   — Unknown / 空或未知')
-                else:status.config(text='Icons offline • 手动选择物品 / Click slots to enter items')
+                view=game()
+                if view is None:
+                    status.config(text='Dota minimized / 游戏最小化')
+                    w.after(300,tick)
+                    return
+                with mss.mss() as grab:
+                    screen=grab.grab(capture_area(view))
+                    raw=Image.frombytes('RGB',screen.size,screen.rgb)
+                frame,area=aligned(raw,view)
+                old=watch.slots.copy()
+                moved=area!=watch.location
+                new=watch.read(frame,area,bank)
+                if moved:pins.clear()
+                if watch.idle==0:
+                    for j,pic in enumerate(tiles(frame)):
+                        thumbs[j]=ImageTk.PhotoImage(pic.resize((45,33),Image.Resampling.LANCZOS),master=w)
+                        if not new[j] and j not in pins:
+                            buttons[j].config(image=thumbs[j])
+                if new!=old or moved:refresh()
+                info='Loading / 加载中' if loading else f'Icons 图标 {len(bank.ids)}/{len(ICONS)}'
+                status.config(text=f'Matched 已匹配 {sum(bool(i) for i in new)}/6   •   '+info)
             except Exception:
                 status.config(text='Retrying screen capture / 正在重试截屏')
                 watch=AutoWatch()
@@ -363,7 +402,8 @@ def panel(root,game,display):
         w.after(250,tick)
     w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
     refresh()
-    selection.position(w,display['left']+max(0,display['width']-w.winfo_reqwidth()-25),display['top']+12)
+    w.update_idletasks()
+    selection.position(w,display['left']+max(0,display['width']-max(460,w.winfo_reqwidth())-30),display['top']+12)
     threading.Thread(target=load_bank,args=(result,stop),daemon=True).start()
     tick()
     return w

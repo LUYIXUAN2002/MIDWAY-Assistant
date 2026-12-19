@@ -1,14 +1,14 @@
 # SHUFFLE-Traker
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01d-Windows.zip)
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01e-Windows.zip)
 
-**Version 1.01d · Windows x64 · Dota 2 Mystery Shuffle**
+**Version 1.01e · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
 
 ## Live inventory · 实时背包
 
-**Open SHUFFLE-Traker.exe and keep Dota visible.** The floating map starts automatically, independently of the shuffle Start button. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
+**Open SHUFFLE-Traker.exe and click Items 背包** or press **F3** with the tracker focused. Inventory stays closed until you open it. Start Shuffle controls only the mystery boxes. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
 
 The tracker checks the six equipped slots every 250 ms, skipping repeat recognition on unchanged frames between periodic checks. Two consistent readings confirm a change. It follows the Dota 2 client area when the foreground window is named Dota 2. Otherwise it initially uses the selected game frame or the tracker's monitor. For a replay in a browser, use full screen.
 
@@ -18,13 +18,13 @@ The tracker checks the six equipped slots every 250 ms, skipping repeat recognit
 - A dash means empty or unknown. Click a slot to correct it. A correction clears when the recognized item changes. Unpin clears all corrections.
 - Pause holds the map. Closing the panel stops inventory capture. Click Items or press F3 in the main window to reopen it.
 
-启动程序后自动检测底部六格主物品栏，无需框选或点击开始。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。默认显示所有英雄的配方，可选择英雄筛选。关闭悬浮窗即停止检测，在主窗口按 F3 可重新打开。
+点击 **Items 背包** 或在主窗口按 **F3**，开启后自动检测底部六格主物品栏，无需框选。启动时默认不弹出背包。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。默认显示所有英雄的配方，可选择英雄筛选。关闭悬浮窗即停止检测，在主窗口按 F3 可重新打开。
 
 The six slots and each build show item art beside the bilingual names. Green checks mark owned parts. Orange plus signs mark missing parts. The tracker uses Dota item images from Steam, including the same Dagon 5 image for Devil’s Will. The item name distinguishes those two. No changes to the Dota installation are required.
 
 背包格子和合成路线同时显示物品图标和中英文名称。绿色勾号表示已有配件，橙色加号表示缺少的配件。首次加载需要联网，图片缺失时仍显示文字。
 
-On first use the inventory panel requests 60 reference icons and additional Antique and recipe icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. Tested on synthetic slots only. Live Windows capture and recognition require validation.
+On first use the inventory panel requests 60 reference icons and additional Antique and recipe icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. The scanner compares live and replay layouts. Matched counts recognized recipe parts, while Icons counts downloaded templates. Unmatched slots show a live crop. The boots fallback uses a visual fingerprint from a supplied HUD screenshot. Tests include that example at six sizes and synthetic inventory sequences. Live Windows capture and recognition require validation.
 
 ## Antiques · 古董合成
 
@@ -41,7 +41,7 @@ Includes 26 Antiques and 5 event components. Standard shop items appear as indiv
 1. Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) with pip and Tk. The first launch needs internet access to install dependencies.
 2. Extract the entire ZIP into a writable folder. **Double-click SHUFFLE-Traker.exe**, the blue and orange box with swords. Keep the Files folder beside it.
 3. Move the tracker to the monitor showing the game or replay. Keep it away from the boxes.
-4. Click **Start before the rewards appear**. Keep the camera still and the entire game visible through BEGIN.
+4. Click **Start Shuffle** before the rewards appear. Keep the camera still and the entire game visible through BEGIN.
 5. Click the finished map to switch between the starting rewards and estimated destinations. Press **Ctrl+S** in the app to save the maps as a PNG.
 
 ## Read the map

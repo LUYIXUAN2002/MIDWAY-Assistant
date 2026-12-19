@@ -182,7 +182,7 @@ def welcome():
     panel.create_text(198,111,text=NAME,fill=WHITE,font=('Segoe UI',-32,'bold'))
     panel.create_text(198,144,text=VERSION,fill=MUTED,font=('Segoe UI',-15,'bold'))
     panel.create_rectangle(171,165,225,168,fill=ORANGE,outline='')
-    panel.create_text(198,208,text='Press Start before the rewards appear.\nThe map freezes at BEGIN.',justify='center',fill=WHITE,font=('Segoe UI',-16))
+    panel.create_text(198,208,text='Items  /  背包   •   Live builds\nStart Shuffle   •   Mystery boxes',justify='center',fill=WHITE,font=('Segoe UI',-16))
 welcome()
 note=line(body,'GB  500     GS  150     BO  Book     HA  Life',10,WHITE)
 def open_guide(event=None):
@@ -228,11 +228,11 @@ def show_items(event=None):
     except Exception as exc:
         messagebox.showerror(TITLE,str(exc))
 guide_btn=tk.Frame(root,bg=BLUE)
+tk.Button(guide_btn,text='Items 背包  F3',command=show_items,relief='flat',
+          font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2').pack(side='left',expand=True,fill='x')
 tk.Button(guide_btn,text='Antiques 古董  F2',command=open_guide,
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',
-          cursor='hand2',pady=4).pack(side='left',expand=True,fill='x')
-tk.Button(guide_btn,text='Items 背包  F3',command=show_items,relief='flat',
-          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,pady=4,cursor='hand2').pack(side='left',expand=True,fill='x',padx=(3,0))
+          cursor='hand2',pady=6).pack(side='left',expand=True,fill='x',padx=(3,0))
 root.bind('<F3>',show_items)
 guide_btn.pack(fill='x',padx=6)
 root.bind('<F2>',open_guide)
@@ -321,7 +321,7 @@ def toggle():
     field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
     mini.pack(before=guide_btn,padx=4)
     waiting()
-    action.config(text='Stop',width=9,bg=ORANGE)
+    action.config(text='Stop',width=9,bg=ORANGE,fg=INK)
     root.title(TITLE+' • Running')
     root.update_idletasks()
     # Keep the moving map below the reward grid.
@@ -341,7 +341,7 @@ def toggle():
     user.SetWindowPos(w.HWND(user.GetParent(root.winfo_id()) or root.winfo_id()),w.HWND(-1),x,y,0,0,0x0011)
     jobs.put((request,cancel))
 
-action=tk.Button(bar,text='Start',command=toggle,relief='flat',font=('Segoe UI',12,'bold'),bg=ORANGE,fg=INK,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
+action=tk.Button(bar,text='Start Shuffle',command=toggle,relief='flat',font=('Segoe UI',11,'bold'),bg=NAVY,fg=WHITE,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
 action.pack(side='left',fill='x',expand=True)
 def secondary(text,fn):
     return tk.Button(bar,text=text,command=fn,relief='flat',font=('Segoe UI',-14,'bold'),
@@ -364,7 +364,7 @@ def finish(label,message):
     mini.pack_forget()
     body.pack(before=guide_btn,padx=9,pady=6)
     audio.pack(pady=4)
-    action.config(state='normal',text='Start',bg=ORANGE,width=0)
+    action.config(state='normal',text='Start Shuffle',bg=NAVY,fg=WHITE,width=0)
     heading.config(text=label)
     note.config(text=message)
     if saved is not None:showmap()
@@ -425,5 +425,4 @@ root.bind('<Escape>',lambda e:toggle() if active else None)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()
-root.after(400,show_items)
 root.mainloop()

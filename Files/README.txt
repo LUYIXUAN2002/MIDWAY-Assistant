@@ -1,4 +1,4 @@
-SHUFFLE-Traker 1.01d for Windows x64
+SHUFFLE-Traker 1.01e for Windows x64
 
 Extract the whole ZIP. Double-click SHUFFLE-Traker.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.

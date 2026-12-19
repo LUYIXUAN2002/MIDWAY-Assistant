@@ -69,6 +69,30 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual([bank.match(pic) for pic in tiles(hud)],[42,43,108,108,45,0])
         self.assertEqual(bank.match(sample()),0)
         self.assertEqual(Matcher({42:icons[42],43:icons[42]}).match(icons[42]),0)
+    def test_live_and_replay_layouts(self):
+        from inventory import capture_area,aligned,plans
+        game=dict(left=0,top=0,width=2048,height=1152)
+        self.assertEqual(region(game),dict(left=1192,top=1004,width=211,height=104))
+        self.assertEqual(region(game,True),dict(left=1156,top=1003,width=219,height=108))
+        cap=capture_area(game)
+        rng=np.random.default_rng(7)
+        for replay in (True,False):
+            crop=rng.integers(0,255,(cap['height'],cap['width'],3),dtype=np.uint8)
+            a=region(game,replay)
+            for k in [1,2]:
+                x=round(a['left']-cap['left']+a['width']*k/3)
+                crop[:,x-3:x+3]=30
+            view,rect=aligned(Image.fromarray(crop),game)
+            self.assertEqual(rect,a)
+        self.assertIn((61,(63,64)),[(r[1],r[2]) for r in plans([62],13)])
+
+    def test_manual_inventory(self):
+        from pathlib import Path
+        src=Path(__file__).with_name("app.py").read_text(encoding="utf-8")
+        self.assertNotIn('after(400,show_items)',src)
+        self.assertIn("root.bind('<F3>',show_items)",src)
+        self.assertLess(src.index("command=show_items"),src.index("command=open_guide"))
+
     def test_live_sequence(self):
         from inventory import AutoWatch,plans
         rng=np.random.default_rng(23)
