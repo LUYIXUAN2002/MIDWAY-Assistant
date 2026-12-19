@@ -1,10 +1,15 @@
 # SHUFFLE-Traker 1.02c
 
-Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
+<a href="https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+
+[Direct download / 直接下载 · 1.02c · 2.9 MB](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip)
+
+**Extract the ZIP and open `SHUFFLE-Traker.exe`.** Requires Python 3.12.  
+**完整解压后双击 `SHUFFLE-Traker.exe`。** 需要安装 Python 3.12。
 
 ## Start here / 快速开始
 
-[Download SHUFFLE-Traker for Windows x64 · 下载 Windows 版](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip)
+Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
 | Step 步骤 | English | 简体中文 |
 | --- | --- | --- |
