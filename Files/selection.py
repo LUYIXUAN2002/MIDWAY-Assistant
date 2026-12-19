@@ -35,9 +35,9 @@ def position(win,x,y):
     handle=hwnd(win.winfo_id(),2)
     ct.windll.user32.SetWindowPos(wt.HWND(handle),wt.HWND(-1),x,y,0,0,0x0011)
 
-def choose(root,display,current,accept,edit_keys):
+def choose(root,display,current,accept,edit_keys,test=None,testing=False):
     dlg=tk.Toplevel(root)
-    dlg.title('Capture settings 截屏设置')
+    dlg.title('Settings 设置')
     dlg.transient(root)
     dlg.attributes('-topmost',True)
     dlg.resizable(False,False)
@@ -90,6 +90,11 @@ def choose(root,display,current,accept,edit_keys):
     button('Select area 框选区域',begin)
     info=line('Include the full game view and BEGIN banner.\n请包含完整游戏画面和 BEGIN 横幅。',MUTED)
     button('Shortcuts / 快捷键',lambda:edit_keys(dlg))
+    if test:
+        def toggle_test():
+            dlg.destroy()
+            test()
+        button('Exit test mode 退出测试模式' if testing else 'Test mode 测试模式 · Beta',toggle_test)
     dlg.update_idletasks()
     position(dlg,display['left']+(display['width']-dlg.winfo_reqwidth())//2,
              display['top']+(display['height']-dlg.winfo_reqheight())//2)

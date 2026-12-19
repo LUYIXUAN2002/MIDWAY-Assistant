@@ -124,7 +124,7 @@ def monitor():
 
 jobs=queue.Queue()
 try:
-    ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SHUFFLE.Traker.Desktop")
+    ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Midway.Assistant.Desktop")
 except (AttributeError, OSError):
     pass
 root=tk.Tk()
@@ -198,7 +198,7 @@ def welcome():
     panel.delete('all')
     panel.create_image(198,52,image=brand)
     panel.create_text(198,111,text=NAME,fill=WHITE,font=('Segoe UI',-32,'bold'))
-    panel.create_text(198,144,text=VERSION,fill=MUTED,font=('Segoe UI',-15,'bold'))
+    panel.create_text(198,144,text='迷乱奇境助手  ·  '+VERSION,fill=MUTED,font=('Segoe UI',-15,'bold'))
     panel.create_rectangle(171,165,225,168,fill=ORANGE,outline='')
     panel.create_text(198,208,text='Items • Live builds  背包与实时合成\nStart Shuffle • Track boxes  开始追踪箱子',justify='center',fill=WHITE,font=('Segoe UI',-16))
 welcome()
@@ -237,26 +237,29 @@ def change_view(target):
     previous=mode
     old_view=guide_view
     if mode==target:
-        target='items' if mode in ('guide','souvenirs') and inventory_window is not None else ''
+        target='items' if mode in ('guide','souvenirs','test') and inventory_window is not None else ''
     if target=='items' and inventory_window is None:
         import inventory
         inventory_window=inventory.panel(inside,inventory_area)
+    if target=='test':
+        import sideshow
+        guide_view=sideshow.panel(inside,inventory_area,lambda:change_view('test'))
     if target=='guide':
         import catalog
         guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0),inventory_window is None)
     if target=='souvenirs':
         import souvenirs
         guide_view=souvenirs.panel(inside,lambda:getattr(inventory_window,'selected_hero',0))
-    if previous in ('guide','souvenirs'):
+    if previous in ('guide','souvenirs','test'):
         old_view.destroy()
-        if target not in ('guide','souvenirs'):guide_view=None
+        if target not in ('guide','souvenirs','test'):guide_view=None
     if inventory_window is not None:
         inventory_window.pack_forget()
         if not target:
             inventory_window.destroy()
             inventory_window=None
         elif target=='items':inventory_window.pack(fill='x')
-    if target in ('guide','souvenirs'):guide_view.pack(fill='x')
+    if target in ('guide','souvenirs','test'):guide_view.pack(fill='x')
     mode=target
     layout()
     viewport.yview_moveto(0)
@@ -335,7 +338,7 @@ def settings():
     try:
         with mss.mss() as grab:
             display=display_here(grab.monitors[1:])
-        selection.choose(root,display,selected,set_area,keys.edit)
+        selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test')
     except Exception as exc:
         note.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
 

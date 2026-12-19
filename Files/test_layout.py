@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock,patch
 from catalog import results
-import catalog,inventory,souvenirs
+import catalog,inventory,souvenirs,sideshow
 
 class Layout(unittest.TestCase):
     def test_guide(self):
@@ -31,6 +31,12 @@ class Layout(unittest.TestCase):
             self.assertEqual(env['mode'],'')
             change('items')
             env['shuffle_host'].pack_forget.assert_called()
+            with patch.object(sideshow,'panel') as test:
+                change('test')
+                self.assertEqual(env['mode'],'test')
+                change('test')
+                test.return_value.destroy.assert_called_once()
+                self.assertEqual(env['mode'],'items')
             env['active']=True
             env['layout']()
             env['mini'].pack.assert_called()

@@ -8,9 +8,9 @@ Settings → Shortcuts → Show / Hide changes the global key. Click Record, pre
 设置 → 快捷键 → 显示或隐藏可修改全局按键。点击 Record，按下快捷键，点击 Done 保存。点击清除可禁用。
 
 English / 英文
-SHUFFLE-Traker 1.02c for Windows x64
+MIDWAY Assistant 1.03a for Windows x64
 
-Extract the whole ZIP. Double-click SHUFFLE-Traker.exe with the box icon.
+Extract the whole ZIP. Double-click MIDWAY Assistant.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
 Install Python 3.12 with pip and Tk first. Initial setup needs internet.
 
@@ -52,7 +52,7 @@ Clicking Save after capture saves the available maps as a PNG.
 The program samples the entire selected monitor. Processing is local.
 No automatic recording. Close to exit. Use where allowed.
 
-SHUFFLE-Traker uses local contrast to locate the board and a separate check for
+MIDWAY Assistant uses local contrast to locate the board and a separate check for
 washed-out BEGIN text. It estimates simultaneous exchanges between
 neighboring slots, including diagonals. Long-distance moves, camera pans,
 low frame rates and overlapping effects can cause errors even in cells
@@ -121,7 +121,7 @@ or whole-round accuracy. No external footage was used for training.
 简体中文 / Chinese
 
 Windows x64 安装与操作
-请完整解压，保留 Files 文件夹，双击带有宝箱图标的 SHUFFLE-Traker.exe。可以创建桌面快捷方式。请先安装带 pip 和 Tk 的 Python 3.12。首次启动需要联网。
+请完整解压，保留 Files 文件夹，双击带有宝箱图标的 MIDWAY Assistant.exe。可以创建桌面快捷方式。请先安装带 pip 和 Tk 的 Python 3.12。首次启动需要联网。
 把窗口放在游戏所在的显示器上，默认全屏。开始前可在设置中框选范围，或输入像素宽高后点击左上角定位。右键取消。请包含游戏或视频的完整画面和 BEGIN 横幅，建议使用 16∶9。游戏窗口移动后请重新框选。停止会保留最近的结果。重置会清除两张地图，保留选区直至更改或退出。
 
 在展示奖励之前点击开始洗牌。保持游戏可见、镜头稳定。追踪窗口显示地图和已处理帧数。扫描中代表正在寻找奖励。奖励已记录代表已采集初始布局，箱盖数量表示已识别的盖箱数。盖箱后等待移动，实时跟踪时估计位置，每轮移动结束后确认交换。
@@ -139,3 +139,21 @@ rewards.npz 中两个极端随机树分类器使用两张游戏截图和首轮�
 0.17 版识别到英文 PLAYBACK PAUSED 时会冻结地图、奖励统计和轮次。恢复播放后自动继续，跳转后请回到奖励展示前重新启动。BEGIN 仍会结束监测。无暂停横幅时也会检查箱盖是否静止。被遮挡或其他语言的横幅可能无法识别。
 实机模式通过成对血条和蓝条判断英雄遮挡，保留先前清晰的奖励读数。始终不可见时可能显示问号。交换期间反向检查轨迹，并用可见箱盖估计被遮挡的另一方，标记为橙框。血条不可见、多个英雄遮挡或特效可能导致误判。
 使用两张截图中的英雄区域模拟随机相邻交换，0.17 到 0.18 版的遮挡位置正确数在静止英雄场景从 22/36 提升到 35/36，在移动英雄场景从 22/36 提升到 32/36。这些单次交换模拟不代表实战或整轮准确率。未使用外部录像训练。
+
+## Test mode / 测试模式
+
+Experimental features stay off at startup. Stop shuffle tracking and open **Settings → Test mode** to start a local preview. Keep the top-left title and play area clear. The dark rectangle masks the assistant. Leave the camera still. **Exit test** stops the preview. All game inputs remain manual.
+
+实验功能默认关闭。停止洗牌追踪后，点击**设置 → 测试模式**开启本地预览。不要遮挡左上角标题和游戏区域。深色矩形用于遮住助手窗口。保持镜头固定，点击**退出测试**停止预览。所有游戏操作均由玩家完成。
+
+| Tool / 功能 | English | 简体中文 |
+| --- | --- | --- |
+| Auto / 自动 | Tries six title templates in the standard 16∶9 view. Two matches select a guide. Five misses after a lock close the preview. Use the dropdown if detection fails. | 在标准 16∶9 画面中尝试识别六种标题。连续两次匹配后显示提示，锁定后连续五次未识别则退出预览。也可手动选择。 |
+| Hero Cannonball / 英雄大炮 | Click the cannon and target in the preview. Optionally mark a midpoint to bend the line. Orange flags red pixels along the sketch. This does not predict game physics or guarantee a hit. | 在预览里点击炮口和目标，可再点击弧线中点。橙色表示路径附近有红色像素。仅供画线参考，不能预测真实弹道或保证命中。 |
+| Balance Act / 走钢丝 | Click both rope ends, then a distinctive point on the hero. The arrow points toward the marked line. Mark again after losing the target. | 依次点击绳子两端和英雄身上的明显特征。箭头指向参考线。丢失目标后请重新标记。 |
+| Other shows / 其他小游戏 | Tips only. Mystery Shuffle still uses Start Shuffle. | 仅显示玩法提示。猜箱子仍需点击开始洗牌。 |
+
+The new tools have synthetic tests only for Cannonball and Balance Act. Real gameplay accuracy is unknown. Chinese titles are working translations. The app has kept the previous settings folder for existing users.
+
+大炮和走钢丝仅通过模拟测试，实战准确率未知。中文名称为暂译。为保留旧版用户设置，沿用原配置目录。
+

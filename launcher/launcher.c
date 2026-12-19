@@ -18,6 +18,6 @@ void entry(void){
    if(attrs(file)!=0xffffffff && launch(0,L"open",file,0,dir,1)>32) quit(0);
   }
  }
- alert(0,L"Please extract the entire ZIP and keep the Files folder next to SHUFFLE-Traker.exe.\n请完整解压压缩包，并将 Files 文件夹与 SHUFFLE-Traker.exe 放在同一目录下。",L"SHUFFLE-Traker",16);
+ alert(0,L"Please extract the entire ZIP and keep the Files folder next to MIDWAY Assistant.exe.\n请完整解压压缩包，并将 Files 文件夹与 MIDWAY Assistant.exe 放在同一目录下。",L"MIDWAY Assistant",16);
  quit(1);
 }

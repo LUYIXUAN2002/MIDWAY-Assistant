@@ -1,9 +1,9 @@
 from PIL import Image
 from pathlib import Path
 from functools import lru_cache
-NAME='SHUFFLE-Traker'
-VERSION='1.02c'
-TITLE=f'{NAME} {VERSION}'
+NAME='MIDWAY Assistant'
+VERSION='1.03a'
+TITLE=f'{NAME} {VERSION} · 迷乱奇境助手'
 BLUE='#0021A5'
 ORANGE='#FA4616'
 NAVY='#06143A'
@@ -12,7 +12,7 @@ WHITE='#FFFFFF'
 MUTED='#CFDDFF'
 AMBER='#FFBF38'
 
-ICON = Path(__file__).resolve().with_name('SHUFFLE-Traker.ico')
+ICON = Path(__file__).resolve().with_name('MIDWAY Assistant.ico')
 
 @lru_cache(maxsize=12)
 def mark(size=64):

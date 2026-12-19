@@ -137,7 +137,7 @@ def draw_map(w,stage='PREDICTED MAP 预测地图'):
     d.polygon([(0,0),(448,0),(416,62),(0,62)],fill=ORANGE)
     icon=mark(51)
     im.paste(icon,(12,5),icon)
-    d.text((70,31),TITLE,font=font(27),fill=INK,anchor='lm')
+    d.text((70,31),TITLE,font=font(18),fill=INK,anchor='lm')
     d.text((1052,31),stage,font=font(24),fill=WHITE,anchor='rm')
     for c in range(6):
         d.text((157+165*c,94),str(c+1),font=font(33),fill=MUTED,anchor='mm')

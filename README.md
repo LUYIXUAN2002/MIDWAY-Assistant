@@ -1,11 +1,11 @@
-# SHUFFLE-Traker 1.02c
+# MIDWAY Assistant / 迷乱奇境助手 1.03a
 
-<a href="https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03a-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
 
-[Direct download / 直接下载 · 1.02c · 2.9 MB](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip)
+[Direct download / 直接下载 · 1.03a · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03a-Windows.zip)
 
-**Extract the ZIP and open `SHUFFLE-Traker.exe`.** Requires Python 3.12.  
-**完整解压后双击 `SHUFFLE-Traker.exe`。** 需要安装 Python 3.12。
+**Extract the ZIP and open `MIDWAY Assistant.exe`.** Requires Python 3.12.  
+**完整解压后双击 `MIDWAY Assistant.exe`。** 需要安装 Python 3.12。
 
 ## Start here / 快速开始
 
@@ -14,7 +14,7 @@ Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 | Step 步骤 | English | 简体中文 |
 | --- | --- | --- |
 | 1 | Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) with pip and Tk. Stay online for first-time setup. | 安装 [Windows 版 Python 3.12](https://www.python.org/downloads/windows/)，保留 pip 和 Tk 组件。首次启动需要联网安装依赖。 |
-| 2 | Extract the entire ZIP. Double-click **SHUFFLE-Traker.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 完整解压 ZIP，双击蓝橙色宝箱图标 **SHUFFLE-Traker.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
+| 2 | Extract the entire ZIP. Double-click **MIDWAY Assistant.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 完整解压 ZIP，双击蓝橙色宝箱图标 **MIDWAY Assistant.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
 | 3 | Use borderless windowed mode. Move the tracker to the game monitor, clear of the boxes, hero name and inventory. | 推荐使用无边框窗口模式。把追踪器放到游戏所在的显示器上，避免遮挡箱子、英雄名称和底部物品栏。 |
 | 4 | Open **Items 背包** for live builds. Select **Antiques 古董图鉴** to search recipes in English or Chinese. | 点击 **背包** 自动识别英雄和六格主物品栏，查看推荐合成路线。点击 **古董图鉴** 可用中英文搜索配方。 |
 | 5 | Click **Souvenir win rates 纪念品胜率**, confirm your hero, and choose **Picked win %**. Click the names of your offered souvenirs, then **Compare**. | 点击 **纪念品胜率**，确认英雄，选择 **选取胜率**。依次点选游戏中出现的纪念品名称，再点 **对比**。 |
@@ -100,6 +100,23 @@ When stopped, open **Settings**. Full screen is the default. Drag over the entir
 Voice announcements use available Windows System.Speech voices for English and Mandarin. Install both voices for both languages. Game banner detection still requires English **BEGIN** and **PLAYBACK PAUSED**.
 
 语音播报使用 Windows System.Speech 可用的英语和普通话语音。双语播报需要安装两种语音。游戏横幅识别仍需要英文 **BEGIN** 和 **PLAYBACK PAUSED**。
+
+## Test mode / 测试模式
+
+Experimental features stay off at startup. Stop shuffle tracking and open **Settings → Test mode** to start a local preview. Keep the top-left title and play area clear. The dark rectangle masks the assistant. Leave the camera still. **Exit test** stops the preview. All game inputs remain manual.
+
+实验功能默认关闭。停止洗牌追踪后，点击**设置 → 测试模式**开启本地预览。不要遮挡左上角标题和游戏区域。深色矩形用于遮住助手窗口。保持镜头固定，点击**退出测试**停止预览。所有游戏操作均由玩家完成。
+
+| Tool / 功能 | English | 简体中文 |
+| --- | --- | --- |
+| Auto / 自动 | Tries six title templates in the standard 16∶9 view. Two matches select a guide. Five misses after a lock close the preview. Use the dropdown if detection fails. | 在标准 16∶9 画面中尝试识别六种标题。连续两次匹配后显示提示，锁定后连续五次未识别则退出预览。也可手动选择。 |
+| Hero Cannonball / 英雄大炮 | Click the cannon and target in the preview. Optionally mark a midpoint to bend the line. Orange flags red pixels along the sketch. This does not predict game physics or guarantee a hit. | 在预览里点击炮口和目标，可再点击弧线中点。橙色表示路径附近有红色像素。仅供画线参考，不能预测真实弹道或保证命中。 |
+| Balance Act / 走钢丝 | Click both rope ends, then a distinctive point on the hero. The arrow points toward the marked line. Mark again after losing the target. | 依次点击绳子两端和英雄身上的明显特征。箭头指向参考线。丢失目标后请重新标记。 |
+| Other shows / 其他小游戏 | Tips only. Mystery Shuffle still uses Start Shuffle. | 仅显示玩法提示。猜箱子仍需点击开始洗牌。 |
+
+The new tools have synthetic tests only for Cannonball and Balance Act. Real gameplay accuracy is unknown. Chinese titles are working translations. The app has kept the previous settings folder for existing users.
+
+大炮和走钢丝仅通过模拟测试，实战准确率未知。中文名称为暂译。为保留旧版用户设置，沿用原配置目录。
 
 ## Troubleshooting / 故障排查
 

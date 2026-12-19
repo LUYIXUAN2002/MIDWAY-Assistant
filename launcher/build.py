@@ -14,7 +14,7 @@ with open('data.s','w') as f:
   for k,s in enumerate(syms): print(f'.global {s}\n.set {s},base+{iat-24576+8*k}',file=f)
  print('.incbin "imports"\n.section .rsrc,"a"\n.incbin "resources"',file=f)
 Path('imports').write_bytes(b)
-ico=Path('../Files/SHUFFLE-Traker.ico').read_bytes()
+ico=Path('../Files/MIDWAY Assistant.ico').read_bytes()
 count=unpack_from('<H',ico,4)[0];group=ico[:6];items={}
 for i in range(count):
  p=6+i*16;size,off=unpack_from('<II',ico,p+8)
