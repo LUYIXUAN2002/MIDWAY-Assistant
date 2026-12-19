@@ -4,12 +4,14 @@
 
 **[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-All-You-Can-Eat-Windows-x64.zip)**
 
-**Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
-**Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
 
-[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03f · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-Windows.zip)
+**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03f/MIDWAY-Assistant-1.03f-Windows.zip)**
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
+
+**Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
+**Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
 
 **[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
 
@@ -23,7 +25,7 @@ Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
 | Step 步骤 | English | 简体中文 |
 | --- | --- | --- |
-| 1 | Small ZIP only — Open the Python installer above. Select **Add python.exe to PATH → Install Now**. Keep pip and Tk. Stay online for the first launch. | 仅小型版需要安装 Python。打开上面的安装包，勾选 **Add python.exe to PATH**，点击 **Install Now**。保留 pip 和 Tk，首次启动需要联网。 |
+| 1 | À La Carte only — Open the Python installer above. Select **Add python.exe to PATH → Install Now**. Keep pip and Tk. Stay online for the first launch. | 仅单点版需要安装 Python。打开上面的安装包，勾选 **Add python.exe to PATH**，点击 **Install Now**。保留 pip 和 Tk，首次启动需要联网。 |
 | 2 | Right-click the ZIP → **Extract All → Extract**. Open the new folder. Double-click **MIDWAY Assistant.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 右键 ZIP → **全部解压缩 → 提取**。打开新文件夹，双击蓝橙色宝箱图标 **MIDWAY Assistant.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
 | 3 | Use borderless windowed mode. Move the tracker to the game monitor, clear of the boxes, hero name and inventory. | 推荐使用无边框窗口模式。把追踪器放到游戏所在的显示器上，避免遮挡箱子、英雄名称和底部物品栏。 |
 | 4 | Open **Items 背包** for live builds. Select **Antiques 古董图鉴** to search recipes in English or Chinese. | 点击 **背包** 自动识别英雄和六格主物品栏，查看推荐合成路线。点击 **古董图鉴** 可用中英文搜索配方。 |
@@ -183,6 +185,6 @@ Names are working translations. These guides cannot unlock retired modes or rewa
 
 ## Privacy and testing / 隐私与测试
 
-The All You Can Eat edition runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The small ZIP creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
+The All You Can Eat edition runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The À La Carte edition creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
 
-自助餐版内置 Python、NumPy、Pillow、OpenCV 和 MSS。小型版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。
+自助餐版内置 Python、NumPy、Pillow、OpenCV 和 MSS。单点版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。

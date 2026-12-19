@@ -10,8 +10,8 @@ Choose the All You Can Eat ZIP if available. It includes Python and the required
 All You Can Eat — Skip Python installation. You can start offline.
 自助餐版 — 跳过 Python 安装，可离线启动。
 
-Small ZIP only — If you already have Python 3.12 with pip and Tk, skip this step.
-小型版 — 如果电脑已安装带 pip 和 Tk 的 Python 3.12，可跳过此步。
+À La Carte only — If you already have Python 3.12 with pip and Tk, skip this step.
+单点版 — 如果电脑已安装带 pip 和 Tk 的 Python 3.12，可跳过此步。
 Official Python 3.12.10 installer / Python 3.12.10 官方安装包
 https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
 Run the installer. Select “Add python.exe to PATH”, then “Install Now”.
@@ -23,12 +23,12 @@ Keep pip, Tcl/Tk and the Python launcher enabled. Close the installer when done.
 In Downloads, right-click the ZIP → Extract All → Extract.
 Open the extracted folder. Double-click MIDWAY Assistant.exe (the box icon).
 Keep the Files folder and Antiques.html beside the EXE. For a desktop icon,
-make a shortcut to the EXE. The small ZIP needs internet on first launch.
+make a shortcut to the EXE. The À La Carte edition needs internet on first launch.
 Leave the setup window open until the app appears.
 进入下载文件夹，右键 ZIP → 全部解压缩 → 提取。
 打开解压后的文件夹，双击带宝箱图标的 MIDWAY Assistant.exe。
 请保留旁边的 Files 文件夹和 Antiques.html。需要桌面图标时请创建快捷方式。
-小型版首次运行需要联网。等待主窗口出现，不要关闭安装窗口。
+单点版首次运行需要联网。等待主窗口出现，不要关闭安装窗口。
 
 4. Play / 使用
 Set Dota to borderless windowed mode. Drag the assistant to the game monitor,

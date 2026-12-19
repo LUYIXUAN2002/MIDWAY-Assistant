@@ -12,7 +12,7 @@ with ZipFile(f'MIDWAY-Assistant-{version}-Windows.zip','w',ZIP_DEFLATED) as z:
                  f'releases/download/v{version}/MIDWAY-Assistant-{version}-Windows.zip',guide)
     guide=re.sub(r'需安装 Python · [\d.]+[a-z] ·',f'需安装 Python · {version} ·',guide)
     z.writestr('README.md',guide)
-    for f in ['START-HERE.txt','Antiques.html','MIDWAY Assistant.exe','docs/all-you-can-eat.svg']:
+    for f in ['START-HERE.txt','Antiques.html','MIDWAY Assistant.exe','docs/all-you-can-eat.svg','docs/a-la-carte.svg']:
         z.write(f)
     for f in sorted(Path('Files').iterdir()):
         if f.is_file() and f.suffix in {'.py','.npy','.npz','.json','.txt','.ico','.cmd'}:
