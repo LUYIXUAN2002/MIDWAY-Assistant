@@ -123,7 +123,7 @@ def monitor():
         if cancel.is_set():continue
         gen=job[0]
         try:
-            with mss.mss() as grab:
+            with getattr(mss,'MSS',mss.mss)() as grab:
                 report=run_round(grab,job,cancel)
             events.put(('end',(gen,report)))
         except Exception as exc:
@@ -354,7 +354,7 @@ def inventory_area():
         elif user.GetClientRect(hwnd,ct.byref(rect)) and user.ClientToScreen(hwnd,ct.byref(pt)) and rect.right>=640 and rect.bottom>=360:
             return dict(left=pt.x,top=pt.y,width=rect.right,height=rect.bottom)
     if selected:return selected.copy()
-    with mss.mss() as grab:return display_here(grab.monitors[1:])
+    with getattr(mss,'MSS',mss.mss)() as grab:return display_here(grab.monitors[1:])
 game_hwnd=None
 user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
@@ -411,7 +411,7 @@ def set_area(area):
 def settings():
     if active:return
     try:
-        with mss.mss() as grab:
+        with getattr(mss,'MSS',mss.mss)() as grab:
             display=display_here(grab.monitors[1:])
         selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events',updater)
     except Exception as exc:
@@ -436,7 +436,7 @@ def toggle():
         return
     if mode!='shuffle':change_view('shuffle')
     try:
-        with mss.mss() as grab:
+        with getattr(mss,'MSS',mss.mss)() as grab:
             displays=grab.monitors[1:]
             if selected is None:
                 monitor_area=display_here(displays)

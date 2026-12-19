@@ -7,6 +7,7 @@ from theme import VERSION
 REPO='LUYIXUAN2002/MIDWAY-Assistant'
 API='https://api.github.com/repos/'+REPO+'/releases/latest'
 WEB='https://github.com/'+REPO+'/releases'
+BACKUP=WEB+'/latest/download/midway.json'
 BUNDLED=(BASE/'Files/Runtime/python.exe').is_file()
 LIMIT=180*1024**2
 
@@ -42,10 +43,35 @@ def fetch(url):
     req=http.Request(url,headers={'User-Agent':'MIDWAY-Assistant/'+VERSION})
     return http.build_opener(Trusted).open(req,timeout=15)
 
+def problem(exc):
+    from urllib.error import HTTPError
+    import ssl,socket
+    if isinstance(exc,HTTPError):
+        if exc.code==429 or (exc.code==403 and (exc.headers or {}).get('X-RateLimit-Remaining')=='0'):
+            return 'GitHub rate limit. Retry later. / 请求次数超限，请稍后重试'
+        return f'GitHub HTTP {exc.code} / GitHub 请求失败 {exc.code}'
+    reason=getattr(exc,'reason',exc)
+    if isinstance(reason,ssl.SSLError):return 'TLS check failed / 安全连接验证失败'
+    if isinstance(reason,TimeoutError):return 'Connection timed out / 连接超时'
+    if isinstance(reason,socket.gaierror):return 'DNS lookup failed / 域名解析失败'
+    if isinstance(reason,PermissionError):return 'Access denied / 访问被拒绝'
+    if isinstance(reason,OSError):return 'Connection or file error / 连接或文件错误'
+    return 'Invalid update data / 更新数据无效'
+
 def check():
     import json
-    with fetch(API) as response:
-        return release(json.loads(response.read(1024*1024)))
+    from http.client import HTTPException
+    for url in (API,BACKUP):
+        try:
+            with fetch(url) as response:
+                data=json.loads(response.read(1024*1024))
+            if url==BACKUP:
+                if data.get('draft') or data.get('prerelease'):raise ValueError()
+                # Check the backup schema even if this release is already installed.
+                release(data,'0.00')
+            return release(data)
+        except (OSError,HTTPException,ValueError,KeyError,TypeError,AttributeError):
+            if url==BACKUP:raise
 
 def unpack(archive,dest,v,bundled,wait=lambda:None):
     import stat,zipfile,re
@@ -120,6 +146,7 @@ class Updater:
         self.pending=read(UPDATES,'queued') or read(UPDATES,'pending')
         if self.pending==VERSION:self.pending=''
         self.view=None
+        self.failed=False
         self.status='Ready to check / 可检查更新'
         if os.environ.pop('MIDWAY_FALLBACK',''):
             self.mode='manual'
@@ -150,6 +177,7 @@ class Updater:
     def run(self,download=False,automatic=False):
         if self.running or self.pending or (download and not self.asset):return
         self.running=True
+        self.failed=False
         self.auto_job=download and automatic
         self.cancel.clear()
         self.downloading=download
@@ -168,7 +196,7 @@ class Updater:
                     self.channel.put(('done',self.asset[0]))
                 else:self.channel.put(('checked',check()))
             except InterruptedError:self.channel.put(('cancel',None))
-            except Exception:self.channel.put(('failed',None))
+            except Exception as exc:self.channel.put(('failed',problem(exc)))
         threading.Thread(target=worker,daemon=True).start()
         self.root.after(100,self.poll)
 
@@ -196,9 +224,10 @@ class Updater:
                 self.status=f'{value} ready / 更新已就绪'
                 self.notice(self.status)
             elif key=='cancel':self.status='Cancelled / 已取消'
-            elif self.downloading:
-                self.status='Update failed. Check network and folder access. / 更新失败，请检查网络及文件夹权限'
-            else:self.status='Could not check GitHub. Try again later. / 无法检查更新，请稍后重试'
+            else:
+                self.failed=True
+                self.status=value
+                self.asset=None
         self.paint()
         if self.running:self.root.after(150,self.poll)
 
@@ -231,6 +260,9 @@ class Updater:
         self.label.config(text='Waiting for tracking to stop / 等待监测结束' if waiting else self.status)
         self.action.config(state='disabled' if self.running or self.pending else 'normal',
                            text='Download update 下载更新' if self.asset and not self.pending else 'Check now 立即检查')
+        if self.failed:
+            self.browser.pack(fill='x',pady=3,before=self.back)
+        else:self.browser.pack_forget()
         if self.pending:
             self.defer.config(text='Scheduled\n已安排' if self.on_exit else 'Update on Exit\n退出后更新')
             self.action.pack_forget()
@@ -268,5 +300,7 @@ class Updater:
                       font=('Segoe UI',-15,'bold'),cursor='hand2',relief='flat')
             choice.pack(side='left',expand=True,fill='both',padx=2)
             if not now:self.defer=choice
+        import webbrowser
+        self.browser=button('Open releases 打开发布页',lambda:webbrowser.open(WEB+'/latest'))
         self.back=button('Back 返回',close)
         self.paint()

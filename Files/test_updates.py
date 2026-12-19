@@ -149,3 +149,26 @@ class TestUpdates(unittest.TestCase):
         for v in ('1.03i','1.03j','1.03k','1.03m','1.03n','1.03o'):
             self.assertTrue((self.folder/v/'Files/app.py').is_file())
         self.assertEqual((self.folder/'1.03i/saved.png').read_bytes(),b'my map')
+
+class NetworkTests(unittest.TestCase):
+    def test_secondary(self):
+        import json
+        from urllib.error import HTTPError
+        name='MIDWAY-Assistant-1.04a-Windows.zip'
+        data=dict(tag_name='v1.04a',assets=[dict(name=name,size=50,state='uploaded',
+            digest='sha256:'+'b'*64,browser_download_url=updates.WEB+'/download/v1.04a/'+name)])
+        for error in [TimeoutError(),HTTPError(updates.API,429,'limited',{},None),io.BytesIO(b'<html>')]:
+            with patch.object(updates,'fetch',side_effect=[error,io.BytesIO(json.dumps(data).encode())]) as f,patch.object(updates,'release',side_effect=lambda d,v='1.03j':self.release_fn(d,v,False)):
+                self.assertEqual(updates.check()[0],'1.04a')
+                self.assertEqual(f.call_args.args,(updates.BACKUP,))
+    release_fn=staticmethod(updates.release)
+
+    def test_bad_secondary(self):
+        with patch.object(updates,'fetch',side_effect=[TimeoutError(),io.BytesIO(b'{"tag_name":"v1.05a","assets":[]}')]):
+            with self.assertRaises(ValueError):updates.check()
+        self.assertIn('超时',updates.problem(TimeoutError()))
+
+    def test_no_second_request_when_current(self):
+        with patch.object(updates,'fetch',return_value=io.BytesIO(b'{"tag_name":"v1.02a"}')) as f:
+            self.assertIsNone(updates.check())
+            f.assert_called_once_with(updates.API)

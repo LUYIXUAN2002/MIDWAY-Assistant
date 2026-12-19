@@ -223,7 +223,7 @@ def panel(parent,game,close):
                 clear()
                 last_area=area.copy()
                 if not pick.current():choose(None)
-            with mss.mss() as cap:
+            with getattr(mss,'MSS',mss.mss)() as cap:
                 shot=cap.grab(area)
                 full=Image.frombytes('RGB',shot.size,shot.bgra,'raw','BGRX')
             root=w.winfo_toplevel()

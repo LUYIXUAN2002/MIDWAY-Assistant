@@ -388,7 +388,7 @@ def panel(root,game):
                     status.config(text='Dota minimized / 游戏最小化')
                     w.after(300,tick)
                     return
-                with mss.mss() as grab:
+                with getattr(mss,'MSS',mss.mss)() as grab:
                     if automatic:
                         head=grab.grab(hero_reader.hud_box(view))
                         detect_hero(Image.frombytes('RGB',head.size,head.rgb))

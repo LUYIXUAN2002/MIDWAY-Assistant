@@ -245,7 +245,7 @@ def panel(parent,close):
             import mss,selection
             root=w.winfo_toplevel()
             try:
-                with mss.mss() as cap:
+                with getattr(mss,'MSS',mss.mss)() as cap:
                     x=root.winfo_rootx()+root.winfo_width()//2
                     y=root.winfo_rooty()+root.winfo_height()//2
                     monitor=next(m for m in cap.monitors[1:] if m['left']<=x<m['left']+m['width'] and m['top']<=y<m['top']+m['height'])
