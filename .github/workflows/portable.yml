@@ -26,7 +26,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python portable.py "$env:pythonLocation" pkgs
           if ($LASTEXITCODE) { exit 1 }
-          Expand-Archive MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
+          Expand-Archive MIDWAY-Assistant-1.03k-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
           Set-Location 'Test Folder/Files'
           $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
           .\Runtime\python.exe -E -s -B -c "import mss, cv2, inventory, tkinter, vision, native, theme; w=tkinter.Tk(); w.withdraw(); theme.mark(); w.destroy()"
@@ -37,8 +37,8 @@ jobs:
         with:
           name: all-you-can-eat-x64
           path: |
-            MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip
-            MIDWAY-Assistant-1.03j-Windows.zip
+            MIDWAY-Assistant-1.03k-All-You-Can-Eat-Windows-x64.zip
+            MIDWAY-Assistant-1.03k-Windows.zip
           compression-level: 0
   publish:
     needs: build
@@ -56,7 +56,7 @@ jobs:
         run: |
           python - <<'PYTHON'
           import hashlib,json,pathlib
-          tag='v1.03j'
+          tag='v1.03k'
           assets=[]
           for path in sorted(pathlib.Path('.').glob('MIDWAY-Assistant-*.zip')):
               with path.open('rb') as stream:
@@ -66,4 +66,4 @@ jobs:
           assert len(assets)==2
           pathlib.Path('midway.json').write_text(json.dumps(dict(tag_name=tag,assets=assets)))
           PYTHON
-          gh release create v1.03j MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03j-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03j" --notes "Adds a backup update check and clearer connection errors. If 1.03i cannot check, extract the matching ZIP in a fresh folder and open MIDWAY Assistant.exe. 新增备用更新通道和连接错误提示。若旧版无法检查更新，请下载对应的 ZIP，完整解压到新文件夹后打开 MIDWAY Assistant.exe。"
+          gh release create v1.03k MIDWAY-Assistant-1.03k-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03k-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03k" --notes "In-window settings, 85% default opacity, monitor area preview and an Antiques browser button. 设置内嵌于主窗口，默认不透明度 85%，支持预览框选和浏览器打开古董图鉴。"

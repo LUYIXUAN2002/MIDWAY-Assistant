@@ -40,8 +40,10 @@ class Display(unittest.TestCase):
             self.assertIsNone(app.inventory_window)
             import selection
             display=dict(left=0,top=0,width=1280,height=720)
-            selection.choose(app.root,display,None,lambda area:None,lambda dlg:None,updater=app.updater)
-            dlg=next(c for c in app.root.winfo_children() if isinstance(c,tk.Toplevel))
+            app.settings_btn.invoke()
+            dlg=app.root.pack_slaves()[0]
+            self.assertFalse(app.home.winfo_manager())
+            self.assertFalse(any(isinstance(c,tk.Toplevel) for c in app.root.winfo_children()))
             def walk(w):
                 for child in w.winfo_children():
                     yield child
@@ -54,7 +56,30 @@ class Display(unittest.TestCase):
             self.assertTrue(app.updater.choices.winfo_manager())
             self.assertEqual(len(app.updater.choices.winfo_children()),2)
             app.updater.pending=''
-            dlg.destroy()
+            app.updater.back.invoke()
+            def click(prefix):
+                next(b for b in walk(dlg) if isinstance(b,tk.Button) and b.cget('text').startswith(prefix)).invoke()
+            from unittest.mock import patch as mock_patch
+            import overlay
+            with tempfile.TemporaryDirectory() as tmp,mock_patch.object(overlay,'PREF',Path(tmp)/'opacity.txt'):
+                self.assertEqual(overlay.load_opacity(),85)
+                entry=next(e for e in walk(dlg) if isinstance(e,tk.Entry))
+                entry.delete(0,'end')
+                entry.insert(0,'72%')
+                click('Monitor area')
+                self.assertEqual(overlay.load_opacity(),72)
+                click('Full screen')
+                click('Shortcuts')
+                click('‹')
+                click('‹')
+            self.assertTrue(app.home.winfo_manager())
+            import catalog,webbrowser
+            with patch.object(webbrowser,'open',return_value=True) as browser:
+                guide=catalog.panel(app.root,fetch=False)
+                browser.assert_not_called()
+                next(b for b in walk(guide) if isinstance(b,tk.Button) and b.cget('text').startswith('Open in browser')).invoke()
+                self.assertTrue(browser.call_args.args[0].endswith('/Antiques.html'))
+                guide.destroy()
             app.shuffle_button.invoke()
             app.root.update_idletasks()
             self.assertTrue(app.action.winfo_manager())

@@ -35,87 +35,129 @@ def position(win,x,y):
     handle=hwnd(win.winfo_id(),2)
     ct.windll.user32.SetWindowPos(wt.HWND(handle),wt.HWND(-1),x,y,0,0,0x0011)
 
-def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=None,playing=False,updater=None):
-    dlg=tk.Toplevel(root)
-    dlg.title('Settings 设置')
-    dlg.transient(root)
-    dlg.attributes('-topmost',True)
-    dlg.resizable(False,False)
-    dlg.configure(bg=BLUE)
-    box=tk.Frame(dlg,bg=NAVY,padx=20,pady=16)
-    box.pack(padx=4,pady=4)
+def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=None,playing=False,updater=None,opacity=None):
+    if getattr(root,'in_settings',False):return
+    root.in_settings=True
+    previous=[(w,w.pack_info()) for w in root.pack_slaves()]
+    for w,_ in previous:w.pack_forget()
+    page=tk.Frame(root,bg=NAVY,padx=14,pady=12)
+    page.pack(fill='both',expand=True)
+    def clear():
+        if opacity:opacity.save()
+        for child in page.winfo_children():child.destroy()
+    def close():
+        clear()
+        page.destroy()
+        root.in_settings=False
+        for w,opts in previous:
+            if w.winfo_exists() and (w.winfo_class()!='Label' or w.cget('text')):w.pack(**opts)
+        root.focus_set()
     def line(text,color=WHITE):
-        t=tk.Label(box,text=text,bg=NAVY,fg=color,font=('Segoe UI',-14),justify='left')
-        t.pack(anchor='w',pady=5)
+        t=tk.Label(page,text=text,bg=NAVY,fg=color,font=('Segoe UI',-14),justify='left',wraplength=390)
+        t.pack(anchor='w',pady=4)
         return t
-    def button(text,command):
-        tk.Button(box,text=text,command=command,relief='flat',bg=ORANGE,fg=INK,
-                  cursor='hand2',font=('Segoe UI',-16,'bold'),pady=6).pack(fill='x',pady=6)
-    line('Current 当前   •   '+label(current))
-    def finish(value):
-        dlg.destroy()
-        accept(value)
-    button('Full screen 全屏',lambda:finish(None))
-    line('Leave both fields blank to drag a rectangle.\nFor an exact size, enter pixels and click to place.\n留空可拖动框选。指定大小时，请输入像素值后点击定位。',MUTED)
-    row=tk.Frame(box,bg=NAVY)
-    row.pack(pady=4)
-    fields=[]
-    for title in ('Width 宽度','Height 高度'):
-        tk.Label(row,text=title,bg=NAVY,fg=WHITE,font=('Segoe UI',-14)).pack(side='left')
-        e=tk.Entry(row,width=7,font=('Segoe UI',-16),justify='center')
-        e.pack(side='left',padx=7)
-        fields.append(e)
-    def begin():
-        vals=[f.get().strip() for f in fields]
-        fixed=None
-        if any(vals):
+    def button(text,command,primary=False):
+        b=tk.Button(page,text=text,command=command,relief='flat',bg=BLUE if primary else '#162E54',fg=WHITE,
+                    cursor='hand2',font=('Segoe UI',-15,'bold'),pady=6,anchor='w',padx=12)
+        b.pack(fill='x',pady=3)
+        return b
+    def header(title,back):
+        row=tk.Frame(page,bg=NAVY,width=376,height=38)
+        row.pack(fill='x',pady=(0,9))
+        row.pack_propagate(False)
+        tk.Button(row,text='‹  Back 返回',command=back,fg=WHITE,bg=BLUE,font=('Segoe UI',-14,'bold'),
+                  relief='flat',cursor='hand2').pack(side='left')
+        tk.Label(row,text=title,font=('Segoe UI',-18,'bold'),bg=NAVY,fg=WHITE).pack(side='left',padx=14)
+    def open_child(fn):
+        clear()
+        fn(page,menu)
+    def choose_area():
+        clear()
+        header('Monitor area 监测区域',menu)
+        def finish(area):
+            nonlocal current
+            current=area
+            accept(area)
+            menu()
+        line('Current 当前   ·   '+label(current),MUTED)
+        button('Full screen 全屏',lambda:finish(None),current is None)
+        line('Drag on the preview, or type a size and click to place.\n在预览图上拖动框选，或输入宽高后点击定位。')
+        row=tk.Frame(page,bg=NAVY)
+        row.pack(pady=6)
+        fields=[]
+        for title in ('Width 宽度','Height 高度'):
+            tk.Label(row,text=title,bg=NAVY,fg=WHITE,font=('Segoe UI',-14)).pack(side='left')
+            e=tk.Entry(row,width=7,font=('Segoe UI',-16),justify='center')
+            e.pack(side='left',padx=7)
+            fields.append(e)
+        def preview():
+            vals=[f.get().strip() for f in fields]
+            fixed=None
+            if any(vals):
+                try:
+                    fixed=tuple(map(int,vals))
+                    bounds(display,(0,0),(0,0),fixed)
+                except (ValueError,OverflowError):
+                    info.config(text='Enter a valid width and height / 请输入有效宽高')
+                    return
+            from PIL import Image,ImageTk
+            import mss
             try:
-                fixed=tuple(map(int,vals))
-                bounds(display,(0,0),(0,0),fixed)
-            except (ValueError,OverflowError):
-                info.config(text='Enter two positive sizes that fit the monitor.\n宽高应为正数且不能超过屏幕。')
+                with getattr(mss,'MSS',mss.mss)() as cap:
+                    shot=cap.grab(display)
+                img=Image.frombytes('RGB',shot.size,shot.rgb)
+                img.thumbnail((376,230))
+                canvas.photo=ImageTk.PhotoImage(img)
+            except Exception:
+                info.config(text='Capture failed / 截屏失败')
                 return
-        dlg.grab_release()
-        dlg.withdraw()
-        root.withdraw()
-        try:
-            region=select_rectangle(root,display,fixed)
-        finally:
-            root.deiconify()
-        if region is not None:finish(region)
-        else:
-            dlg.deiconify()
-            dlg.grab_set()
-            dlg.focus_force()
-    button('Select area 框选区域',begin)
-    info=line('Include the full game view and BEGIN banner.\n请包含完整游戏画面和 BEGIN 横幅。',MUTED)
-    actions=tk.Frame(box,bg=NAVY)
-    actions.pack(fill='x')
-    def updates():
-        box.pack_forget()
-        def back():
-            updater.view.destroy()
-            box.pack(padx=4,pady=4)
-        updater.panel(dlg,back)
-    for title,fn in [('Shortcuts 快捷键',lambda:edit_keys(dlg)),('Updates 更新',updates)]:
-        if fn is updates and updater is None:continue
-        tk.Button(actions,text=title,command=fn,bg=BLUE,fg=WHITE,cursor='hand2',
-                  relief='flat',font=('Segoe UI',-15,'bold'),pady=6).pack(side='left',fill='x',expand=True,padx=2)
-    if test:
-        def toggle_test():
-            dlg.destroy()
-            test()
-        button('Exit test mode 退出测试模式' if testing else 'Test mode · Sideshows 测试模式 · 杂耍表演',toggle_test)
-    if events:
-        def toggle_events():
-            dlg.destroy()
-            events()
-        button('Exit events 退出往期小游戏' if playing else 'Test mode · Event games 测试模式 · 往期小游戏',toggle_events)
-    dlg.update_idletasks()
-    position(dlg,display['left']+(display['width']-dlg.winfo_reqwidth())//2,
-             display['top']+(display['height']-dlg.winfo_reqheight())//2)
-    dlg.grab_set()
-    dlg.focus_force()
+            canvas.delete('all')
+            w,h=img.size
+            canvas.config(width=w,height=h)
+            canvas.create_image(0,0,anchor='nw',image=canvas.photo)
+            canvas.pack(before=info,pady=4)
+            start=None
+            def point(e):
+                return round(e.x*display['width']/w),round(e.y*display['height']/h)
+            def press(e):
+                nonlocal start
+                start=point(e)
+            def draw(e):
+                if start is None:return
+                r=bounds(display,start,point(e),fixed)
+                x=(r['left']-display['left'])*w/display['width']
+                y=(r['top']-display['top'])*h/display['height']
+                canvas.delete('box')
+                canvas.create_rectangle(x,y,x+r['width']*w/display['width'],y+r['height']*h/display['height'],outline=ORANGE,width=2,tags='box')
+                info.config(text=label(r))
+                return r
+            def release(e):
+                r=draw(e)
+                if r and r['width'] and r['height']:finish(r)
+            canvas.bind('<Button-1>',press)
+            canvas.bind('<B1-Motion>',draw)
+            canvas.bind('<ButtonRelease-1>',release)
+            info.config(text='Click to place / 点击定位' if fixed else 'Drag to select / 拖动框选')
+        button('Select area 框选区域',preview,current is not None)
+        canvas=tk.Canvas(page,highlightthickness=0,cursor='crosshair')
+        info=line('Include the full game view and banner.\n请包含游戏画面与横幅。',MUTED)
+    def launch(fn):
+        close()
+        fn()
+    def menu():
+        clear()
+        header('Settings 设置',close)
+        if opacity:
+            line('Opacity 不透明度    ·    20–100%',MUTED)
+            opacity.slider(page)
+        button('Monitor area 监测区域     ›',choose_area)
+        button('Shortcuts 快捷键     ›',lambda:open_child(edit_keys))
+        if updater:button('Updates 更新',lambda:open_child(updater.panel))
+        if test or events:line('Test mode 测试模式',MUTED)
+        if test:button('Exit sideshows 退出杂耍表演' if testing else 'Sideshows 杂耍表演     ›',lambda:launch(test))
+        if events:button('Exit events 退出往期小游戏' if playing else 'Event games 往期小游戏     ›',lambda:launch(events))
+    menu()
+    return page
 
 def select_rectangle(root,display,fixed,prompt=None):
     win=tk.Toplevel(root)

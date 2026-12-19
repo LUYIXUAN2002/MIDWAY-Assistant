@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03j
+# MIDWAY Assistant / 迷乱奇境助手 1.03k
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03j/MIDWAY-Assistant-1.03j-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -21,9 +21,9 @@
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03j once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03k once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03j**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03k**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -31,9 +31,9 @@
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03j. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03k. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03j，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03k，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -61,9 +61,9 @@ Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
 ## Visibility and opacity / 显示与不透明度
 
-Press **[** once to hide the window and again to restore it, even while the game has focus. Tracking continues while hidden. You can also restore the app from the taskbar. Drag **Opacity** left to make the window more transparent, or right to make it more solid. The range is 20–100%. The app remembers your setting.
+Press **[** once to hide the window and again to restore it, even while the game has focus. Tracking continues while hidden. You can also restore the app from the taskbar. In **Settings**, drag the round **Opacity** handle or type a percentage and press Enter. New users start at 85%. The range is 20–100%. The app remembers your setting.
 
-按一下 **[** 隐藏窗口，再按一次恢复，游戏在前台时也可使用。隐藏后会继续追踪，也可以从任务栏恢复。向左拖动底部的**不透明度**滑块会让窗口更透明，向右拖动会更清晰。范围为 20% 至 100%，设置会自动保存。
+按一下 **[** 隐藏窗口，再按一次恢复，游戏在前台时也可使用。隐藏后会继续追踪，也可以从任务栏恢复。在**设置**中拖动圆形滑块，或直接输入百分比后按回车。首次使用默认 85%。范围为 20% 至 100%，设置会自动保存。
 
 **Settings → Shortcuts → Show / Hide** changes the only default binding. Click **Record**, press **Insert** or a combination such as **Ctrl+F8**, then click **Done**. The button returns to **Record** and the saved shortcut stays visible. Repeating the same shortcut also confirms it. Click **Done** without pressing a key to keep the old setting. **Clear** disables the shortcut. This key works globally and still reaches other programs, including game chat. Close settings before using it. Other actions start unassigned and work only in the tracker. Preferences are stored under `%LOCALAPPDATA%/SHUFFLE-Traker`.
 
@@ -98,9 +98,9 @@ Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://d
 
 ## Live inventory / 实时背包
 
-Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms and confirms changes after two consistent reads. It follows a foreground Dota 2 window, otherwise using the selected frame or monitor initially. Use full screen for browser replays.
+Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms and confirms changes after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
 
-请使用默认底部界面。程序每 250 毫秒检查六格主物品栏，连续两次识别一致才更新。优先跟随前台 Dota 2 窗口，否则初始使用选区或所在显示器。浏览器回放请使用全屏。
+请使用默认底部界面。程序每 250 毫秒检查六格主物品栏，连续两次识别一致才更新。优先使用指定选区，否则跟随 Dota 2 窗口或使用所在显示器。浏览器回放请使用全屏。
 
 | Control / 控件 | English | 简体中文 |
 | --- | --- | --- |
@@ -112,9 +112,9 @@ Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms 
 
 ## Antiques / 古董图鉴
 
-Search by hero, item or ingredient in either language. Select one route per branch and check off purchases. Costs include recipe scrolls. The panel uses the current hero when opened. **Antiques.html** also works without Python. Its text works offline, images load from Steam, and refreshing clears check marks.
+Search by hero, item or ingredient in either language. Select one route per branch and check off purchases. Costs include recipe scrolls. The panel uses the current hero when opened. Click **Open in browser** to read **Antiques.html** without Python. Its text works offline, images load from Steam, and refreshing clears check marks.
 
-可用中英文筛选英雄、搜索古董或配件。每个分支选择一条路线，勾选已购买物品，总价包含卷轴。内置图鉴打开时会使用当前英雄。也可直接打开 **Antiques.html**，无需 Python。文字可离线查看，图片从 Steam 加载，刷新会清除勾选记录。
+可用中英文筛选英雄、搜索古董或配件。每个分支选择一条路线，勾选已购买物品，总价包含卷轴。内置图鉴打开时会使用当前英雄。点击**在浏览器中打开**即可查看 **Antiques.html**，无需 Python。文字可离线查看，图片从 Steam 加载，刷新会清除勾选记录。
 
 26 Antiques and 5 event components, checked December 15, 2026. Verify in the shop after updates. 共 26 件古董和 5 个活动配件，核对日期为 2026 年 12 月 15 日。更新后请以游戏商店为准。[English recipes 英文配方](https://dotacounterpick.com/midway-of-madness/antiques) · [Chinese recipes 中文配方](https://dotacounterpick.com/zh/midway-of-madness/antiques)
 
@@ -145,9 +145,9 @@ Rows A–D run down, columns 1–6 run right. C2 is row 3, column 2. Amber borde
 | HA | Red heart, extra life | 红心，额外生命 |
 | ? | Unknown | 未知 |
 
-When stopped, open **Settings**. Full screen is the default. Drag over the entire game view or enter width and height in pixels and click the top-left corner. Right-click to cancel. Include the banner. Keep a steady 16∶9 view. Stop keeps the latest map. Reset clears both maps and preserves the area and inventory. Start again before the next reveal.
+Open **Settings → Monitor area**. Full screen is the default. Click **Select area** and drag on the preview. For an exact size, enter dimensions before clicking Select area, then click to place. Use Back to cancel. Include the banner. Keep a steady 16∶9 view. Stop keeps the latest map. Reset clears both maps and preserves the area and inventory. Start again before the next reveal.
 
-停止洗牌追踪后打开**设置**。默认全屏，可框选完整游戏画面，或输入像素宽高后点击左上角定位。右键取消。请包含横幅，保持 16∶9 画面稳定。停止可保留最近的地图，重置会清空两张地图并保留选区与背包状态。下一轮展示奖励前请重新开始。
+打开**设置 → 监测区域**。默认全屏，点击框选区域可在预览图上拖动。也可先输入像素宽高，再点框选区域并在预览图上点击定位。点击返回可取消。请包含横幅，保持 16∶9 画面稳定。停止可保留最近的地图，重置会清空两张地图并保留选区与背包状态。下一轮展示奖励前请重新开始。
 
 Voice announcements use available Windows System.Speech voices for English and Mandarin. Install both voices for both languages. Game banner detection still requires English **BEGIN** and **PLAYBACK PAUSED**.
 

@@ -21,7 +21,19 @@ def panel(parent,chosen=0,fetch=True):
     def label(parent,text,color=MUTED):
         tk.Label(parent,text=text,bg=NAVY,fg=color,anchor='w',font=('Segoe UI',-13,'bold'),
                  wraplength=392,justify='left').pack(fill='x',pady=3)
-    label(w,'古董图鉴   /   Antiques',WHITE)
+    header=tk.Frame(w,bg=NAVY)
+    header.pack(fill='x',pady=(0,6))
+    def browse():
+        import webbrowser
+        path=Path(__file__).resolve().parent.parent/'Antiques.html'
+        try:
+            if path.is_file() and webbrowser.open(path.as_uri()):return
+        except (OSError,webbrowser.Error):pass
+        link.config(text='Open Antiques.html / 手动打开网页')
+    link=tk.Button(header,text='Open in browser 在浏览器中打开',command=browse,relief='flat',
+                   font=('Segoe UI',-13,'bold'),bg=BLUE,fg=WHITE,cursor='hand2',pady=5)
+    link.pack(side='right')
+    label(header,'古董图鉴 / Antiques',WHITE)
     heroes=ttk.Combobox(w,state='readonly',values=['All heroes / 全部英雄']+[name(i) for i in range(10,41)])
     heroes.pack(fill='x')
     heroes.current(chosen-9 if chosen in range(10,41) else 0)

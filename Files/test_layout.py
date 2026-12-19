@@ -16,9 +16,10 @@ class Layout(unittest.TestCase):
         for f in ('app.py','inventory.py','catalog.py'):
             text=Path(__file__).with_name(f).read_text(encoding='utf8')
             for unwanted in ('tk.Toplevel(', 'webbrowser.open(', 'os.startfile(', 'user.SetWindowPos('):
+                if f=='catalog.py' and unwanted=='webbrowser.open(':continue
                 self.assertNotIn(unwanted,text)
         nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout')]
-        env={s:MagicMock() for s in 'root body mini dock shuffle_host home item_action action reset_btn save_btn settings_btn shuffle_button bar viewport items_button souvenir_button guide_button inside audio field selection inventory_area showmap panel'.split()}
+        env={s:MagicMock() for s in 'root body mini dock shuffle_host home item_action action reset_btn save_btn settings_btn shuffle_button bar viewport items_button souvenir_button guide_button inside status audio field selection inventory_area showmap panel'.split()}
         env.update(mode='',active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
         env['root'].winfo_screenheight.return_value=1080
         env['field'].winfo_reqheight.return_value=140

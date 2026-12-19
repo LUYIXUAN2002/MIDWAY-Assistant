@@ -157,7 +157,8 @@ def line(parent,text,size,color):
     a=tk.Label(parent,text=text,font=('Segoe UI',-round(size*1.45),'bold'),bg=bg,fg=color,wraplength=398,justify='center')
     a.pack(pady=4)
     return a
-store_opacity=overlay.slider(root)
+opacity_control=overlay.Opacity(root)
+store_opacity=opacity_control.save
 guide_btn=tk.Frame(root,bg=INK)
 guide_btn.pack(fill='x',padx=6,pady=4)
 shuffle_host=tk.Frame(root,bg=bg)
@@ -178,7 +179,7 @@ def wheel(e):
 root.bind('<MouseWheel>',wheel,add='+')
 body=tk.Frame(shuffle_host,bg=bg)
 body.pack(padx=9,pady=6)
-heading=line(body,'Ready 就绪 • Full screen 全屏',13,WHITE)
+heading=line(body,'Ready 就绪',13,WHITE)
 panel=tk.Canvas(body,width=396,height=257,highlightthickness=0,bg=NAVY)
 panel.pack()
 def clear(text):
@@ -199,7 +200,7 @@ def showmap():
     note.config(text='Starting rewards 洗牌前的奖励' if showing_start else last_note)
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
-        audio.config(text=('Click for result 点击地图查看结果' if showing_start else 'Click for start 点击地图查看初始布局')+'')
+        status(('Click for result 点击地图查看结果' if showing_start else 'Click for start 点击地图查看初始布局')+'')
     size=(324,194) if mode not in ("","shuffle") else (396,250)
     panel.config(width=size[0],height=size[1])
     from rewardmap import CODES,COLORS
@@ -331,12 +332,13 @@ def change_view(target):
     layout()
     viewport.yview_moveto(0)
     if saved is None or not mode:
-        audio.config(text='Items active • 背包监测中' if inventory_window is not None else selection.label(selected))
+        status('Items active • 背包监测中' if inventory_window is not None else '')
 def open_guide(event=None):
     change_view('guide')
 def inventory_area():
     # Follow a visible foreground Dota window, including a window on another monitor.
     global game_hwnd
+    if selected:return selected.copy()
     fg=user.GetForegroundWindow()
     title=ct.create_unicode_buffer(256)
     user.GetWindowTextW(w.HWND(fg),title,len(title))
@@ -353,7 +355,6 @@ def inventory_area():
             return None
         elif user.GetClientRect(hwnd,ct.byref(rect)) and user.ClientToScreen(hwnd,ct.byref(pt)) and rect.right>=640 and rect.bottom>=360:
             return dict(left=pt.x,top=pt.y,width=rect.right,height=rect.bottom)
-    if selected:return selected.copy()
     with getattr(mss,'MSS',mss.mss)() as grab:return display_here(grab.monitors[1:])
 game_hwnd=None
 user.GetForegroundWindow.restype=w.HWND
@@ -388,7 +389,11 @@ def waiting():
     field.delete('all')
     field.tiles=None
     field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for reveal\n等待展示奖励',justify='center',width=170,font=('Segoe UI',-15),fill=MUTED)
-audio=line(root,'Full screen 全屏',9,MUTED)
+audio=tk.Label(root,bg=bg,fg=MUTED,font=('Segoe UI',-13,'bold'),wraplength=380)
+def status(text):
+    audio.config(text=text)
+    if not text:audio.pack_forget()
+    elif not getattr(root,'in_settings',False):audio.pack(pady=4)
 
 def screen_at(displays,x,y):
     return next((d for d in displays if d['left']<=x<d['left']+d['width'] and d['top']<=y<d['top']+d['height']),displays[0]).copy()
@@ -402,9 +407,9 @@ def display_here(displays):
 def set_area(area):
     global selected
     selected=area
-    audio.config(text=selection.label(area))
+    status("")
     if saved is None:
-        heading.config(text='Ready 就绪 • '+selection.label(area))
+        heading.config(text='Ready 就绪')
         note.config(text='GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命')
         welcome()
 
@@ -413,9 +418,9 @@ def settings():
     try:
         with getattr(mss,'MSS',mss.mss)() as grab:
             display=display_here(grab.monitors[1:])
-        selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events',updater)
+        selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events',updater,opacity_control)
     except Exception as exc:
-        audio.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
+        status('Settings unavailable 无法打开设置 • '+str(exc)[:80])
 
 def reset():
     global cancel,request,saved,original,stage_name
@@ -424,7 +429,7 @@ def reset():
     request=(request[0]+1,'Stopped',None,False)
     saved=original=cancel=None
     stage_name=''
-    finish('Ready 就绪 • '+selection.label(selected),'GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命')
+    finish('Ready 就绪','GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命')
     welcome()
 
 def toggle():
@@ -492,7 +497,7 @@ def finish(label,message):
     showing_start=False
     last_note=message
     if not mode and stage_name:change_view('shuffle')
-    audio.config(text=selection.label(selected))
+    status("")
     settings_btn.pack(side='left',fill='both',padx=(5,0))
     if saved is not None:save_btn.pack(side='left',fill='both',padx=(5,0))
     else:save_btn.pack_forget()
@@ -500,7 +505,6 @@ def finish(label,message):
     root.title(TITLE)
     mini.pack_forget()
     layout()
-    audio.pack(pady=4)
     action.config(state='normal',text='Start Shuffle\n开始洗牌',bg=ORANGE,fg=INK,width=0)
     heading.config(text=label)
     note.config(text=message)
@@ -512,7 +516,7 @@ def refresh():
         while not events.empty():
             k,v=events.get()
             if k=='audio':
-                audio.config(text=v)
+                status(v)
                 continue
             if v[0]!=request[0]:continue
             if k=='status':live.config(text=v[1])
@@ -570,7 +574,7 @@ from boot import ready
 from updates import Updater
 def update_notice(text):
     settings_btn.config(text='Settings •\n设置 •',fg='#FFBA8B')
-    if not active:audio.config(text=text)
+    if not active:status(text)
 updater=Updater(root,lambda:active or inventory_window is not None or mode=='test',update_notice,restart_app)
 layout()
 keys=shortcuts.Keys(root,dict(items=lambda *args:change_view("items"),guide=open_guide,shuffle=toggle,reset=reset,save=save))

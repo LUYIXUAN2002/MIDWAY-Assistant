@@ -95,7 +95,7 @@ class Keys:
         root.bind_all('<KeyRelease>',lambda e:self.held.discard(e.keycode),add='+')
         root.bind_all('<FocusOut>',lambda e:self.held.clear(),add='+')
     def press(self,event):
-        if not self.mapping or event.keycode in self.held:return
+        if getattr(self.root,'in_settings',False) or not self.mapping or event.keycode in self.held:return
         top=event.widget.winfo_toplevel()
         if top!=self.root and not getattr(top,'inventory_panel',False):return
         if event.widget.winfo_class() in ('Entry','TEntry','TCombobox','Text','Listbox'):return
@@ -105,11 +105,11 @@ class Keys:
                 self.held.add(event.keycode)
                 self.callbacks[action]()
                 return 'break'
-    def edit(self,parent):
-        d=tk.Toplevel(parent,bg=NAVY,padx=16,pady=12)
-        d.title('Shortcuts / 快捷键')
-        d.transient(parent)
-        d.attributes('-topmost',True)
+    def edit(self,parent,back):
+        d=tk.Frame(parent,bg=NAVY,padx=12,pady=12)
+        d.pack(fill='both',expand=True)
+        self.root.record_page=True
+        d.bind('<Destroy>',lambda e:setattr(self.root,'record_page',False) if e.widget==d else None)
         font=('Segoe UI',-14,'bold')
         fields={}
         buttons={}
@@ -177,13 +177,10 @@ class Keys:
             buttons[action]=button
             tk.Button(d,text='Clear 清除',command=lambda a=action:commit(a,''),relief='flat',
                       font=('Segoe UI',-13),cursor='hand2',bg=NAVY,fg=MUTED).grid(row=i,column=3,padx=(6,0))
-        tk.Button(d,text='Close 关闭',command=d.destroy,font=font,relief='flat',bg=ORANGE,
+        tk.Button(d,text='‹  Back 返回',command=back,font=font,relief='flat',bg=ORANGE,
                   fg=INK,pady=5).grid(row=len(ACTIONS)+2,columnspan=4,sticky='ew')
         show()
         d.bind('<KeyPress>',press)
         d.bind('<KeyRelease>',lambda e:recorder.release(e))
         d.bind('<FocusOut>',lambda e:recorder.down.clear() if e.widget==d else None)
-        d.grab_set()
         d.focus_set()
-        d.wait_window()
-        if parent.winfo_exists():parent.grab_set()
