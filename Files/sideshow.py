@@ -31,7 +31,14 @@ def templates():
         for face in faces:
             try:f=ImageFont.truetype(face,26)
             except OSError:continue
+            # Include whole strings with native kerning at the HUD size.
+            normal=ImageFont.truetype(face,18)
             for i,row in enumerate(SHOWS):
+                text=row[lang].upper()
+                sample=Image.new('L',(500,50))
+                ImageDraw.Draw(sample).text((250,25),text,font=normal,fill=255,anchor='mm')
+                desc=descriptor(np.asarray(sample)>136)
+                if desc is not None:bank.append((i,*desc))
                 for gap in [0,2,4]:
                     im=Image.new('L',(500,50))
                     d=ImageDraw.Draw(im)
@@ -39,10 +46,12 @@ def templates():
                     for ch in row[lang].upper():
                         d.text((x,0),ch,fill=255,font=f)
                         x+=f.getlength(ch)+gap
+                    if not im.getbbox():continue
                     for height in [8,14]:
                         part=im.crop(im.getbbox())
                         sample=part.resize((round(part.width*height/part.height),height))
-                        bank.append((i,*descriptor(np.asarray(sample)>110)))
+                        desc=descriptor(np.asarray(sample)>110)
+                        if desc is not None:bank.append((i,*desc))
     return bank
 
 def identify(frame):
