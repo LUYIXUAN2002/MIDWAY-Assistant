@@ -91,3 +91,24 @@ def benchmark():
 
 if __name__=='__main__':
     benchmark()
+
+class CrossCheckTests(unittest.TestCase):
+    def check(self, occupied=(), blocked=(0,2), movers=(1,), travel=.95):
+        from grid import cross_check
+        hidden=np.isin(np.arange(24),blocked)
+        moved=np.isin(np.arange(24),movers)
+        values=np.ones(len(edges))
+        chosen=[k for k,e in enumerate(edges) if tuple(e) in occupied]
+        extra=cross_check(-5*values,chosen,hidden,moved,travel*values,18*values)
+        return [tuple(e) for e in edges[extra]]
+
+    def test_claimed_neighbors_are_eliminated(self):
+        self.assertEqual(self.check(occupied=((2,3),)),[(0,1)])
+    def test_two_possible_neighbors(self):
+        self.assertEqual(self.check(),[])
+    def test_two_movers_one_hidden_slot(self):
+        self.assertEqual(self.check(blocked=(1,),movers=(0,2)),[])
+    def test_no_evidence(self):
+        self.assertEqual(self.check(blocked=(0,),travel=.1),[])
+    def test_stationary_boxes_cannot_fill_gaps(self):
+        self.assertEqual(self.check(blocked=()),[])

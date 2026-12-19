@@ -1,0 +1,63 @@
+MIDWAY Assistant 1.03d   |   迷乱奇境助手
+Windows 10 / 11 · 64-bit x64
+
+1. Download / 下载
+https://github.com/LUYIXUAN2002/MIDWAY-Assistant
+Choose the Portable ZIP if available. It includes Python and the required packages.
+优先选 Portable 便携版 ZIP，已包含 Python 和运行所需的依赖。
+
+2. Install / 安装
+Portable — Skip Python installation. You can start offline.
+便携版 — 跳过 Python 安装，可离线启动。
+
+Small ZIP only — If you already have Python 3.12 with pip and Tk, skip this step.
+小型版 — 如果电脑已安装带 pip 和 Tk 的 Python 3.12，可跳过此步。
+Official Python 3.12.10 installer / Python 3.12.10 官方安装包
+https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
+Run the installer. Select “Add python.exe to PATH”, then “Install Now”.
+Keep pip, Tcl/Tk and the Python launcher enabled. Close the installer when done.
+打开安装包，勾选 “Add python.exe to PATH”，点击 “Install Now”。
+保留 pip、Tcl/Tk 和 Python 启动器，安装成功后关闭安装窗口。
+
+3. Open / 启动
+In Downloads, right-click the ZIP → Extract All → Extract.
+Open the extracted folder. Double-click MIDWAY Assistant.exe (the box icon).
+Keep the Files folder and Antiques.html beside the EXE. For a desktop icon,
+make a shortcut to the EXE. The small ZIP needs internet on first launch.
+Leave the setup window open until the app appears.
+进入下载文件夹，右键 ZIP → 全部解压缩 → 提取。
+打开解压后的文件夹，双击带宝箱图标的 MIDWAY Assistant.exe。
+请保留旁边的 Files 文件夹和 Antiques.html。需要桌面图标时请创建快捷方式。
+小型版首次运行需要联网。等待主窗口出现，不要关闭安装窗口。
+
+4. Play / 使用
+Set Dota to borderless windowed mode. Drag the assistant to the game monitor,
+away from the board and bottom inventory. Full screen is the default.
+将 Dota 设为无边框窗口模式。将助手拖到游戏所在屏幕，避开棋盘和底部背包。
+默认识别全屏。
+
+Mystery Shuffle — Click Start Shuffle BEFORE the rewards appear. Keep the camera
+still until BEGIN. Click the map to switch between start and result. Save exports
+a PNG. Amber means uncertain, including inferred swaps. Reset clears the maps.
+猜箱子 — 奖励出现前点击“开始洗牌”。保持镜头不动，直到英文 BEGIN 出现。
+点击地图切换初始布局和预测结果。“保存”导出 PNG。橙框代表不确定，包括推断的交换。
+“重置”清空地图。
+
+GB = 500 gold 大金袋    GS = 150 gold 小金袋    BO = book 书    HA = life 红心
+Rows A–D from top, columns 1–6 from left. 行号从上到下，列号从左到右。
+
+Items watches the bottom inventory. Antiques shows recipes. Internet may be
+needed for uncached item icons. Press [ to hide or show the assistant.
+点击“背包”识别底部物品，点击“古董图鉴”查看合成路线。首次加载部分图标需要联网。
+按 [ 隐藏或显示助手。
+
+5. Help / 排查
+No map? Include the entire 16:9 game view, including the English BEGIN banner.
+Start before the reveal. A covered board or a moving camera can cause errors.
+没有地图？请包含完整 16:9 游戏画面和英文 BEGIN 横幅，在展示奖励之前启动。
+遮挡或移动镜头会影响识别。
+
+App won't open? Extract the complete ZIP into a new writable folder.
+Double-click Files\run.cmd for error details. Keep Windows security protections on.
+无法启动？请完整解压到新的可写文件夹。双击 Files\run.cmd 查看报错。
+请保持 Windows 安全防护开启。

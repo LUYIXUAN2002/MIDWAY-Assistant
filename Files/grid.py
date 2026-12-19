@@ -120,3 +120,33 @@ def small_motion(L,q):
     # and verify their trajectories before committing. Ignore a lone moving hero.
     dim=(L[:,1]-q[:,1]>38)&(L[:,0]-q[:,0]>16)
     return bool(np.any(dim[edges].all(1)))
+
+def cross_check(scores, chosen, hidden, moved, direction, corridor):
+    """Resolve forced partners after removing occupied and stationary slots.
+
+    Never infer a match from the number of empty slots alone. The visible
+    endpoint needs travel evidence and no competing unclaimed partner.
+    """
+    claimed=np.zeros(24,bool)
+    claimed[edges[chosen].ravel()]=True
+    free=~claimed & (moved|hidden)
+    visible=free & moved & ~hidden
+    possible=free[edges].all(1)&visible[edges].any(1)
+    # Be more permissive for competing paths than for accepting a recovery.
+    possible &= (direction>.30)|(corridor>15)
+    recovered=[]
+    while possible.any():
+        degree=np.bincount(edges[possible].ravel(),minlength=24)
+        single=(degree==1)&visible
+        candidates=possible & single[edges].any(1)
+        obscured=hidden[edges].any(1)
+        candidates &= (direction>np.where(obscured,.76,1.23)) & (corridor>6)
+        candidates &= scores>np.where(obscured,-35,-18)
+        # Two lone movers can claim the same hidden neighbor. Do not guess.
+        counts=np.bincount(edges[candidates].ravel(),minlength=24)
+        candidates &= (counts[edges]==1).all(1)
+        if not candidates.any():break
+        recovered.extend(np.flatnonzero(candidates).tolist())
+        free[edges[candidates].ravel()]=False
+        possible &= free[edges].all(1)
+    return recovered

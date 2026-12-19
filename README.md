@@ -1,11 +1,12 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03c
+# MIDWAY Assistant / 迷乱奇境助手 1.03d
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03c-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03d-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
 
-[Direct download / 直接下载 · 1.03c · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03c-Windows.zip)
+[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03d · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03d-Windows.zip)
 
-**Extract the ZIP and open `MIDWAY Assistant.exe`.** Requires Python 3.12.  
-**完整解压后双击 `MIDWAY Assistant.exe`。** 需要安装 Python 3.12。
+[Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
+
+**[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
 
 ## Start here / 快速开始
 
@@ -13,8 +14,8 @@ Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
 | Step 步骤 | English | 简体中文 |
 | --- | --- | --- |
-| 1 | Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) with pip and Tk. Stay online for first-time setup. | 安装 [Windows 版 Python 3.12](https://www.python.org/downloads/windows/)，保留 pip 和 Tk 组件。首次启动需要联网安装依赖。 |
-| 2 | Extract the entire ZIP. Double-click **MIDWAY Assistant.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 完整解压 ZIP，双击蓝橙色宝箱图标 **MIDWAY Assistant.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
+| 1 | Small ZIP only — Open the Python installer above. Select **Add python.exe to PATH → Install Now**. Keep pip and Tk. Stay online for the first launch. | 仅小型版需要安装 Python。打开上面的安装包，勾选 **Add python.exe to PATH**，点击 **Install Now**。保留 pip 和 Tk，首次启动需要联网。 |
+| 2 | Right-click the ZIP → **Extract All → Extract**. Open the new folder. Double-click **MIDWAY Assistant.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 右键 ZIP → **全部解压缩 → 提取**。打开新文件夹，双击蓝橙色宝箱图标 **MIDWAY Assistant.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
 | 3 | Use borderless windowed mode. Move the tracker to the game monitor, clear of the boxes, hero name and inventory. | 推荐使用无边框窗口模式。把追踪器放到游戏所在的显示器上，避免遮挡箱子、英雄名称和底部物品栏。 |
 | 4 | Open **Items 背包** for live builds. Select **Antiques 古董图鉴** to search recipes in English or Chinese. | 点击 **背包** 自动识别英雄和六格主物品栏，查看推荐合成路线。点击 **古董图鉴** 可用中英文搜索配方。 |
 | 5 | Click **Souvenir win rates 纪念品胜率**, confirm your hero, and choose **Picked win %**. Click the names of your offered souvenirs, then **Compare**. | 点击 **纪念品胜率**，确认英雄，选择 **选取胜率**。依次点选游戏中出现的纪念品名称，再点 **对比**。 |
@@ -80,6 +81,10 @@ Search by hero, item or ingredient in either language. Select one route per bran
 26 Antiques and 5 event components, checked December 15, 2026. Verify in the shop after updates. 共 26 件古董和 5 个活动配件，核对日期为 2026 年 12 月 15 日。更新后请以游戏商店为准。[English recipes 英文配方](https://dotacounterpick.com/midway-of-madness/antiques) · [Chinese recipes 中文配方](https://dotacounterpick.com/zh/midway-of-madness/antiques)
 
 ## Shuffle map / 洗牌地图
+
+**1.03d** checks unpaired movers against the other 23 boxes. It excludes occupied and stationary positions. A unique remaining path still needs visible movement and brightness evidence. Inferred swaps stay amber and are excluded from spoken GB picks. On the same 60 simulations, correct destinations increased from 1,351 to 1,355 of 1,440. There were still 46 unflagged errors.
+
+**1.03d** 用其余 23 个箱子的轨迹交叉核对未配对的移动，排除已配对和静止的位置。即使只剩一条路径，也需要移动方向和亮度变化支持。推断的互换保留橙框，不参与大金袋语音推荐。同一组 60 轮模拟中，正确位置从 1,351 个增加到 1,355 个，共 1,440 个，仍有 46 个错误未标出。
 
 **1.03c** checks small swaps in direct game captures by looking for lids that leave and return, then comparing their travel directions. When a hero covers one end, the tracker can use the visible lid. Close alternative paths get amber borders. The voice skips flagged GBs. A completely blocked swap can still be missed.
 

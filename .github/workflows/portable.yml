@@ -1,0 +1,53 @@
+name: Windows portable / Windows 便携版
+on:
+  push:
+    branches: [main]
+    paths: ['MIDWAY-Assistant-1.03d-Windows.zip', '.github/workflows/portable.yml', 'portable.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Assemble and verify Windows package
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: --no-compile --target pkgs numpy==2.2.6 pillow==12.2.0 mss==10.1.0 opencv-python-headless==4.12.0.88
+          if ($LASTEXITCODE) { exit 1 }
+          python portable.py "$env:pythonLocation" pkgs
+          if ($LASTEXITCODE) { exit 1 }
+          Expand-Archive MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip 'Test Folder'
+          Set-Location 'Test Folder/Files'
+          $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+          .\Runtime\python.exe -E -s -B -c "import mss, cv2, inventory, tkinter, vision, native, theme; w=tkinter.Tk(); w.withdraw(); theme.mark(); w.destroy()"
+          if ($LASTEXITCODE) { exit 1 }
+          .\Runtime\python.exe -E -s -B -m unittest discover -s . -p 'test_*.py' -t .
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-x64
+          path: MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip
+          compression-level: 0
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-x64
+      - name: Publish tested portable ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.03d MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03d · Windows x64" --notes "Extract the full Portable ZIP and open MIDWAY Assistant.exe. Python included. 完整解压 Portable 便携版，双击 MIDWAY Assistant.exe。已内置 Python。"

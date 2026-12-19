@@ -28,6 +28,7 @@ class Watch:
         self.moved=False
         self.burst=[]
         self.sparse=False
+        self.inferred=0
     def update(self,img,now):
         if self.state=='Tracking':
             self.follow(img,now)
@@ -150,7 +151,7 @@ class Watch:
         keys,s=self.resolve()
         if (keys or self.sparse) and self.frames:
             from motion import directions,alignment
-            from grid import solve
+            from grid import solve,cross_check
             hidden=np.mean(self.blocked,axis=0)>.32
             vectors=directions(self.settled[0],self.frames,self.current,self.slots,hidden.any())
             appearance=set(keys)
@@ -160,6 +161,7 @@ class Watch:
                 from motion import obscured_scores
                 s=obscured_scores(s,vectors,hidden,self.slots)
                 self.doubt[self.order[hidden]]=True
+            raw=s.copy()
             if self.sparse:
                 # Require reciprocal travel, plus a return to two settled lids.
                 returned=self.current_q[:,1] >= self.L[:,1]-32
@@ -175,6 +177,15 @@ class Watch:
                 appearance={k for k in appearance if valid[k]}
             keys=solve(s)
             self.doubt[self.order[close_calls(s,keys)]]=True
+            if len(self.burst)>=2:
+                low=np.min([q[:,1] for q,m in self.burst],axis=0)
+                moved=(self.L[:,1]-low>38)&(self.current_q[:,1]>=self.L[:,1]-32)
+                corridor=np.max([m[:,4]-self.M[:,4] for q,m in self.burst],axis=0)
+                extra=cross_check(raw,keys,hidden,moved,direction,corridor)
+                if extra:
+                    keys.extend(extra)
+                    self.doubt[self.order[edges[extra].ravel()]]=True
+                    self.inferred+=len(extra)
             for k in keys:
                 if hidden[edges[k]].any():self.doubt[self.order[edges[k]]]=True
             # A conflicting path matters even if the endpoint is now empty.
@@ -261,6 +272,7 @@ class Watch:
         good=[j for j,i in enumerate(self.order) if self.rewards[i][1]=='goldB' and not self.rewards[i][2] and not self.doubt[i]]
         fps=round(len(self.deltas)/max(.001,sum(self.deltas)))
         summary=f'{self.waves} waves 轮 • {fps} FPS 帧/秒'
+        if self.inferred:summary+=f' • {self.inferred} inferred 推断互换'
         self.message=summary+' • Amber uncertain 橙框待确认'
         if good:
             self.result=good[0]
