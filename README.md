@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03m
+# MIDWAY Assistant / 迷乱奇境助手 1.03n
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03m/MIDWAY-Assistant-1.03m-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -6,7 +6,7 @@
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03m/MIDWAY-Assistant-1.03m-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
 
-**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03m/MIDWAY-Assistant-1.03m-Windows.zip)**
+**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 3.1 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03m/MIDWAY-Assistant-1.03m-Windows.zip)**
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
 
@@ -15,15 +15,17 @@
 
 **[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
 
+The setup console closes when it starts the windowed app. A first-time Python install can take longer. If an older launcher still shows a console, extract this release in a fresh folder. / 启动窗口版助手后，安装命令窗口会自动关闭。首次安装依赖可能需要更长时间。旧启动器如仍显示命令窗口，请将新版完整解压到新文件夹。
+
 ## Updates / 软件更新
 
 **Cannot check GitHub in 1.03i?** Download the same edition above, extract to a new folder and open MIDWAY Assistant.exe. Keep the old folder until you have checked your settings and maps. From 1.03j the app also checks a release manifest if the API fails. If both fail, choose **Open releases**.
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03m once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03n once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03m**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03n**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -31,9 +33,9 @@
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03m. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03n. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03m，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03n，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -114,19 +116,19 @@ Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms 
 | ➜ / ✓ / + | Each build uses your items independently. Checks mark owned parts, plus signs show missing parts. Confirm gold and scroll costs in the shop. | 各路线独立计算，勾号表示已拥有，加号表示尚缺。请在商店确认金币和卷轴费用。 |
 | Slots / 格子 | Click to correct an empty or unmatched slot. Pins expire when the recognized item changes. Unpin clears all corrections. Pause freezes the inventory. | 点击格子可修正空位或识别错误。识别物品变化后修正失效。取消锁定可清空修正，暂停会冻结背包。 |
 | Matched / 已匹配 | Recognized ingredients out of six. Only guide ingredients are recognized. Cooldowns, overlays and alternate icons can interfere. | 六格中已识别的配件数。只识别图鉴中的配件，冷却、遮挡或不同图标会影响结果。 |
-| Icons / 图标 | Downloaded reference icons. Steam supplies 60 templates and extra item images. Dagon 5 and Devil’s Will share artwork. Missing icons still allow manual entry. | 已下载的参考图标数。程序从 Steam 获取 60 个模板和其他物品图片。Dagon 5 和 Devil’s Will 共用图标，请按名称区分。图片缺失时可手动输入。 |
+| Icons / 图标 | 60 offline recognition templates. Dagon 5 and Devil’s Will share artwork. | 内置 60 个离线识别模板，五级达贡之神力与魔鬼意志共用图标。 |
 
 ## Antiques / 古董图鉴
 
-Choose a hero or Antique from the three-column grid. Expand **Details** to read the effect or upgrade path. Icon files are cached from Steam and the Vermillion Robe image from Dota Counter Pick. Names work offline.
+Scroll through the three-column hero and Antique grids with the mouse wheel or the right scrollbar. Click a tile to select it. **Back** keeps the previous selection. Expand **Details** to read item effects. Thumbnails are included for offline use. Artwork sources include [Steam](https://www.dota2.com/heroes) and [Dota Counter Pick](https://dotacounterpick.com/midway-of-madness/antiques) for Vermillion Robe.
 
-点击英雄或古董按钮，在三列图标中选择。展开**详情**查看效果或升级方向。图标从 Steam 缓存，朱红长袍图标来自 Dota Counter Pick。离线时仍显示名称。
+用鼠标滚轮或右侧滚动条浏览三列英雄和古董图标。点击图标选择，点击**返回**保留原选择。展开**详情**查看效果。内置离线缩略图，图标来自 Steam，朱红长袍图标来自 Dota Counter Pick。
 
 [Effects / 效果参考](https://midwaymadness.org/antiques) · [Shrine Codex / 技能参考](https://shrinecodex.com/midway-of-madness/antiques)
 
-Search by hero, item or ingredient in either language. Select one route per branch and check off purchases. Costs include recipe scrolls. The panel uses the current hero when opened. Click **Open in browser** to read **Antiques.html** without Python. Its text works offline, images load from Steam, and refreshing clears check marks.
+Search by hero, item or ingredient in either language. Select one route per branch and check off purchases. Costs include recipe scrolls. The panel uses the current hero when opened. Click **Open in browser** to read **Antiques.html** without Python. Its text works offline, images are included, and refreshing clears check marks.
 
-可用中英文筛选英雄、搜索古董或配件。每个分支选择一条路线，勾选已购买物品，总价包含卷轴。内置图鉴打开时会使用当前英雄。点击**在浏览器中打开**即可查看 **Antiques.html**，无需 Python。文字可离线查看，图片从 Steam 加载，刷新会清除勾选记录。
+可用中英文筛选英雄、搜索古董或配件。每个分支选择一条路线，勾选已购买物品，总价包含卷轴。内置图鉴打开时会使用当前英雄。点击**在浏览器中打开**即可查看 **Antiques.html**，无需 Python。文字可离线查看，图片已内置，刷新会清除勾选记录。
 
 26 Antiques and 5 event components, checked December 15, 2026. Verify in the shop after updates. 共 26 件古董和 5 个活动配件，核对日期为 2026 年 12 月 15 日。更新后请以游戏商店为准。[English recipes 英文配方](https://dotacounterpick.com/midway-of-madness/antiques) · [Chinese recipes 中文配方](https://dotacounterpick.com/zh/midway-of-madness/antiques)
 
@@ -224,6 +226,6 @@ Names are working translations. These guides cannot unlock retired modes or rewa
 
 ## Privacy and testing / 隐私与测试
 
-The All You Can Eat edition runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The À La Carte edition creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
+The All You Can Eat edition runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The À La Carte edition creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Existing cached recognition icons are reused. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
 
-自助餐版内置 Python、NumPy、Pillow、OpenCV 和 MSS。单点版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。
+自助餐版内置 Python、NumPy、Pillow、OpenCV 和 MSS。单点版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。已有识别图标缓存会继续使用。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。

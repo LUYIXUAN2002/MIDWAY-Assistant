@@ -1,43 +1,16 @@
 """Embedded, searchable Antique recipes."""
 import tkinter as tk
-import json,threading,queue,urllib.request,io
-from inventory import GUIDE
+import json
+from inventory import GUIDE,thumbnail
 HEROES=dict(enumerate("arc_warden axe bex crystal_maiden dark_seer dawnbreaker dazzle gyrocopter hoodwink invoker keeper_of_the_light kez kunkka largo legion_commander lina marci mars mirana muerta oracle snapfire sniper spirit_breaker techies shredder troll_warlord ursa venomancer void_spirit windrunner".split(),10))
 EFFECTS={int(k):v for k,v in json.JSONDecoder().raw_decode(GUIDE.read_text(encoding="utf8").split("const effects=",1)[1])[0].items()}
 from PIL import Image,ImageTk
 from inventory import ITEMS,ART,name
 from theme import NAVY,WHITE,MUTED,BLUE,INK,ORANGE
-import os
 from pathlib import Path
 
 def asset(i):
     return 'hero_'+HEROES[i] if i in HEROES else ART[i]
-
-def load_icons(cache,stop,loaded):
-    from concurrent.futures import ThreadPoolExecutor
-    import tempfile
-    def fetch_one(i):
-        path=cache/(asset(i)+'.png')
-        if stop.is_set() or path.exists():return
-        leaf=('heroes/'+HEROES[i] if i in HEROES else 'items/'+ART[i])+'.png'
-        urls=['https://'+host+'/apps/dota2/images/dota_react/'+leaf for host in ('cdn.cloudflare.steamstatic.com','cdn.steamstatic.com')]
-        if i==111:urls.insert(0,'https://dotacounterpick.com/midway/'+leaf)
-        for url in urls:
-            if stop.is_set():return
-            try:
-                with urllib.request.urlopen(url,timeout=6) as f:data=f.read(512000)
-                with Image.open(io.BytesIO(data)) as pic:
-                    if pic.format!='PNG' or max(pic.size)>512:continue
-                    pic.load()
-                cache.mkdir(parents=True,exist_ok=True)
-                with tempfile.NamedTemporaryFile(dir=cache,delete=False) as tmp:tmp.write(data)
-                try:os.replace(tmp.name,path)
-                finally:Path(tmp.name).unlink(missing_ok=True)
-                loaded.put(i)
-                return
-            except Exception:continue
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(fetch_one,dict.fromkeys([*list(ITEMS)[:9],*list(HEROES)[:9],*ITEMS,*HEROES,*ART])))
 
 def includes(i,query):
     return query in name(i).casefold() or (i in ITEMS and any(
@@ -47,7 +20,7 @@ def results(hero,query):
     return [i for i,x in ITEMS.items() if
             (not hero or not x['heroes'] or hero in x['heroes']) and includes(i,query.strip().casefold())]
 
-def panel(parent,chosen=0,fetch=True):
+def panel(parent,chosen=0):
     w=tk.Frame(parent,bg=NAVY,padx=10,pady=6)
     colors=dict(bg=NAVY,fg=WHITE)
     def label(parent,text,color=MUTED):
@@ -71,7 +44,6 @@ def panel(parent,chosen=0,fetch=True):
     expanded=set()
     checks={}
     routes={}
-    cache=Path(os.getenv('LOCALAPPDATA',str(Path.home())))/'SHUFFLE-Traker'/'icons'
     photos={}
     search=tk.StringVar(master=w)
     form=tk.Frame(w,bg=NAVY)
@@ -80,14 +52,12 @@ def panel(parent,chosen=0,fetch=True):
         return tk.Button(parent,text=title,command=command,bg='#172F56',fg=WHITE,activebackground=BLUE,
                          activeforeground=WHITE,font=('Segoe UI',-14,'bold'),relief='flat',cursor='hand2',pady=6)
     def icon(widget,i,large=False):
-        if not i:return
+        if i is None:return
         key=(i,large)
         if key not in photos:
-            try:
-                with Image.open(cache/(asset(i)+'.png')) as pic:
-                    size=((80,45) if i in HEROES else (62,45)) if large else ((50,28) if i in HEROES else (39,28))
-                    photos[key]=ImageTk.PhotoImage(pic.resize(size,Image.Resampling.LANCZOS),master=w)
-            except OSError:return
+            portrait=i in HEROES or i==0
+            size=((80,45) if portrait else (62,45)) if large else ((50,28) if portrait else (39,28))
+            photos[key]=ImageTk.PhotoImage(thumbnail(i).resize(size,Image.Resampling.LANCZOS),master=w)
         widget.config(image=photos[key],compound='top' if large else 'left')
     heroes=button(form,'',lambda:grid(True))
     heroes.pack(fill='x',pady=3)
@@ -100,12 +70,23 @@ def panel(parent,chosen=0,fetch=True):
     options=[]
     chooser=tk.Frame(w,bg=NAVY)
     visible={}
+    # The dock owns the only scrollbar. Reuse it for both grids and the recipe.
+    viewport=parent.master if isinstance(parent.master,tk.Canvas) else None
+    def reveal(widget=None):
+        if viewport is None:return
+        def position():
+            if not w.winfo_ismapped() or (widget and not widget.winfo_exists()):return
+            viewport.configure(scrollregion=viewport.bbox('all'))
+            offset=widget.winfo_y() if widget else 0
+            viewport.yview_moveto(offset/max(1,parent.winfo_height()))
+        w.after_idle(position)
     def back():
         visible.clear()
         for child in chooser.winfo_children():child.destroy()
         chooser.pack_forget()
         form.pack(fill='x')
-    def grid(is_hero,page=None):
+        reveal()
+    def grid(is_hero):
         nonlocal hero,target
         form.pack_forget()
         visible.clear()
@@ -113,7 +94,6 @@ def panel(parent,chosen=0,fetch=True):
         chooser.pack(fill='x')
         values=[0,*HEROES] if is_hero else options
         selected=hero if is_hero else target
-        if page is None:page=values.index(selected)//9 if selected in values else 0
         def select(i):
             nonlocal hero,target
             back()
@@ -126,24 +106,19 @@ def panel(parent,chosen=0,fetch=True):
         nav=tk.Frame(chooser,bg=NAVY)
         nav.pack(fill='x')
         button(nav,'‹ Back 返回',back).pack(side='left')
-        last=(len(values)-1)//9
-        nxt=button(nav,'Next 下页',lambda:grid(is_hero,page+1))
-        prev=button(nav,'Prev 上页',lambda:grid(is_hero,page-1))
-        if page>=last:nxt.config(state='disabled')
-        if not page:prev.config(state='disabled')
-        nxt.pack(side='right')
-        prev.pack(side='right',padx=4)
-        label(nav,f'{page+1} / {last+1}',WHITE)
+        label(nav,('Heroes 英雄' if is_hero else 'Antiques 古董')+f'   ·   {len(values)-int(is_hero)}   ↕',WHITE)
         cards=tk.Frame(chooser,bg=NAVY)
         cards.pack(fill='x',pady=5)
         for col in range(3):cards.columnconfigure(col,weight=1,uniform='tiles')
-        for pos,i in enumerate(values[page*9:page*9+9]):
+        for pos,i in enumerate(values):
             b=button(cards,name(i).replace(' / ','\n') if i else 'All heroes\n全部英雄',lambda n=i:select(n))
             b.config(wraplength=119,font=('Segoe UI',-12,'bold'),padx=1,pady=3,
                      bg=ORANGE if i==selected else '#172F56',fg=INK if i==selected else WHITE)
             b.grid(row=pos//3,column=pos%3,padx=2,pady=2,sticky='nsew')
             visible[i]=b
             icon(b,i,True)
+        button(chooser,'‹ Back 返回',back).pack(fill='x')
+        reveal(visible.get(selected))
     def refresh_icons():
         for i,widget in visible.items():icon(widget,i,True)
         icon(heroes,hero)
@@ -180,11 +155,7 @@ def panel(parent,chosen=0,fetch=True):
                 b=tk.Checkbutton(tree,text=title,variable=checks[key],anchor='w',justify='left',
                                  wraplength=300,selectcolor=BLUE,activebackground=BLUE,activeforeground=WHITE,
                                  font=('Segoe UI',-13),**colors)
-                try:
-                    with Image.open(cache/(ART[j]+'.png')) as pic:
-                        b.icon=ImageTk.PhotoImage(pic.resize((33,24)),master=w)
-                    b.config(image=b.icon,compound='left')
-                except OSError:pass
+                icon(b,j)
                 b.pack(fill='x',padx=(depth*16,0))
                 if j in ITEMS:part(j,key,depth+1)
         part(target,(target,),0)
@@ -204,18 +175,4 @@ def panel(parent,chosen=0,fetch=True):
         draw()
     search.trace_add('write',filter_list)
     filter_list()
-    stop=threading.Event()
-    w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
-    if fetch:
-        loaded=queue.Queue()
-        worker=threading.Thread(target=load_icons,args=(cache,stop,loaded),daemon=True)
-        worker.start()
-        def check():
-            if stop.is_set():return
-            if not loaded.empty():
-                while not loaded.empty():loaded.get_nowait()
-                refresh_icons()
-                if not worker.is_alive():draw()
-            if worker.is_alive() or not loaded.empty():w.after(400,check)
-        w.after(400,check)
     return w

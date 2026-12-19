@@ -68,6 +68,8 @@ def launch(folder=UPDATES,base=BASE):
         env.pop('MIDWAY_TRIAL',None)
         if trial:env['MIDWAY_TRIAL']=v
         exe=files/'Runtime/python.exe' if bundled else Path(sys.executable)
+        if bundled and Path(sys.executable).name.lower()=='pythonw.exe':
+            exe=exe.with_name('pythonw.exe')
         try:
             if not (files/'app.py').is_file():raise FileNotFoundError()
             result=subprocess.run([str(exe),'-E','-s','-B','app.py'],cwd=files,env=env)
@@ -82,4 +84,37 @@ def launch(folder=UPDATES,base=BASE):
     os.environ.pop('MIDWAY_TRIAL',None)
     runpy.run_path(str(base/'Files/app.py'),run_name='__main__')
 
-if __name__=='__main__':launch()
+def hide_legacy_console():
+    # In-place upgrades still start through the original installation's run.cmd.
+    if os.name!='nt' or Path(sys.executable).name.lower()=='pythonw.exe':return
+    import ctypes as ct
+    kernel=ct.windll.kernel32
+    kernel.GetConsoleWindow.restype=ct.c_void_p
+    hwnd=kernel.GetConsoleWindow()
+    title=ct.create_unicode_buffer(256)
+    kernel.GetConsoleTitleW(title,len(title))
+    # Leave other applications' terminals alone.
+    if hwnd and re.fullmatch(r'(?:Administrator: )?MIDWAY Assistant [0-9]+[.][0-9]+[a-z]?',title.value):
+        ct.windll.user32.ShowWindow(ct.c_void_p(hwnd),0)
+
+def main():
+    if Path(sys.executable).name.lower()!='pythonw.exe':
+        launch()
+        return
+    # pythonw has no standard streams. Report a failed start instead of silently exiting.
+    import ctypes as ct
+    with open(os.devnull,'w') as sink:
+        if sys.stdout is None:sys.stdout=sink
+        if sys.stderr is None:sys.stderr=sink
+        try:
+            launch()
+            return
+        except SystemExit as exc:
+            if not exc.code:return
+        except Exception:pass
+        ct.windll.user32.MessageBoxW(None,
+            'Startup failed. Extract the entire ZIP to a new folder and try again.\n启动失败。请完整解压到新文件夹后重试。',
+            'MIDWAY Assistant',0x10)
+        raise SystemExit(1)
+
+if __name__=='__main__':main()

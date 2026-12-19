@@ -26,19 +26,31 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python portable.py "$env:pythonLocation" pkgs
           if ($LASTEXITCODE) { exit 1 }
-          Expand-Archive MIDWAY-Assistant-1.03m-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
+          Expand-Archive MIDWAY-Assistant-1.03n-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
           Set-Location 'Test Folder/Files'
           $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
           .\Runtime\python.exe -E -s -B -c "import mss, cv2, inventory, tkinter, vision, native, theme; w=tkinter.Tk(); w.withdraw(); theme.mark(); w.destroy()"
           if ($LASTEXITCODE) { exit 1 }
+          $probe = Start-Process -FilePath ".\Runtime\pythonw.exe" -WorkingDirectory $PWD.Path -ArgumentList '-E -s -B boot.py' -PassThru
+          try {
+            for ($i=0; $i -lt 80; $i++) {
+              Start-Sleep -Milliseconds 250
+              $probe.Refresh()
+              if ($probe.HasExited) { throw 'Windowed launch exited early' }
+              if ($probe.MainWindowTitle -like '*MIDWAY Assistant*1.03n*') { break }
+            }
+            if ($probe.MainWindowTitle -notlike '*MIDWAY Assistant*1.03n*') { throw 'Main window missing' }
+          } finally {
+            if (!$probe.HasExited) { Stop-Process -Id $probe.Id -Force }
+          }
           .\Runtime\python.exe -E -s -B -m unittest discover -s . -p 'test_*.py' -t .
           if ($LASTEXITCODE) { exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: all-you-can-eat-x64
           path: |
-            MIDWAY-Assistant-1.03m-All-You-Can-Eat-Windows-x64.zip
-            MIDWAY-Assistant-1.03m-Windows.zip
+            MIDWAY-Assistant-1.03n-All-You-Can-Eat-Windows-x64.zip
+            MIDWAY-Assistant-1.03n-Windows.zip
           compression-level: 0
   publish:
     needs: build
@@ -56,7 +68,7 @@ jobs:
         run: |
           python - <<'PYTHON'
           import hashlib,json,pathlib
-          tag='v1.03m'
+          tag='v1.03n'
           assets=[]
           for path in sorted(pathlib.Path('.').glob('MIDWAY-Assistant-*.zip')):
               with path.open('rb') as stream:
@@ -66,4 +78,4 @@ jobs:
           assert len(assets)==2
           pathlib.Path('midway.json').write_text(json.dumps(dict(tag_name=tag,assets=assets)))
           PYTHON
-          gh release create v1.03m MIDWAY-Assistant-1.03m-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03m-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03m" --notes "Three-column hero and Antique icons, expandable effects, inline settings and inventory lights. Shop scanning is on hold. 三列英雄和古董图标、可展开详情、内嵌设置及背包提示灯。商店扫描暂缓。"
+          gh release create v1.03n MIDWAY-Assistant-1.03n-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03n-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03n" --notes "Scrollable hero and Antique grids, offline thumbnails, windowed launch. 英雄和古董列表支持上下滚动，内置离线图标，启动后自动关闭命令窗口。"

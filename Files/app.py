@@ -570,7 +570,7 @@ def quit_app():
     if cancel:cancel.set()
     speech.put(None)
     root.destroy()
-from boot import ready
+from boot import ready,hide_legacy_console
 from updates import Updater
 def update_notice(text):
     settings_btn.config(text='Settings •\n设置 •',fg='#FFBA8B')
@@ -584,6 +584,7 @@ for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()
 def initialized():
     ready()
+    root.after(200,hide_legacy_console)
     from boot import UPDATES
     if UPDATES.is_dir():
         from maintenance import prune

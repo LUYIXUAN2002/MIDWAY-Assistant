@@ -13,23 +13,24 @@ class InventoryTest(unittest.TestCase):
         import tempfile, queue, threading, io
         from unittest.mock import patch
         from inventory import ART,load_bank
-        raw=io.BytesIO()
-        Image.new("RGB",(88,64),"navy").save(raw,format="PNG")
+        from inventory import thumbnail,thumbnails
+        from catalog import HEROES
+        from pathlib import Path
+        ids={0,*ART,*HEROES}
+        self.assertEqual(set(map(int,thumbnails())),ids)
+        for i in ids:
+            self.assertGreater(thumbnail(i).convert('L').getextrema()[1],0)
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ",{"LOCALAPPDATA":folder}):
-            for cached in (False,True):
+            cache=Path(folder)/'SHUFFLE-Traker'/'icons'
+            cache.mkdir(parents=True)
+            (cache/'phylactery.png').write_bytes(b'truncated')
+            with patch('urllib.request.urlopen',side_effect=AssertionError('offline')):
                 q=queue.Queue()
-                def download(url,timeout):
-                    return io.BytesIO(raw.getvalue())
-                with patch("urllib.request.urlopen",side_effect=download) as request:
-                    load_bank(q,threading.Event())
-                    bank=q.get_nowait()
-                    self.assertEqual(set(bank.ids),set(ICONS))
-                    self.assertEqual(set(bank.images)|set(q.get_nowait()),set(ART))
-                    if cached:request.assert_not_called()
-            with patch.dict("os.environ",{"LOCALAPPDATA":folder+"/empty"}),patch("urllib.request.urlopen",side_effect=OSError):
                 load_bank(q,threading.Event())
-                self.assertFalse(q.get_nowait().ids)
-                self.assertFalse(q.get_nowait())
+                bank=q.get_nowait()
+                self.assertEqual(set(bank.ids),set(ICONS))
+                self.assertEqual(set(bank.images)|set(q.get_nowait()),set(ART))
+                self.assertEqual(bank.match(thumbnail(72)),72)
 
     def test_builds(self):
         for i,x in ITEMS.items():

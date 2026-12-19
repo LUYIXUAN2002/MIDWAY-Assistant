@@ -3,7 +3,7 @@ from collections import Counter
 from itertools import product
 from functools import lru_cache
 from pathlib import Path
-import json, io, os, queue, threading, urllib.request
+import json, io, os, queue, threading
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -20,6 +20,15 @@ ICONS={int(k):v for k,v in ICONS.items()}
 # The display catalog includes finished items. Only ingredients participate in recognition.
 ART={int(k):v for k,v in json.JSONDecoder().raw_decode(
     GUIDE.read_text(encoding='utf8').split('const icons=',1)[1])[0].items()}
+@lru_cache(None)
+def thumbnails():
+    return json.JSONDecoder().raw_decode(GUIDE.read_text(encoding='utf8').split('const thumbnails=',1)[1])[0]
+
+def thumbnail(i):
+    import base64
+    with Image.open(io.BytesIO(base64.b64decode(thumbnails()[str(i)]))) as im:
+        return im.convert('RGB')
+
 def name(i):
     return ' / '.join(NAMES[i])
 
@@ -130,23 +139,12 @@ def load_bank(out,stop):
     def fetch(pair):
         i,key=pair
         if stop.is_set():return None
-        path=cache/(key+'.png')
+        # Keep existing full-resolution scanner references, even when offline.
         try:
-            if path.exists():
-                try:
-                    with Image.open(path) as im:return i,im.convert('RGB')
-                except OSError:pass
-            url='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/'+key+'.png'
-            with urllib.request.urlopen(url,timeout=5) as f:raw=f.read(512000)
-            with Image.open(io.BytesIO(raw)) as im:
-                if im.format!='PNG' or max(im.size)>512:return None
-                pic=im.convert('RGB')
-            try:
-                cache.mkdir(parents=True,exist_ok=True)
-                path.write_bytes(raw)
-            except OSError:pass
-            return i,pic
-        except Exception:return None
+            with Image.open(cache/(key+'.png')) as im:
+                if im.format=='PNG' and max(im.size)<=512:return i,im.convert('RGB')
+        except (OSError,ValueError):pass
+        return i,thumbnail(i)
     try:
         with ThreadPoolExecutor(max_workers=6) as pool:
             images=dict(x for x in pool.map(fetch,ICONS.items()) if x)
