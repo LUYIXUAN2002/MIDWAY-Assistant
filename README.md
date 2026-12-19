@@ -1,10 +1,10 @@
-# SHUFFLE-Traker 1.02b
+# SHUFFLE-Traker 1.02c
 
 Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
 ## Start here / 快速开始
 
-[Download SHUFFLE-Traker for Windows x64 · 下载 Windows 版](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02b-Windows.zip)
+[Download SHUFFLE-Traker for Windows x64 · 下载 Windows 版](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02c-Windows.zip)
 
 | Step 步骤 | English | 简体中文 |
 | --- | --- | --- |
@@ -21,9 +21,9 @@ Press **[** once to hide the window and again to restore it, even while the game
 
 按一下 **[** 隐藏窗口，再按一次恢复，游戏在前台时也可使用。隐藏后会继续追踪，也可以从任务栏恢复。向左拖动底部的**不透明度**滑块会让窗口更透明，向右拖动会更清晰。范围为 20% 至 100%，设置会自动保存。
 
-**Settings → Shortcuts → Show / Hide** changes the only default binding. Choose **—** and save to disable it. This key works globally and still reaches other programs, including game chat. Close settings before using it. Other actions start unassigned and work only in the tracker. Preferences are stored under `%LOCALAPPDATA%/SHUFFLE-Traker`.
+**Settings → Shortcuts → Show / Hide** changes the only default binding. Click **Record**, press **Insert** or a combination such as **Ctrl+F8**, then click **Done**. The button returns to **Record** and the saved shortcut stays visible. Repeating the same shortcut also confirms it. Click **Done** without pressing a key to keep the old setting. **Clear** disables the shortcut. This key works globally and still reaches other programs, including game chat. Close settings before using it. Other actions start unassigned and work only in the tracker. Preferences are stored under `%LOCALAPPDATA%/SHUFFLE-Traker`.
 
-进入**设置 → 快捷键 → 显示或隐藏**可修改唯一的默认快捷键。选择 **—** 并保存即可禁用。该键全局生效，按键仍会传给其他程序，包括游戏聊天框。使用前请关闭设置窗口。其他操作默认不绑定按键，仅在本程序内生效。设置保存在 `%LOCALAPPDATA%/SHUFFLE-Traker`。
+进入**设置 → 快捷键 → 显示或隐藏**可修改唯一的默认快捷键。点击 **Record**，按下 **Insert** 或 **Ctrl+F8** 等组合键，再点击 **Done**。按钮恢复为 **Record**，旁边保留已保存的快捷键。重复按下相同快捷键也可确认。未录入时点击 **Done** 保留原设置。点击**清除**可禁用。该键全局生效，按键仍会传给其他程序，包括游戏聊天框。使用前请关闭设置窗口。其他操作默认不绑定按键，仅在本程序内生效。设置保存在 `%LOCALAPPDATA%/SHUFFLE-Traker`。
 
 ## Souvenir win rates / 纪念品胜率
 

@@ -2,7 +2,6 @@
 from pathlib import Path
 import os,json,string
 import tkinter as tk
-from tkinter import ttk
 from theme import NAVY,BLUE,WHITE,ORANGE,INK,MUTED
 
 PATH=Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'SHUFFLE-Traker'/'keys.json'
@@ -37,9 +36,45 @@ def persist(mapping,path=PATH):
 def chord(event):
     key=chr(event.keycode) if os.name=="nt" and 48<=event.keycode<=57 else event.keysym
     key={'bracketleft':'[','bracketright':']'}.get(key,key)
+    if os.name=='nt':key={219:'[',221:']',45:'Insert',46:'Delete',19:'Pause'}.get(event.keycode,key)
     if len(key)==1:key=key.upper()
     if key not in KEYS:return ''
     return '+'.join([m for m,flag in zip(MODS,(4,0x20008,1)) if event.state&flag]+[key])
+
+def button_caption(recording):
+    return 'Done' if recording else 'Record'
+
+class Recorder:
+    """Preview a chord. Done or a second physical press confirms it."""
+    def __init__(self):
+        self.pending=''
+        self.down=set()
+
+    def press(self,event):
+        if event.keycode in self.down:return 'held'
+        self.down.add(event.keycode)
+        if event.keysym.startswith(('Control_', 'Alt_', 'Shift_')):return 'modifier'
+        value=chord(event)
+        if not value:
+            self.pending=''
+            return 'unsupported'
+        if self.pending==value:return 'confirmed'
+        self.pending=value
+        return 'preview'
+
+    def release(self,event):
+        self.down.discard(event.keycode)
+
+def rebind(mapping,action,value,write=persist):
+    proposed=mapping.copy()
+    if value:
+        for other,existing in mapping.items():
+            if other!=action and existing==value:
+                raise ValueError('Already used / 快捷键已被占用 · '+ACTIONS[other])
+        proposed[action]=value
+    else:proposed.pop(action,None)
+    write(proposed)
+    return proposed
 
 class Keys:
     def __init__(self,root,callbacks):
@@ -75,39 +110,80 @@ class Keys:
         d.title('Shortcuts / 快捷键')
         d.transient(parent)
         d.attributes('-topmost',True)
-        tk.Label(d,text='Show / Hide works globally. Other keys are local.\n显示或隐藏为全局快捷键，其余仅在本窗口生效。',bg=NAVY,fg=MUTED).grid(row=0,columnspan=5,pady=8)
-        rows={}
-        for i,(action,label) in enumerate(ACTIONS.items(),1):
-            parts=self.mapping.get(action,'').split('+')
-            tk.Label(d,text=label,bg=NAVY,fg=WHITE).grid(row=i,column=0,sticky='w',padx=4,pady=5)
-            switches=[]
-            for j,m in enumerate(MODS,1):
-                var=tk.BooleanVar(d,value=m in parts)
-                tk.Checkbutton(d,text=m,variable=var,bg=NAVY,fg=WHITE,selectcolor=BLUE,activebackground=NAVY,activeforeground=WHITE).grid(row=i,column=j)
-                switches.append(var)
-            pick=ttk.Combobox(d,values=('—',)+KEYS,width=9,state='readonly')
-            pick.set(parts[-1] or '—')
-            pick.grid(row=i,column=4)
-            rows[action]=(switches,pick)
-        status=tk.Label(d,text='—  Unassigned / 未设置',bg=NAVY,fg=MUTED)
-        status.grid(row=7,columnspan=5,pady=8)
-        def clear():
-            for switches,pick in rows.values():
-                for v in switches:v.set(False)
-                pick.set('—')
-        def save():
-            mapping={}
-            for action,(switches,pick) in rows.items():
-                if pick.get()!='—':
-                    mapping[action]='+'.join([m for m,v in zip(MODS,switches) if v.get()]+[pick.get()])
-            try:persist(mapping)
-            except (ValueError,OSError) as e:
-                status.config(text=str(e) if isinstance(e,ValueError) else 'Save failed / 保存失败',fg=ORANGE)
+        font=('Segoe UI',-14,'bold')
+        fields={}
+        buttons={}
+        active=None
+        recorder=Recorder()
+        hint='Click Record, press your shortcut, then click Done.\n点击 Record，按下快捷键，再点 Done 保存。'
+        tk.Label(d,text=hint,bg=NAVY,fg=WHITE,font=font).grid(row=0,columnspan=4,pady=(0,10))
+        status=tk.Label(d,bg=NAVY,fg=MUTED,font=('Segoe UI',-13),height=2,wraplength=460)
+        status.grid(row=len(ACTIONS)+1,column=0,columnspan=4,sticky='ew',pady=8)
+        default='Show / Hide is global. Other shortcuts work here only.\n显示或隐藏全局生效，其余快捷键仅在本程序内生效。'
+        def show(message=default,color=MUTED):
+            for action,field in fields.items():
+                selected=active==action
+                value=self.mapping.get(action,'—')
+                if selected:value=recorder.pending or 'Press keys 请按键'
+                field.config(text=value,fg=ORANGE if selected else WHITE)
+                buttons[action].config(text=button_caption(selected),bg=ORANGE if selected else BLUE,
+                                       fg=INK if selected else WHITE)
+            status.config(text=message,fg=color)
+        def stop(message=default):
+            nonlocal active
+            active=None
+            d.focus_set()
+            show(message)
+        def begin(action):
+            nonlocal active,recorder
+            if action==active:
+                if recorder.pending:commit(action,recorder.pending)
+                else:stop('Unchanged / 未更改')
                 return
-            self.mapping=mapping
-            d.destroy()
-        tk.Button(d,text='Clear all 清空',command=clear,bg=BLUE,fg=WHITE).grid(row=8,column=0,sticky='ew')
-        tk.Button(d,text='Save 保存',command=save,bg=ORANGE,fg=INK).grid(row=8,column=3,columnspan=2,sticky='ew')
+            if active:
+                show('Finish the current recording first / 请先点击当前行的 Done',ORANGE)
+                return
+            active=action
+            recorder=Recorder()
+            d.focus_set()
+            show('Press a shortcut. Done without a key keeps the old setting.\n请按下快捷键。未录入时点击 Done 可保留原设置。')
+        def commit(action,value):
+            if active and active!=action:
+                show('Finish recording first / 请先完成录入',ORANGE)
+                return
+            try:self.mapping=rebind(self.mapping,action,value)
+            except (ValueError,OSError) as exc:
+                recorder.pending=''
+                show(str(exc) if isinstance(exc,ValueError) else 'Save failed / 保存失败',ORANGE)
+                return
+            stop(('Saved / 已保存 · '+value) if value else 'Cleared / 已清除')
+        def press(event):
+            if not active:return
+            result=recorder.press(event)
+            if result=='confirmed':commit(active,recorder.pending)
+            elif result=='preview':
+                show('Click Done or repeat the same shortcut to save.\n点击 Done 或再次按下相同的快捷键即可保存。')
+            elif result=='unsupported':
+                show('Try Insert, F1–F24, letters, numbers or brackets with Ctrl, Alt or Shift.\n可用 Insert、功能键、字母、数字或方括号，可搭配 Ctrl、Alt 或 Shift。',ORANGE)
+            return 'break'
+        for i,(action,label) in enumerate(ACTIONS.items(),1):
+            tk.Label(d,text=label,bg=NAVY,fg=WHITE,font=('Segoe UI',-13)).grid(row=i,column=0,sticky='w',padx=(0,12))
+            field=tk.Label(d,width=20,font=font,bg=INK,fg=WHITE,pady=5)
+            field.grid(row=i,column=1,pady=3,sticky='ew')
+            fields[action]=field
+            button=tk.Button(d,text='Record',command=lambda a=action:begin(a),width=8,
+                             font=font,relief='flat',cursor='hand2',pady=5,activebackground=ORANGE)
+            button.grid(row=i,column=2,padx=(6,0),pady=3,sticky='ew')
+            buttons[action]=button
+            tk.Button(d,text='Clear 清除',command=lambda a=action:commit(a,''),relief='flat',
+                      font=('Segoe UI',-13),cursor='hand2',bg=NAVY,fg=MUTED).grid(row=i,column=3,padx=(6,0))
+        tk.Button(d,text='Close 关闭',command=d.destroy,font=font,relief='flat',bg=ORANGE,
+                  fg=INK,pady=5).grid(row=len(ACTIONS)+2,columnspan=4,sticky='ew')
+        show()
+        d.bind('<KeyPress>',press)
+        d.bind('<KeyRelease>',lambda e:recorder.release(e))
+        d.bind('<FocusOut>',lambda e:recorder.down.clear() if e.widget==d else None)
         d.grab_set()
+        d.focus_set()
         d.wait_window()
         if parent.winfo_exists():parent.grab_set()

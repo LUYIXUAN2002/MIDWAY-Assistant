@@ -4,11 +4,11 @@ See README.md in the main folder for the full bilingual guide.
 
 Drag Opacity to adjust visibility. Press [ to hide or restore without stopping.
 拖动不透明度滑块调节透明效果。按 [ 隐藏或恢复窗口，追踪不会停止。
-Settings → Shortcuts → Show / Hide changes the global key. Select — to disable.
-设置 → 快捷键 → 显示或隐藏可修改全局按键。选择 — 可禁用。
+Settings → Shortcuts → Show / Hide changes the global key. Click Record, press the shortcut, then click Done to save. Click Clear to disable.
+设置 → 快捷键 → 显示或隐藏可修改全局按键。点击 Record，按下快捷键，点击 Done 保存。点击清除可禁用。
 
 English / 英文
-SHUFFLE-Traker 1.02b for Windows x64
+SHUFFLE-Traker 1.02c for Windows x64
 
 Extract the whole ZIP. Double-click SHUFFLE-Traker.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
