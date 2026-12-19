@@ -1,17 +1,21 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03d
+# MIDWAY Assistant / 迷乱奇境助手 1.03e
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03d/MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
 
-**[Download Portable · No Python installation / 下载便携版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03d/MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip)**
+**[Download Portable · No Python installation / 下载便携版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Portable-Windows-x64.zip)**
 
 **Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
 **Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
 
-[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03d · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03d-Windows.zip)
+[Small ZIP · Python required / 小型版 · 需安装 Python · 1.03e · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03e/MIDWAY-Assistant-1.03e-Windows.zip)
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
 
 **[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
+
+**1.03e** draws map labels directly at display size and highlights Start Shuffle in orange. Tracking loads on demand. Idle views refresh less often, and the app releases the board lookup tables after each round. Both ZIPs are under [Releases](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases).
+
+**1.03e** 地图文字按实际显示尺寸绘制，橙色主按钮用于开始洗牌。按需加载追踪模块，空闲时降低刷新频率，每轮结束后释放棋盘查找表。两个安装包均在[发布页](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases)下载。
 
 ## Start here / 快速开始
 
