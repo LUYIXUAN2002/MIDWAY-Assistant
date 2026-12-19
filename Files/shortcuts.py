@@ -1,4 +1,4 @@
-"""User-assigned, application-local shortcuts. Nothing is bound by default."""
+"""Only visibility has a default. Other shortcuts stay local."""
 from pathlib import Path
 import os,json,string
 import tkinter as tk
@@ -6,9 +6,9 @@ from tkinter import ttk
 from theme import NAVY,BLUE,WHITE,ORANGE,INK,MUTED
 
 PATH=Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'SHUFFLE-Traker'/'keys.json'
-ACTIONS={'items':'Items 背包','guide':'古董图鉴','shuffle':'Shuffle 开始或停止','reset':'Reset 重置','save':'Save map 保存地图'}
+ACTIONS={'items':'Items 背包','guide':'Antiques 古董图鉴','shuffle':'Start/Stop Shuffle 开始或停止洗牌','reset':'Reset 重置','save':'Save map 保存地图','visibility':'Show / Hide 显示或隐藏'}
 MODS=('Ctrl','Alt','Shift')
-KEYS=tuple(string.ascii_uppercase+string.digits)+tuple('F'+str(i) for i in range(1,25))+('Escape','Home','End','Insert','Delete','Pause')
+KEYS=tuple(string.ascii_uppercase+string.digits)+tuple('F'+str(i) for i in range(1,25))+('[',']','Escape','Home','End','Insert','Delete','Pause')
 def valid(mapping):
     if not isinstance(mapping,dict):return False
     used=set()
@@ -20,6 +20,8 @@ def valid(mapping):
     return True
 
 def load(path=PATH):
+    if not path.exists():return {'visibility':'['}
+
     try:
         mapping=json.loads(path.read_text(encoding='utf8'))
         return mapping if valid(mapping) else {}
@@ -34,6 +36,7 @@ def persist(mapping,path=PATH):
 
 def chord(event):
     key=chr(event.keycode) if os.name=="nt" and 48<=event.keycode<=57 else event.keysym
+    key={'bracketleft':'[','bracketright':']'}.get(key,key)
     if len(key)==1:key=key.upper()
     if key not in KEYS:return ''
     return '+'.join([m for m,flag in zip(MODS,(4,0x20008,1)) if event.state&flag]+[key])
@@ -41,6 +44,15 @@ def chord(event):
 class Keys:
     def __init__(self,root,callbacks):
         self.mapping=load()
+        # Migrate old settings once, preserving deliberately cleared bindings later.
+        flag=PATH.with_name('visibility-v1')
+        if not flag.exists():
+            if 'visibility' not in self.mapping and '[' not in self.mapping.values():
+                self.mapping['visibility']='['
+            try:
+                persist(self.mapping)
+                flag.touch()
+            except OSError:pass
         self.callbacks=callbacks
         self.root=root
         self.held=set()
@@ -54,7 +66,7 @@ class Keys:
         if event.widget.winfo_class() in ('Entry','TEntry','TCombobox','Text','Listbox'):return
         key=chord(event)
         for action,value in self.mapping.items():
-            if key==value:
+            if action!='visibility' and key==value:
                 self.held.add(event.keycode)
                 self.callbacks[action]()
                 return 'break'
@@ -63,7 +75,7 @@ class Keys:
         d.title('Shortcuts / 快捷键')
         d.transient(parent)
         d.attributes('-topmost',True)
-        tk.Label(d,text='Optional • App window only / 仅在应用内生效',bg=NAVY,fg=MUTED).grid(row=0,columnspan=5,pady=8)
+        tk.Label(d,text='Show / Hide works globally. Other keys are local.\n显示或隐藏为全局快捷键，其余仅在本窗口生效。',bg=NAVY,fg=MUTED).grid(row=0,columnspan=5,pady=8)
         rows={}
         for i,(action,label) in enumerate(ACTIONS.items(),1):
             parts=self.mapping.get(action,'').split('+')
@@ -78,7 +90,7 @@ class Keys:
             pick.grid(row=i,column=4)
             rows[action]=(switches,pick)
         status=tk.Label(d,text='—  Unassigned / 未设置',bg=NAVY,fg=MUTED)
-        status.grid(row=6,columnspan=5,pady=8)
+        status.grid(row=7,columnspan=5,pady=8)
         def clear():
             for switches,pick in rows.values():
                 for v in switches:v.set(False)
@@ -90,12 +102,12 @@ class Keys:
                     mapping[action]='+'.join([m for m,v in zip(MODS,switches) if v.get()]+[pick.get()])
             try:persist(mapping)
             except (ValueError,OSError) as e:
-                status.config(text=str(e)[:64],fg=ORANGE)
+                status.config(text=str(e) if isinstance(e,ValueError) else 'Save failed / 保存失败',fg=ORANGE)
                 return
             self.mapping=mapping
             d.destroy()
-        tk.Button(d,text='Clear all 清空',command=clear,bg=BLUE,fg=WHITE).grid(row=7,column=0,sticky='ew')
-        tk.Button(d,text='Save 保存',command=save,bg=ORANGE,fg=INK).grid(row=7,column=3,columnspan=2,sticky='ew')
+        tk.Button(d,text='Clear all 清空',command=clear,bg=BLUE,fg=WHITE).grid(row=8,column=0,sticky='ew')
+        tk.Button(d,text='Save 保存',command=save,bg=ORANGE,fg=INK).grid(row=8,column=3,columnspan=2,sticky='ew')
         d.grab_set()
         d.wait_window()
         if parent.winfo_exists():parent.grab_set()

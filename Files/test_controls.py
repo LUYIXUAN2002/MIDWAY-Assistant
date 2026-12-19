@@ -5,10 +5,10 @@ from PIL import Image
 from hero_reader import HeroLock,identify,bank
 from shortcuts import valid,load,persist,chord
 class Controls(unittest.TestCase):
-    def test_no_default_or_duplicates(self):
+    def test_only_visibility_default_or_duplicates(self):
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'keys.json'
-            self.assertEqual(load(path),{})
+            self.assertEqual(load(path),{'visibility':'['})
             self.assertFalse(valid(dict(items='Ctrl+K',save='Ctrl+K')))
             self.assertFalse(valid(dict(items='Unknown')))
             custom={'guide':'Ctrl+Shift+A','items':'F8'}

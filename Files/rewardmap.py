@@ -2,7 +2,6 @@ from theme import BLUE,ORANGE,NAVY,WHITE,MUTED,AMBER,TITLE,mark,INK
 from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np
-from tracker import name
 COLORS={'goldB':'#FFDA57','goldS':'#ffeac0','Heart':'#FF9FAA','book':'#99E8FF','?':'#bacbde'}
 def features(tile):
     # Limit scoring to the reward, excluding the tan base and most of the HUD.
@@ -123,12 +122,12 @@ def mapping(w):
 
 @lru_cache(None)
 def font(size):
-    for face in ('segoeuib.ttf','DejaVuSans-Bold.ttf'):
+    for face in ('msyhbd.ttc','msyh.ttc','simhei.ttf','simsun.ttc','NotoSansCJK-Bold.ttc','segoeuib.ttf','DejaVuSans-Bold.ttf'):
         try:return ImageFont.truetype(face,size)
         except OSError:pass
     return ImageFont.load_default()
 CODES={'goldB':'GB','goldS':'GS','book':'BO','Heart':'HA','?':'?'}
-def draw_map(w,stage='PREDICTED MAP'):
+def draw_map(w,stage='PREDICTED MAP 预测地图'):
     initial=stage.startswith('START')
     order=[(j,False) for j in range(24)] if initial else mapping(w)
     im=Image.new('RGB',(1080,700),NAVY)
@@ -139,7 +138,7 @@ def draw_map(w,stage='PREDICTED MAP'):
     icon=mark(51)
     im.paste(icon,(12,5),icon)
     d.text((70,31),TITLE,font=font(27),fill=INK,anchor='lm')
-    d.text((1052,31),stage,font=font(27),fill=WHITE,anchor='rm')
+    d.text((1052,31),stage,font=font(24),fill=WHITE,anchor='rm')
     for c in range(6):
         d.text((157+165*c,94),str(c+1),font=font(33),fill=MUTED,anchor='mm')
     for r in range(4):
@@ -149,6 +148,6 @@ def draw_map(w,stage='PREDICTED MAP'):
         x=80+j%6*165;y=122+j//6*124
         d.rounded_rectangle((x,y,x+154,y+114),12,fill=BLUE,outline=AMBER if weak or border else '#2446C8',width=4)
         d.text((x+77,y+55),CODES[label],anchor='mm',font=font(65),fill=COLORS[label])
-    for i,(item,key) in enumerate([('goldB','GB  500'),('goldS','GS  150'),('book','BO  Book'),('Heart','HA  Life')]):
-        d.text((145+263*i,652),key,font=font(33),fill=COLORS[item],anchor='mm')
+    for i,(item,key) in enumerate([('goldB','GB 500 Big 大袋'),('goldS','GS 150 Small 小袋'),('book','BO Book 书'),('Heart','HA Life 生命')]):
+        d.text((145+263*i,652),key,font=font(25),fill=COLORS[item],anchor='mm')
     return im

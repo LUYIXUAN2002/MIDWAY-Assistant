@@ -13,7 +13,7 @@ class Watch:
     def __init__(self,red=False):
         self.red=red
         self.state='Scanning'
-        self.detail='Looking for rewards'
+        self.detail='Looking for rewards 寻找奖励'
         self.hits=self.confirm=self.waves=0
         self.history=[]
         self.film=[]
@@ -73,7 +73,7 @@ class Watch:
                         elif self.ever_hidden[i]:
                             _,label,weak=combine(np.asarray(hist)[:,None,:])[0]
                             self.rewards[i]=(None,label,weak or len(hist)<2)
-                    self.message=f'Reading items • {sum(v[1]!="?" for v in self.rewards)}/24'
+                    self.message=f'Reading items 识别物品 • {sum(v[1]!="?" for v in self.rewards)}/24'
                 return
         if self.state=="Locked":
             grid=fit(m,1)
@@ -89,7 +89,7 @@ class Watch:
             self.confirm=0
             if now-self.started>26:
                 self.__init__(self.red)
-                self.detail='Reveal expired • scanning again'
+                self.detail='Reveal ended • scanning again 展示结束，重新扫描'
                 return
         if self.direct and self.state=="Locked":return
         if (sample(m[0],p)>22).sum()<14 or light<13:return
@@ -118,7 +118,7 @@ class Watch:
             self.gold=light
         self.gold=.85*self.gold+.15*light
         self.state='Locked'
-        self.message='Reading rewards'
+        self.message='Reading rewards 识别奖励'
     def lock(self,img,m,p,now):
         self.state='Tracking'
         self.slots=p
@@ -137,7 +137,7 @@ class Watch:
         self.frames=[]
         self.settled=[img[:,:,1].copy()]
         self.last=now
-        self.message='Lids detected'
+        self.message='Lids detected 已发现箱盖'
     def apply(self,keys,progress):
         dest=np.arange(24)
         for i,j in edges[keys]:dest[i],dest[j]=j,i
@@ -198,11 +198,11 @@ class Watch:
                 self.blocked=[]
                 self.doubt[:]=True
                 self.L,self.M=q,m
-                self.message='Board shifted • uncertain'
+                self.message='Board shifted 棋盘偏移，结果存疑'
                 return
             keys,_=self.resolve()
             self.apply(keys,min(.8,.2+.034*len(self.burst)))
-            self.message=f'Shuffle {self.waves+1} • {len(keys)} pairs'
+            self.message=f'Shuffle 洗牌 {self.waves+1} • {len(keys)} pairs 对'
         else:
             if self.burst:
                 self.commit()
@@ -218,22 +218,22 @@ class Watch:
                 l,b=zip(*self.refs[:7])
                 self.L=np.median(l,0)
                 self.M=np.median(b,0)
-            self.message=f'{self.waves} waves recorded • watching' if self.moved else 'Watching for motion'
+            self.message=f'{self.waves} waves recorded 已记录轮数，监测中' if self.moved else 'Watching for motion 等待移动'
             self.recent=[(self.pos.copy(),self.miss.copy(),self.broken.copy(),self.doubt.copy(),now)]
     def freeze(self,now):
         if self.burst:self.commit()
         if not self.moved:
             self.state='NoResult'
-            self.message='No shuffle recorded'
+            self.message='No shuffle recorded 未记录到洗牌'
             return 'No reliable map'
         self.state='Result'
         self.result=-1
         good=[j for j,i in enumerate(self.order) if self.rewards[i][1]=='goldB' and not self.rewards[i][2] and not self.doubt[i]]
         fps=round(len(self.deltas)/max(.001,sum(self.deltas)))
-        summary=f'{self.waves} waves • {fps} FPS'
-        self.message=summary+' • amber means uncertain'
+        summary=f'{self.waves} waves 轮 • {fps} FPS 帧/秒'
+        self.message=summary+' • Amber uncertain 橙框待确认'
         if good:
             self.result=good[0]
-            self.message=summary+' • GB  '+'  '.join(map(name,good))
+            self.message=summary+' • GB Big gold 大金袋  '+'  '.join(map(name,good))
             return 'Possible big gold. '+', '.join('row %d column %d'%(j//6+1,j%6+1) for j in good[:3])
         return 'Check map'

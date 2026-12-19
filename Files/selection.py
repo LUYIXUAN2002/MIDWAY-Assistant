@@ -8,7 +8,7 @@ def bounds(display,start,end,fixed=None):
     bx,by=end
     if fixed:
         dx,dy=fixed
-        if not (0<dx<=w and 0<dy<=h):raise ValueError('Size must fit the monitor')
+        if not (0<dx<=w and 0<dy<=h):raise ValueError('Size must fit the monitor / 尺寸不能超过屏幕')
         x=min(max(bx,0),w-dx)
         y=min(max(by,0),h-dy)
     else:
@@ -22,7 +22,7 @@ def contains(display,area):
                for k,d in [('left','width'),('top','height')])
 
 def label(area):
-    return 'Full screen' if area is None else f"Selected area • {area['width']} × {area['height']}"
+    return 'Full screen 全屏' if area is None else f"Selected area 选定区域 • {area['width']} × {area['height']}"
 
 def position(win,x,y):
     # Tk interprets negative offsets as distances from the right/bottom.
@@ -37,7 +37,7 @@ def position(win,x,y):
 
 def choose(root,display,current,accept,edit_keys):
     dlg=tk.Toplevel(root)
-    dlg.title('Capture settings')
+    dlg.title('Capture settings 截屏设置')
     dlg.transient(root)
     dlg.attributes('-topmost',True)
     dlg.resizable(False,False)
@@ -51,16 +51,16 @@ def choose(root,display,current,accept,edit_keys):
     def button(text,command):
         tk.Button(box,text=text,command=command,relief='flat',bg=ORANGE,fg=INK,
                   cursor='hand2',font=('Segoe UI',-16,'bold'),pady=6).pack(fill='x',pady=6)
-    line('Current   •   '+label(current))
+    line('Current 当前   •   '+label(current))
     def finish(value):
         dlg.destroy()
         accept(value)
-    button('Full screen',lambda:finish(None))
-    line('Leave both fields blank to drag a rectangle.\nFor an exact size, enter pixels and click to place.',MUTED)
+    button('Full screen 全屏',lambda:finish(None))
+    line('Leave both fields blank to drag a rectangle.\nFor an exact size, enter pixels and click to place.\n留空可拖动框选。指定大小时，请输入像素值后点击定位。',MUTED)
     row=tk.Frame(box,bg=NAVY)
     row.pack(pady=4)
     fields=[]
-    for title in ('Width','Height'):
+    for title in ('Width 宽度','Height 高度'):
         tk.Label(row,text=title,bg=NAVY,fg=WHITE,font=('Segoe UI',-14)).pack(side='left')
         e=tk.Entry(row,width=7,font=('Segoe UI',-16),justify='center')
         e.pack(side='left',padx=7)
@@ -73,7 +73,7 @@ def choose(root,display,current,accept,edit_keys):
                 fixed=tuple(map(int,vals))
                 bounds(display,(0,0),(0,0),fixed)
             except (ValueError,OverflowError):
-                info.config(text='Enter two positive sizes that fit the monitor.')
+                info.config(text='Enter two positive sizes that fit the monitor.\n宽高应为正数且不能超过屏幕。')
                 return
         dlg.grab_release()
         dlg.withdraw()
@@ -87,8 +87,8 @@ def choose(root,display,current,accept,edit_keys):
             dlg.deiconify()
             dlg.grab_set()
             dlg.focus_force()
-    button('Select area',begin)
-    info=line('Include the full game view and BEGIN banner.',MUTED)
+    button('Select area 框选区域',begin)
+    info=line('Include the full game view and BEGIN banner.\n请包含完整游戏画面和 BEGIN 横幅。',MUTED)
     button('Shortcuts / 快捷键',lambda:edit_keys(dlg))
     dlg.update_idletasks()
     position(dlg,display['left']+(display['width']-dlg.winfo_reqwidth())//2,
@@ -104,8 +104,8 @@ def select_rectangle(root,display,fixed,prompt=None):
     win.geometry(f"{display['width']}x{display['height']}")
     canvas=tk.Canvas(win,bg='#000000',cursor='crosshair',highlightthickness=0)
     canvas.pack(fill='both',expand=True)
-    tip='Click to place the rectangle' if fixed else (prompt or 'Drag around the game view')
-    hint=canvas.create_text(display['width']//2,36,text=tip+'   •   Right-click to cancel',fill=WHITE,font=('Segoe UI',-24,'bold'))
+    tip='Click to place 点击定位' if fixed else (prompt or 'Drag around the game view 框选游戏画面')
+    hint=canvas.create_text(display['width']//2,36,text=tip+'   •   Right-click to cancel 右键取消',fill=WHITE,font=('Segoe UI',-17,'bold'))
     start=None
     result=None
     def paint(e):
@@ -115,7 +115,7 @@ def select_rectangle(root,display,fixed,prompt=None):
         w,h=rect['width'],rect['height']
         canvas.delete('region')
         canvas.create_rectangle(x,y,x+w-1,y+h-1,outline=ORANGE,width=5,fill=BLUE,tags='region')
-        canvas.itemconfig(hint,text=f'{w} × {h} px   •   {tip}   •   Right-click to cancel')
+        canvas.itemconfig(hint,text=f'{w} × {h} px   •   {tip}   •   Right-click to cancel 右键取消')
         canvas.tag_raise(hint)
         return rect
     def press(e):

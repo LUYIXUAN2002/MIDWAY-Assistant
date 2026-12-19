@@ -19,7 +19,7 @@ def preview(img):
 class Session:
     def __init__(self,red=False):
         self.watch=Watch(red)
-        self.status='Waiting'
+        self.status='Waiting 等待中'
         self.last=None
         self.paused=False
         self.resume_count=0
@@ -30,11 +30,11 @@ class Session:
         self.finished=False
     def stage(self):
         w=self.watch
-        if w.state=='Locked':return 'START • BEFORE SHUFFLE'
-        if w.state=='Tracking':return 'IN MOTION • NOT FINAL'
+        if w.state=='Locked':return 'START 初始布局'
+        if w.state=='Tracking':return 'IN MOTION 移动中，非最终结果'
         if w.state=='Result':
-            if w.result is None:return 'LAST SEEN • TRACK LOST'
-            return 'PARTIAL MAP • AMBER = UNCERTAIN' if w.result<0 or w.doubt.any() or any(v[2] for v in w.rewards) else 'PREDICTED MAP'
+            if w.result is None:return 'TRACK LOST 跟踪丢失，显示最后位置'
+            return 'PARTIAL • Amber uncertain 橙框待确认' if w.result<0 or w.doubt.any() or any(v[2] for v in w.rewards) else 'PREDICTED MAP 预测地图'
         return None
     def process(self,img,t):
         if self.finished:return
@@ -42,10 +42,10 @@ class Session:
         if begin(img):
             self.finished=True
             msg=self.watch.freeze(t-self.pause_time)
-            self.status='BEGIN • capture stopped'
+            self.status='BEGIN • capture stopped 已停止截屏'
             return msg
         if img[::6,::6].max()<16:
-            self.status='Black image • check video or display mode'
+            self.status='Black screen 黑屏，请检查视频或显示模式'
             if not self.paused and self.watch.state=="Tracking":self.watch.doubt[:]=True
             return
         score=pause_score(img)
@@ -53,7 +53,7 @@ class Session:
             if not self.paused:self.pause_start=t
             self.paused=True
             self.resume_count=0
-            self.status='Playback paused • map frozen'
+            self.status='Paused • map frozen 暂停，地图已冻结'
             return
         if self.paused:
             self.resume_count+=1
@@ -73,7 +73,7 @@ class Session:
                 diff=np.abs(img[y,x,1].astype('i')-self.last[y,x])
                 if ((diff>10).sum((1,2))>=7).sum()<2:
                     self.still=True
-                    self.status='Still board • holding map'
+                    self.status='Still board 静止，地图保持不变'
                     w.last=t
                     return
             self.last=img[:,:,1].copy()
@@ -84,7 +84,7 @@ class Session:
         msg=self.watch.update(img,t)
         w=self.watch
         state=w.detail if w.state=='Scanning' else w.message
-        if w.state=='Locked' and (w.hits or not w.direct):state+=f' • {w.hits}/24 lids'
+        if w.state=='Locked' and (w.hits or not w.direct):state+=f' • {w.hits}/24 lids 箱盖'
         self.status=state+' • Frame '+str(self.n)
         return msg
     def point(self):

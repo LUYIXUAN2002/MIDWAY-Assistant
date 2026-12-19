@@ -233,7 +233,7 @@ def panel(root,game):
         new=reader.feed(hero_reader.identify(pic))
         if new!=w.selected_hero:
             w.selected_hero=new
-            hero.set('Auto • '+name(new) if new else heroes[0])
+            hero.set('Auto 自动 • '+name(new) if new else heroes[0])
             refresh()
     line('Live slots / 实时背包   •   Click to correct / 点击修正',WHITE)
     watch=AutoWatch()

@@ -1,4 +1,4 @@
-import selection, shortcuts
+import selection, shortcuts, overlay
 from theme import TITLE,NAME,VERSION,BLUE,ORANGE,NAVY,WHITE,INK,MUTED,mark
 import ctypes as ct
 from ctypes import wintypes as w
@@ -19,10 +19,7 @@ quit_now=threading.Event()
 selected=None
 monitor_area=None
 def speaker():
-    ps="""Add-Type -AssemblyName System.Speech
-$s=New-Object System.Speech.Synthesis.SpeechSynthesizer
-$s.Rate=2
-while ($null -ne ($line=[Console]::ReadLine())) { $s.Speak($line) }"""
+    from announcement import SCRIPT as ps,announcement
     try:
         with subprocess.Popen(['powershell.exe','-NoProfile','-NonInteractive','-Command',ps],stdin=subprocess.PIPE,text=True,creationflags=subprocess.CREATE_NO_WINDOW) as proc:
             while True:
@@ -31,9 +28,9 @@ while ($null -ne ($line=[Console]::ReadLine())) { $s.Speak($line) }"""
                 gen,line=line
                 if gen!=request[0]:continue
                 if proc.poll() is not None:raise RuntimeError('Voice unavailable')
-                proc.stdin.write(line+'\n');proc.stdin.flush()
+                proc.stdin.write(announcement(line)+'\n');proc.stdin.flush()
             proc.stdin.close()
-    except Exception:events.put(('audio','Voice unavailable • use display'))
+    except Exception:events.put(('audio','Voice unavailable 请查看屏幕，语音不可用'))
 from rewardmap import draw_map
 from live import live_data,paint_live
 from tkinter import filedialog, messagebox
@@ -60,7 +57,7 @@ def run_round(grab,job,cancel):
         except Exception as exc:
             retries+=1
             if retries>4:raise
-            events.put(('status',(gen,'Retrying capture '+str(retries)+'/4')))
+            events.put(('status',(gen,'Retrying capture 重试截屏 '+str(retries)+'/4')))
             cancel.wait(.2)
             continue
         retries=0
@@ -81,9 +78,9 @@ def run_round(grab,job,cancel):
         if stage and not sess.finished and (stage!=phase or now-lastmap>=.065):
             w=sess.watch
             if stage!=phase and w.state=='Locked':
-                initial=draw_map(w,'START • BEFORE SHUFFLE')
+                initial=draw_map(w,'START 初始布局')
             if stage!=phase and w.state=='Tracking':
-                initial=draw_map(w,'START • BEFORE SHUFFLE')
+                initial=draw_map(w,'START 初始布局')
             events.put(('live',(gen,(w.state,live_data(w),(w.moved or bool(w.burst)) if w.state=='Tracking' else False))))
             lastmap=now
         if stage and sess.finished:
@@ -95,22 +92,22 @@ def run_round(grab,job,cancel):
         if sess.finished:
             if msg and not cancel.is_set():speech.put((gen,msg))
             if stage is None:
-                return None,None,'No map','BEGIN appeared before a shuffle was tracked. Start before the rewards are covered.'
+                return None,None,'No map 无地图','BEGIN appeared before a shuffle was tracked. Start before the rewards are covered.\n未跟踪到洗牌就已出现 BEGIN，请在奖励被盖住前启动。'
             return current,initial,stage,sess.watch.message
         if now-lastshow>.15:
             label=sess.status.split(' • Frame ')[0]
-            if sess.watch.state=='Scanning' and label=='Board not detected':label='Scanning for rewards'
-            events.put(('status',(gen,f'{label}  ·  Frame {sess.n}')))
+            if sess.watch.state=='Scanning' and label=='Board not detected':label='Scanning for rewards 扫描奖励'
+            events.put(('status',(gen,f'{label}  ·  Frame 帧 {sess.n}')))
             lastshow=now
         cancel.wait(max(.001,(.085 if sess.watch.state=='Scanning' else .020)-(time.monotonic()-now)))
     if sess.watch.state=='Tracking' and sess.watch.moved and sess.watch.recent:
         w=sess.watch
         w.pos,w.miss,w.broken,w.doubt,_=w.recent[-1]
-        label='LAST SEEN • MANUAL STOP'
-        return draw_map(w,label),initial,label,'Stopped before BEGIN • last tracked positions'
+        label='MANUAL STOP 手动停止时的位置'
+        return draw_map(w,label),initial,label,'Stopped before BEGIN 提前停止，显示最后位置'
     if initial is not None:
-        return None,None,'No motion tracked','Only the reveal was detected. No final positions were confirmed.'
-    return None,None,'Stopped','No reward board was detected.'
+        return None,None,'No motion tracked 未检测到移动','Only the reveal was detected. No final positions were confirmed.\n仅识别到初始奖励，无法确认最终位置。'
+    return None,None,'Stopped 已停止','No reward board detected 未发现奖励区'
 
 def monitor():
     while not quit_now.is_set():
@@ -145,9 +142,10 @@ stage_name=''
 active=False
 cancel=None
 def line(parent,text,size,color):
-    a=tk.Label(parent,text=text,font=('Segoe UI',size,'bold'),bg=bg,fg=color,wraplength=398,justify='center')
+    a=tk.Label(parent,text=text,font=('Segoe UI',-round(size*1.3),'bold'),bg=bg,fg=color,wraplength=398,justify='center')
     a.pack(pady=4)
     return a
+store_opacity=overlay.slider(root)
 guide_btn=tk.Frame(root,bg=BLUE)
 guide_btn.pack(fill='x',padx=6,pady=4)
 shuffle_host=tk.Frame(root,bg=bg)
@@ -168,7 +166,7 @@ def wheel(e):
 root.bind('<MouseWheel>',wheel,add='+')
 body=tk.Frame(shuffle_host,bg=bg)
 body.pack(padx=9,pady=6)
-heading=line(body,'Ready • Full screen',13,WHITE)
+heading=line(body,'Ready 就绪 • Full screen 全屏',13,WHITE)
 panel=tk.Canvas(body,width=396,height=257,highlightthickness=0,bg=NAVY)
 panel.pack()
 def clear(text):
@@ -185,11 +183,11 @@ panel.bind('<Button-1>',switch_map)
 def showmap():
     if saved is None:return
     image=original if showing_start else saved
-    heading.config(text='Stopped • Starting board' if showing_start else 'Stopped • Last result')
-    note.config(text='Starting rewards before any moves' if showing_start else last_note)
+    heading.config(text='Stopped 已停止 • Start 初始布局' if showing_start else 'Stopped 已停止 • Result 最后结果')
+    note.config(text='Starting rewards 洗牌前的奖励' if showing_start else last_note)
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
-        audio.config(text=('Click map for result' if showing_start else 'Click map for starting board')+'')
+        audio.config(text=('Click for result 点击地图查看结果' if showing_start else 'Click for start 点击地图查看初始布局')+'')
     size=(270,175) if mode else (396,257)
     panel.config(width=size[0],height=size[1])
     panel.image=ImageTk.PhotoImage(image.resize(size))
@@ -202,9 +200,9 @@ def welcome():
     panel.create_text(198,111,text=NAME,fill=WHITE,font=('Segoe UI',-32,'bold'))
     panel.create_text(198,144,text=VERSION,fill=MUTED,font=('Segoe UI',-15,'bold'))
     panel.create_rectangle(171,165,225,168,fill=ORANGE,outline='')
-    panel.create_text(198,208,text='Items  /  背包   •   Live builds\nStart Shuffle   •   Mystery boxes',justify='center',fill=WHITE,font=('Segoe UI',-16))
+    panel.create_text(198,208,text='Items • Live builds  背包与实时合成\nStart Shuffle • Track boxes  开始追踪箱子',justify='center',fill=WHITE,font=('Segoe UI',-16))
 welcome()
-note=line(body,'GB  500     GS  150     BO  Book     HA  Life',10,WHITE)
+note=line(body,'GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命',10,WHITE)
 mode=''
 inventory_window=None
 guide_view=None
@@ -222,7 +220,7 @@ def layout():
         if saved is not None:showmap()
         else:panel.config(width=396,height=257)
     if mode:
-        limit=min(535,root.winfo_screenheight()-225) if not (active or saved is not None) else min(820,root.winfo_screenheight()-205)
+        limit=min(535,root.winfo_screenheight()-255) if not (active or saved is not None) else min(820,root.winfo_screenheight()-300)
         if active:limit-=field.winfo_reqheight()+57
         elif saved is not None:limit-=252
         viewport.config(height=max(156,limit))
@@ -230,9 +228,9 @@ def layout():
     for button,key in ((items_button,'items'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
         button.config(bg=ORANGE if mode==key or (not mode and key=='items') else NAVY,
                       fg=INK if mode==key or (not mode and key=='items') else WHITE)
-    items_button.config(text='背包 ×' if mode=='items' else 'Items 背包')
-    souvenir_button.config(text='纪念品胜率 ×' if mode=='souvenirs' else '纪念品胜率')
-    guide_button.config(text='古董图鉴 ×' if mode=='guide' else '古董图鉴')
+    items_button.config(text='Items\n背包 ×' if mode=='items' else 'Items\n背包')
+    souvenir_button.config(text='Souvenir win rates\n纪念品胜率 ×' if mode=='souvenirs' else 'Souvenir win rates\n纪念品胜率')
+    guide_button.config(text='Antiques\n古董图鉴 ×' if mode=='guide' else 'Antiques\n古董图鉴')
 
 def change_view(target):
     global mode,inventory_window,guide_view
@@ -290,13 +288,13 @@ game_hwnd=None
 user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
     change_view('items')
-items_button=tk.Button(guide_btn,text='Items 背包',command=show_items,relief='flat',
+items_button=tk.Button(guide_btn,text='Items\n背包',command=show_items,relief='flat',
           font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2')
 items_button.pack(side='left',expand=True,fill='x')
-guide_button=tk.Button(guide_btn,text='古董图鉴',command=open_guide,
+guide_button=tk.Button(guide_btn,text='Antiques\n古董图鉴',command=open_guide,
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 guide_button.pack(side='left',expand=True,fill='x',padx=(3,0))
-souvenir_button=tk.Button(guide_btn,text='纪念品胜率',command=lambda:change_view('souvenirs'),
+souvenir_button=tk.Button(guide_btn,text='Souvenir win rates\n纪念品胜率',command=lambda:change_view('souvenirs'),
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 souvenir_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 bar=tk.Frame(root,bg=bg)
@@ -306,27 +304,30 @@ step=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-13,'bold'))
 step.pack(pady=2)
 field=tk.Canvas(mini,width=224,height=124,bg=NAVY,highlightthickness=0)
 field.pack()
-live=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-12),wraplength=216)
+live=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-12),wraplength=340)
 live.pack(pady=2)
 def waiting():
-    step.config(text='SCANNING')
+    step.config(text='SCANNING 扫描中')
     field.delete('all')
-    field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for the reveal',width=170,font=('Segoe UI',-13),fill=MUTED)
-audio=line(root,'Full screen',9,MUTED)
+    field.create_text(field.winfo_reqwidth()/2,field.winfo_reqheight()/2,text='Waiting for reveal\n等待展示奖励',justify='center',width=170,font=('Segoe UI',-13),fill=MUTED)
+audio=line(root,'Full screen 全屏',9,MUTED)
 
 def screen_at(displays,x,y):
     return next((d for d in displays if d['left']<=x<d['left']+d['width'] and d['top']<=y<d['top']+d['height']),displays[0]).copy()
 
 def display_here(displays):
-    return screen_at(displays,root.winfo_rootx()+root.winfo_width()//2,root.winfo_rooty()+root.winfo_height()//2)
+    global monitor_area
+    if root.state()=='iconic' and monitor_area in displays:return monitor_area.copy()
+    monitor_area=screen_at(displays,root.winfo_rootx()+root.winfo_width()//2,root.winfo_rooty()+root.winfo_height()//2)
+    return monitor_area.copy()
 
 def set_area(area):
     global selected
     selected=area
     audio.config(text=selection.label(area))
     if saved is None:
-        heading.config(text='Ready • '+selection.label(area))
-        note.config(text='GB  500     GS  150     BO  Book     HA  Life')
+        heading.config(text='Ready 就绪 • '+selection.label(area))
+        note.config(text='GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命')
         welcome()
 
 def settings():
@@ -336,7 +337,7 @@ def settings():
             display=display_here(grab.monitors[1:])
         selection.choose(root,display,selected,set_area,keys.edit)
     except Exception as exc:
-        note.config(text='Settings unavailable • '+str(exc)[:80])
+        note.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
 
 def reset():
     global cancel,request,saved,original,stage_name
@@ -345,7 +346,7 @@ def reset():
     request=(request[0]+1,'Stopped',None,False)
     saved=original=cancel=None
     stage_name=''
-    finish('Ready • '+selection.label(selected),'GB  500     GS  150     BO  Book     HA  Life')
+    finish('Ready 就绪 • '+selection.label(selected),'GB 500 大袋   GS 150 小袋   BO Book 书   HA Life 生命')
     welcome()
 
 def toggle():
@@ -353,7 +354,7 @@ def toggle():
     global active,cancel,request,saved,original,stage_name
     if active:
         cancel.set()
-        action.config(state='disabled',text='Stopping…')
+        action.config(state='disabled',text='Stopping 正在停止…')
         return
     try:
         with mss.mss() as grab:
@@ -364,13 +365,13 @@ def toggle():
             else:
                 monitor_area=next((d for d in displays if selection.contains(d,selected)),None)
                 if monitor_area is None:
-                    heading.config(text='Selected area is unavailable')
-                    note.config(text='Open Settings to select a new area.')
+                    heading.config(text='Area unavailable 选区不可用')
+                    note.config(text='Reselect in Settings 请在设置中重新框选')
                     return
                 area=selected.copy()
     except Exception as e:
-        heading.config(text='Cannot capture display')
-        note.config(text=str(e)[:90])
+        heading.config(text='Cannot capture display 无法截屏')
+        note.config(text='Check monitor / 请检查显示器 • '+str(e)[:90])
         return
     active=True
     cancel=threading.Event()
@@ -381,25 +382,25 @@ def toggle():
     audio.pack_forget()
     settings_btn.pack_forget()
     save_btn.pack_forget()
-    live.config(text='Starting • '+selection.label(selected))
+    live.config(text='Starting 启动中 • '+selection.label(selected))
     field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
     layout()
     waiting()
-    action.config(text='Stop',width=9,bg=ORANGE,fg=INK)
-    root.title(TITLE+' • Running')
+    action.config(text='Stop 停止',width=0,bg=ORANGE,fg=INK)
+    root.title(TITLE+' • Running 运行中')
     root.update_idletasks()
     jobs.put((request,cancel))
 
-action=tk.Button(bar,text='Start Shuffle',command=toggle,relief='flat',font=('Segoe UI',11,'bold'),bg=NAVY,fg=WHITE,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
+action=tk.Button(bar,text='Start Shuffle\n开始洗牌',command=toggle,relief='flat',font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
 action.pack(side='left',fill='x',expand=True)
 def secondary(text,fn):
     return tk.Button(bar,text=text,command=fn,relief='flat',font=('Segoe UI',-14,'bold'),
                      bg=NAVY,fg=WHITE,activebackground=WHITE,activeforeground=BLUE,
                      padx=9,cursor='hand2')
-reset_btn=secondary('Reset',reset)
+reset_btn=secondary('Reset\n重置',reset)
 reset_btn.pack(side='left',fill='both',padx=(5,0))
-save_btn=secondary('Save',lambda:save())
-settings_btn=secondary('Settings',settings)
+save_btn=secondary('Save\n保存',lambda:save())
+settings_btn=secondary('Settings\n设置',settings)
 settings_btn.pack(side='left',fill='both',padx=(5,0))
 
 def finish(label,message):
@@ -416,7 +417,7 @@ def finish(label,message):
     mini.pack_forget()
     layout()
     audio.pack(pady=4)
-    action.config(state='normal',text='Start Shuffle',bg=NAVY,fg=WHITE,width=0)
+    action.config(state='normal',text='Start Shuffle\n开始洗牌',bg=NAVY,fg=WHITE,width=0)
     heading.config(text=label)
     note.config(text=message)
     if saved is not None:showmap()
@@ -433,26 +434,26 @@ def refresh():
             if v[0]!=request[0]:continue
             if k=='status':live.config(text=v[1])
             elif k=='paused':
-                step.config(text='PAUSED • map frozen')
-                live.config(text='Resume playback to continue')
+                step.config(text='PAUSED • map frozen 已暂停，地图冻结')
+                live.config(text='Resume to continue 恢复播放后继续')
             elif k=='live':
                 state,cells,moved=v[1]
-                step.config(text='REWARDS • waiting for lids' if state=='Locked' else ('TRACKING • live' if moved else 'LIDS • waiting for motion'))
+                step.config(text='REWARDS • waiting for lids 奖励已记录，等待盖箱' if state=='Locked' else ('TRACKING 实时跟踪' if moved else 'LIDS • waiting for motion 已盖箱，等待移动'))
                 paint_live(field,cells,field.winfo_reqwidth(),field.winfo_reqheight())
             elif k=='clear':waiting()
             elif k=='end':
                 saved,original,stage_name,msg=v[1]
                 finish(stage_name,msg)
-            elif k=='error':finish('Capture stopped • '+stage_name,v[1])
+            elif k=='error':finish('Capture stopped 截屏停止 • '+stage_name,v[1])
     except Exception as e:
         if active:cancel.set()
-        live.config(text='Display error')
-        note.config(text=str(e)[:90])
+        live.config(text='Display error 显示错误')
+        note.config(text='Check monitor / 请检查显示器 • '+str(e)[:90])
     finally:root.after(55,refresh)
 
 def save(event=None):
     if active or saved is None:return
-    path=filedialog.asksaveasfilename(parent=root,defaultextension='.png',initialfile=NAME+'-map.png',filetypes=[('PNG','*.png')])
+    path=filedialog.asksaveasfilename(parent=root,title='Save map 保存地图',defaultextension='.png',initialfile=NAME+'-map.png',filetypes=[('PNG','*.png')])
     if path:
         if original is None or stage_name.startswith('START'):saved.save(path)
         else:
@@ -460,11 +461,13 @@ def save(event=None):
             out.paste(original,(0,0));out.paste(saved,(0,700))
             out.save(path)
 def quit_app():
+    store_opacity()
     quit_now.set()
     if cancel:cancel.set()
     speech.put(None)
     root.destroy()
 keys=shortcuts.Keys(root,dict(items=show_items,guide=open_guide,shuffle=toggle,reset=reset,save=save))
+overlay.watch(root,keys)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()

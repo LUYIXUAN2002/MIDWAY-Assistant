@@ -49,11 +49,11 @@ def panel(parent,get_hero):
         cb.current(0)
         cb.pack(side='left',fill='x',expand=True,padx=1)
         return cb
-    text(w,'Souvenirs  /  纪念品胜率',WHITE,True)
+    text(w,'Souvenir win rates  /  纪念品胜率',WHITE,True)
     hero=combo(row(),['Follow Items / 跟随背包英雄']+[name(i) for i in range(10,41)],35)
     filters=row()
     metric=combo(filters,['Held win % / 持有胜率','Picked win % / 选取胜率'],21)
-    scope=combo(filters,['Full pool / 全部','Core / 常规','Flex / 弹性','Exclusive / 专属','Exclude non-door / 排除非门奖'],19)
+    scope=combo(filters,['Full pool / 全部','Core / 常规','Flex / 弹性','Exclusive / 专属','Door only / 仅门奖'],19)
     info=text(w,'')
     search=row()
     tk.Label(search,text='Search 搜索',bg=NAVY,fg=MUTED).pack(side='left')
@@ -88,10 +88,10 @@ def panel(parent,get_hero):
         nonlocal page
         page+=d
         draw()
-    prev=button(nav,'‹ 上页',lambda:move(-1))
+    prev=button(nav,'‹ Prev 上页',lambda:move(-1))
     count=tk.Label(nav,bg=NAVY,fg=WHITE,width=9)
     count.pack(side='left')
-    nxt=button(nav,'下页 ›',lambda:move(1))
+    nxt=button(nav,'Next 下页 ›',lambda:move(1))
     detail=text(w,'')
     text(w,'DotaTrack  •  2026-12-19  •  Historical / 历史数据')
     def mark(i):
@@ -142,10 +142,10 @@ def panel(parent,get_hero):
             tags=['Flex 弹性' if flex else 'Core 常规']
             if FREQ[i]==1:tags.append('Exclusive 专属')
             if no_door:tags.append('No door 非门奖')
-            if m:sample=f'{offers:,} offers 次提供 · {take:g}% 选取' if offers else 'No data 暂无数据'
+            if m:sample=f'{offers:,} offers 次提供 · {take:g}% taken 选取' if offers else 'No data 暂无数据'
             else:sample=f'{n:,} games 局'+(' ⚠ small 样本少' if n<100 else '')
             text(card,'   '+sample+'  ·  '+' / '.join(tags))
-        detail.config(text=('Offered count ≠ picks. — No rate. 提供次数不等于选取次数。' if m else
+        detail.config(text=('Offered count ≠ picks. 提供次数不等于选取次数。— No rate 暂无胜率' if m else
                     'Wins in games holding it. 持有该物品时的对局胜率。')+
                     (' * Missing rates excluded. 缺失数据不排名。' if comparing else
                     ' Tap choices, then Compare. 点选候选项后对比。'))

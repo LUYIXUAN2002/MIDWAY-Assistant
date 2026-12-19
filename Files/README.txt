@@ -1,4 +1,14 @@
-SHUFFLE-Traker 1.02a for Windows x64
+Quick start / 快速开始
+See README.md in the main folder for the full bilingual guide.
+完整双语说明请查看主目录的 README.md。
+
+Drag Opacity to adjust visibility. Press [ to hide or restore without stopping.
+拖动不透明度滑块调节透明效果。按 [ 隐藏或恢复窗口，追踪不会停止。
+Settings → Shortcuts → Show / Hide changes the global key. Select — to disable.
+设置 → 快捷键 → 显示或隐藏可修改全局按键。选择 — 可禁用。
+
+English / 英文
+SHUFFLE-Traker 1.02b for Windows x64
 
 Extract the whole ZIP. Double-click SHUFFLE-Traker.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
@@ -18,8 +28,7 @@ Press Start before the reveal. Stop keeps the latest available result.
 Reset stops capture and clears both maps. Your selected region remains
 in use until you change it or close the app. Reset or stop before changing
 Settings. If the game window moves, reselect its area.
-Keep the game visible and the camera still. A small map appears at the
-bottom left. The counter shows processed frames.
+Keep the game visible and the camera still. The map appears in the tracker window. The counter shows processed frames.
 
 SCANNING means the reward grid has not been located.
 REWARDS means the initial items have been sampled. The lid count shows
@@ -108,3 +117,25 @@ Stationary hero, correct hidden destinations    22/36 to 35/36
 Moving hero, correct hidden destinations        22/36 to 32/36
 These are simulated single exchanges. They do not measure live gameplay
 or whole-round accuracy. No external footage was used for training.
+
+简体中文 / Chinese
+
+Windows x64 安装与操作
+请完整解压，保留 Files 文件夹，双击带有宝箱图标的 SHUFFLE-Traker.exe。可以创建桌面快捷方式。请先安装带 pip 和 Tk 的 Python 3.12。首次启动需要联网。
+把窗口放在游戏所在的显示器上，默认全屏。开始前可在设置中框选范围，或输入像素宽高后点击左上角定位。右键取消。请包含游戏或视频的完整画面和 BEGIN 横幅，建议使用 16∶9。游戏窗口移动后请重新框选。停止会保留最近的结果。重置会清除两张地图，保留选区直至更改或退出。
+
+在展示奖励之前点击开始洗牌。保持游戏可见、镜头稳定。追踪窗口显示地图和已处理帧数。扫描中代表正在寻找奖励。奖励已记录代表已采集初始布局，箱盖数量表示已识别的盖箱数。盖箱后等待移动，实时跟踪时估计位置，每轮移动结束后确认交换。
+出现英文 BEGIN 时自动停止并显示结果。没有跟踪到移动时会显示提示。重新开始会清空上一轮，回放时先倒回展示前。仅凭盖住的箱子无法恢复奖励。
+
+行号 A–D 自上向下，列号 1–6 自左向右。GB 大金袋 500，GS 小金袋 150，BO 书，HA 生命。橙框待确认，问号表示未知。点击地图切换初始和最终位置。保存可导出 PNG。若初始识别正确而最终位置错误，可用从展示到开箱的录像排查交换过程。
+程序只在本地分析选区像素，不自动录像，不操作游戏。关闭窗口即可退出，请仅在允许的情况下使用。
+
+识别与测试
+程序使用局部对比度定位棋盘，另行检查过亮的 BEGIN 横幅，估计相邻位置及对角线上的同步交换。长距离移动、低帧率、压缩、镜头移动及重叠特效可能使无橙框的格子也出错。语音最多播报三个大金袋候选位置。
+rewards.npz 中两个极端随机树分类器使用两张游戏截图和首轮录像早期画面训练，样本包括旋转、缩放、亮度、模糊变化和空棋盘。实机模型检查相对行距的尺寸、颜色和纹理，视频模型还跨帧比较钱袋大小和书页颜色。不会在用户电脑上训练。
+同一录像后续四段重叠画面的两个亮度版本共八次开发测试中，初始标签正确数从 164/192 提高到 185/192。这是同一棋盘的重复识别，不能代表最终位置或新一轮准确率。
+
+0.16 版通过光流比较交换起止方向，重新配对时标橙框，并显示轮数及平均处理帧率。同一录像十二种时间和亮度变化中，初始标签相同，最终有 18/24 个标签始终一致，0.15 版为 12 个。一致并不保证正确。另一次相邻交换模拟中两版均正确定位 288 个箱子，模拟未包括特效或镜头移动。
+0.17 版识别到英文 PLAYBACK PAUSED 时会冻结地图、奖励统计和轮次。恢复播放后自动继续，跳转后请回到奖励展示前重新启动。BEGIN 仍会结束监测。无暂停横幅时也会检查箱盖是否静止。被遮挡或其他语言的横幅可能无法识别。
+实机模式通过成对血条和蓝条判断英雄遮挡，保留先前清晰的奖励读数。始终不可见时可能显示问号。交换期间反向检查轨迹，并用可见箱盖估计被遮挡的另一方，标记为橙框。血条不可见、多个英雄遮挡或特效可能导致误判。
+使用两张截图中的英雄区域模拟随机相邻交换，0.17 到 0.18 版的遮挡位置正确数在静止英雄场景从 22/36 提升到 35/36，在移动英雄场景从 22/36 提升到 32/36。这些单次交换模拟不代表实战或整轮准确率。未使用外部录像训练。

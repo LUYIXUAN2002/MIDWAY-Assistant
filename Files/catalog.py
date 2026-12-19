@@ -53,7 +53,7 @@ def panel(parent,chosen=0,fetch=True):
                     routes[i]=k
                     draw()
                 for n in range(len(x['routes'])):
-                    tk.Button(row,text=f'路线 {n+1}',command=lambda k=n:change(k),
+                    tk.Button(row,text=f'Route 路线 {n+1}',command=lambda k=n:change(k),
                               bg=ORANGE if n==idx else BLUE,fg=WHITE,relief='flat').pack(side='left',padx=2)
             ids=x['routes'][idx]+([44] if x['fee'] else [])
             for pos,j in enumerate(ids):
