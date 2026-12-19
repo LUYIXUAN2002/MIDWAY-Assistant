@@ -2,7 +2,7 @@ from PIL import Image
 from pathlib import Path
 from functools import lru_cache
 NAME='SHUFFLE-Traker'
-VERSION='1.01a'
+VERSION='1.01b'
 TITLE=f'{NAME} {VERSION}'
 BLUE='#0021A5'
 ORANGE='#FA4616'

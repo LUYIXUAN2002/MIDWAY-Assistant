@@ -1,0 +1,297 @@
+"""Read the six main HUD slots and compare them with the offline recipe guide."""
+from collections import Counter
+from itertools import product
+from functools import lru_cache
+from pathlib import Path
+import json, io, os, queue, threading, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from PIL import Image
+
+GUIDE=Path(__file__).resolve().parent.parent/'Antiques.html'
+def read_data():
+    text=GUIDE.read_text(encoding='utf8').split('const {items,names}=',1)[1]
+    return json.JSONDecoder().raw_decode(text)[0]
+data=read_data()
+NAMES={int(k):v for k,v in data['names'].items()}
+ITEMS={x['id']:x for x in data['items']}
+ICONS={"42":"vambrace","43":"reaver","45":"mystic_staff","46":"eagle","48":"consecrated_wraps","49":"pipe","50":"buckler","52":"enchanted_quiver","53":"dragon_lance","55":"necronomicon_3","56":"dagon_5","58":"pelt_of_the_old_wolf","59":"hyperstone","60":"talisman_of_evasion","62":"boots","63":"force_staff","64":"aether_lens","66":"ring_of_health","67":"ogre_axe","69":"chasm_stone","70":"mithril_hammer","72":"phylactery","73":"lesser_crit","75":"sange","76":"vanguard","77":"wind_lace","79":"vampire_fangs","81":"broom_handle","82":"broadsword","83":"relic","85":"falcon_blade","86":"mage_slayer","88":"phase_boots","89":"mask_of_madness","91":"quickening_charm","92":"ultimate_orb","94":"keen_optic","96":"fairys_trinket","98":"power_treads","100":"solar_crest","101":"glimmer_cape","103":"kaya","104":"yasha","105":"kaya_and_sange","106":"sange_and_yasha","107":"yasha_and_kaya","108":"bracer","109":"null_talisman","110":"wraith_band","112":"radiance","113":"crimson_guard","115":"demon_edge","118":"desolator","119":"helm_of_iron_will","120":"staff_of_wizardry","121":"fluffy_hat","122":"mantle","123":"sobi_mask","124":"ring_of_protection","125":"pers"}
+ICONS={int(k):v for k,v in ICONS.items()}
+def name(i):
+    return ' / '.join(NAMES[i])
+
+@lru_cache(None)
+def options(i):
+    # A component can be owned whole or built from its own ingredients.
+    if i not in ITEMS:return [((i,),0)]
+    x=ITEMS[i]
+    result=[((i,),0)]
+    for route in x['routes']:
+        for choice in product(*(options(p) for p in route)):
+            result.append((sum((p for p,f in choice),()),x['fee']+sum(f for p,f in choice)))
+    return result
+
+def suggest(slots,hero=0):
+    have=Counter(i for i in slots if i)
+    rows=[]
+    for i,x in ITEMS.items():
+        if hero and x['heroes'] and hero not in x['heroes']:continue
+        best=None
+        for parts,fee in options(i)[1:]:
+            need=Counter(parts)
+            used=sum((need & have).values())
+            if not used:continue
+            missing=tuple((need-have).elements())
+            score=(len(missing),-used,fee)
+            if best is None or score<best[0]:best=(score,i,missing,fee)
+        if best:rows.append(best)
+    return sorted(rows)
+
+def region(game):
+    h=game['height']
+    return dict(left=round(game['left']+game['width']/2+.115*h),
+                top=game['top']+round(.871*h),width=round(.19*h),height=round(.094*h))
+
+def tiles(frame):
+    w,h=frame.size
+    return [frame.crop((round(c*w/3),round(r*h/2),round((c+1)*w/3),round((r+1)*h/2)))
+            for r in range(2) for c in range(3)]
+
+def descriptor(im):
+    a=np.asarray(im.convert('RGB').resize((16,12),Image.Resampling.BILINEAR),dtype=np.float32)[1:-1,1:-1]
+    a=a-a.mean()
+    return a.ravel()/max(1.,np.linalg.norm(a))
+
+def variants(im):
+    w,h=im.size
+    for inset in (0,.055,.105):
+        for dx,dy in [(0,0),(-.04,0),(.04,0),(0,-.05),(0,.05)]:
+            pic=im.resize((64,48),Image.Resampling.BILINEAR)
+            canvas=Image.new('RGB',(72,56),(24,24,24))
+            canvas.paste(pic,(4+round(dx*64),4+round(dy*48)))
+            yield descriptor(canvas.crop((4-inset*40,4-inset*34,68+inset*40,52+inset*34)))
+
+class Matcher:
+    def __init__(self,images):
+        self.ids=list(images)
+        self.bank=np.array([list(variants(pic)) for pic in images.values()])
+    def match(self,pic):
+        if not self.ids:return 0
+        a=np.asarray(pic.convert('RGB'),dtype=float)
+        if a.mean(axis=2).std()<12:return 0
+        scores=np.einsum('ijk,k->ij',self.bank,descriptor(pic)).max(axis=1)
+        order=scores.argsort()
+        if scores[order[-1]]<.76 or (len(order)>1 and scores[order[-1]]-scores[order[-2]]<.08):return 0
+        return self.ids[order[-1]]
+
+def load_bank(out,stop):
+    cache=Path(os.getenv('LOCALAPPDATA',str(Path.home())))/'SHUFFLE-Traker'/'icons'
+    def fetch(pair):
+        i,key=pair
+        if stop.is_set():return None
+        path=cache/(key+'.png')
+        try:
+            if path.exists():
+                try:
+                    with Image.open(path) as im:return i,im.convert('RGB')
+                except OSError:pass
+            url='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/'+key+'.png'
+            with urllib.request.urlopen(url,timeout=5) as f:raw=f.read(512000)
+            with Image.open(io.BytesIO(raw)) as im:
+                if im.format!='PNG' or max(im.size)>512:return None
+                pic=im.convert('RGB')
+            try:
+                cache.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(raw)
+            except OSError:pass
+            return i,pic
+        except Exception:return None
+    try:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            images=dict(x for x in pool.map(fetch,ICONS.items()) if x)
+        out.put(Matcher(images))
+    except Exception:out.put(Matcher({}))
+
+class Stable:
+    def __init__(self):
+        self.previous=None
+        self.slots=[0]*6
+    def update(self,seen):
+        if self.previous is not None:
+            for j,i in enumerate(seen):
+                if i==self.previous[j]:self.slots[j]=i
+        self.previous=list(seen)
+        return self.slots.copy()
+
+def panel(root,game,display):
+    import tkinter as tk
+    from tkinter import ttk
+    import mss,selection
+    from theme import BLUE,NAVY,WHITE,ORANGE,MUTED,INK
+    w=tk.Toplevel(root)
+    w.title('SHUFFLE-Traker   •   Inventory / 背包')
+    w.attributes('-topmost',True)
+    w.configure(bg=NAVY,padx=9,pady=8)
+    w.resizable(False,False)
+    def line(text,color=MUTED):
+        lab=tk.Label(w,text=text,font=('Segoe UI',-13),bg=NAVY,fg=color,justify='left',anchor='w',wraplength=398)
+        lab.pack(fill='x',pady=2)
+        return lab
+    def btn(parent,text,fn,bg=BLUE):
+        b=tk.Button(parent,text=text,command=fn,font=('Segoe UI',-13,'bold'),relief='flat',
+                    cursor='hand2',bg=bg,fg=WHITE if bg!=ORANGE else INK,pady=4)
+        b.pack(side='left',expand=True,fill='both',padx=2)
+        return b
+    def row():
+        f=tk.Frame(w,bg=NAVY)
+        f.pack(fill='x',pady=3)
+        return f
+    heroes=['All heroes • 全部英雄']+[name(i) for i in range(10,41)]
+    hero=ttk.Combobox(w,values=heroes,state='readonly',font=('Segoe UI',-14),width=43)
+    hero.current(0)
+    hero.pack(fill='x',pady=3)
+    line('Click a slot to correct it • 点击格子修正物品',WHITE)
+    area=region(game)
+    stable=Stable()
+    pins={}
+    result=queue.Queue()
+    stop=threading.Event()
+    bank=None
+    paused=False
+    choosing=False
+    page=0
+    last=None
+    buttons=[]
+    rows=[row(),row()]
+    def edit(j):
+        dialog=tk.Toplevel(w)
+        dialog.title('Slot / 格子 '+str(j+1))
+        dialog.transient(w)
+        dialog.attributes('-topmost',True)
+        dialog.configure(bg=NAVY,padx=8,pady=8)
+        tk.Label(dialog,text='Search item / 搜索物品',fg=WHITE,bg=NAVY).pack()
+        query=tk.Entry(dialog,font=('Segoe UI',-16))
+        query.pack(fill='x')
+        box=tk.Listbox(dialog,width=41,height=12,font=('Segoe UI',-14),exportselection=False)
+        box.pack()
+        found=[]
+        def update(e=None):
+            found[:]=sorted([i for i in ICONS if query.get().strip().casefold() in name(i).casefold()],key=name)
+            box.delete(0,'end')
+            for i in found:box.insert('end',name(i))
+            if found:box.selection_set(0)
+        def setslot(i):
+            if i is None:pins.pop(j,None)
+            else:pins[j]=i
+            dialog.destroy()
+            refresh()
+        def confirm(e=None):
+            if box.curselection():setslot(found[box.curselection()[0]])
+        actions=tk.Frame(dialog,bg=NAVY)
+        actions.pack(fill='x')
+        btn(actions,'Auto 自动',lambda:setslot(None))
+        btn(actions,'Empty 空',lambda:setslot(0))
+        btn(actions,'Use 确定',confirm,ORANGE)
+        box.bind('<Double-1>',confirm)
+        query.bind('<KeyRelease>',lambda e:update() if e.keysym not in ('Return','Escape') else None)
+        dialog.bind('<Return>',confirm)
+        dialog.bind('<Escape>',lambda e:dialog.destroy())
+        update()
+        query.focus_set()
+    for j in range(6):
+        b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
+        b.config(width=16,height=3,font=('Segoe UI',-12),wraplength=122)
+        buttons.append(b)
+    status=line('Loading icons • 正在加载图标')
+    controls=row()
+    def toggle():
+        nonlocal paused
+        paused=not paused
+        pause.config(text='Resume 继续' if paused else 'Pause 暂停')
+        if not paused and bank is None:status.config(text='Loading icons • 正在加载图标')
+    pause=btn(controls,'Pause 暂停',toggle)
+    def select():
+        nonlocal area,choosing,stable
+        choosing=True
+        w.withdraw()
+        try:
+            pick=selection.select_rectangle(root,display,None,'Select 3 × 2 item slots / 框选六个物品格')
+            if pick:
+                if pick['width']<75 or pick['height']<36 or not 1.4<pick['width']/pick['height']<2.8:
+                    status.config(text='Select 3 × 2 slots • 请框选三列两行')
+                    return
+                area=pick
+                stable=Stable()
+                pins.clear()
+                refresh()
+        finally:
+            choosing=False
+            w.deiconify()
+    btn(controls,'Select slots 框选六格',select,ORANGE)
+    def clear():
+        pins.clear()
+        refresh()
+    btn(controls,'Unpin 取消锁定',clear)
+    heading=line('',WHITE)
+    cards=[line('',WHITE) for _ in range(3)]
+    nav=row()
+    def turn(delta):
+        nonlocal page
+        page+=delta
+        refresh()
+    prev=btn(nav,'‹   Prev 上页',lambda:turn(-1))
+    nxt=btn(nav,'Next 下页   ›',lambda:turn(1))
+    line('Parts only • Check gold and scrolls in shop\n仅匹配配件，请在商店确认金币和卷轴。')
+    def refresh():
+        nonlocal page,last
+        slots=[pins.get(j,i) for j,i in enumerate(stable.slots)]
+        key=(tuple(slots),hero.current())
+        if key!=last:page=0
+        last=key
+        for j,i in enumerate(slots):
+            buttons[j].config(text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else '—'),
+                              bg=BLUE if j in pins else INK)
+        matches=suggest(slots,hero.current()+9 if hero.current()>0 else 0)
+        prev.config(state='normal' if page else 'disabled')
+        nxt.config(state='normal' if (page+1)*3<len(matches) else 'disabled')
+        heading.config(text=(f'Builds / 合成   {page+1} / {(len(matches)+2)//3}' if matches else 'No matches • 暂无匹配')+
+                       ('   •   Pick hero / 选择英雄' if hero.current()==0 else ''))
+        for n,c in enumerate(cards):
+            idx=page*3+n
+            if idx>=len(matches):
+                c.config(text='',bg=NAVY,pady=0)
+                continue
+            score,i,missing,fee=matches[idx]
+            need=' + '.join(name(m) for m in missing)
+            detail='Need / 缺少   '+need if need else 'Parts complete / 配件齐全'
+            if fee:detail+=f'   •   Scrolls / 卷轴 {fee:,} G'
+            c.config(text=name(i)+'\n'+detail,bg=INK,fg=WHITE if missing else '#83F2BC',pady=5)
+    hero.bind('<<ComboboxSelected>>',lambda e:refresh())
+    def tick():
+        nonlocal bank
+        if stop.is_set():return
+        if bank is None and not result.empty():bank=result.get()
+        if not choosing and not paused and bank is not None:
+            try:
+                if bank.ids:
+                    with mss.mss() as grab:
+                        screen=grab.grab(area)
+                        frame=Image.frombytes('RGB',screen.size,screen.rgb)
+                    seen=[bank.match(t) for t in tiles(frame)]
+                    old=stable.slots.copy()
+                    if stable.update(seen)!=old:refresh()
+                    status.config(text=f'Live 实时   •   {len(bank.ids)}/{len(ICONS)} icons 图标   •   — Unknown / 空或未知')
+                else:status.config(text='Icons offline • 手动选择物品 / Click slots to enter items')
+            except Exception:
+                status.config(text='Capture failed • 请重新框选 / Select slots again')
+                stable.update([0]*6)
+                stable.update([0]*6)
+                refresh()
+        elif paused:status.config(text='Paused / 已暂停')
+        w.after(650,tick)
+    w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
+    refresh()
+    selection.position(w,display['left']+max(0,display['width']-w.winfo_reqwidth()-25),display['top']+40)
+    threading.Thread(target=load_bank,args=(result,stop),daemon=True).start()
+    tick()
+    return w

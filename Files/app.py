@@ -191,9 +191,27 @@ def open_guide(event=None):
         os.startfile(str(guide))
     except OSError as exc:
         messagebox.showerror(TITLE, 'Open Antiques.html from the extracted folder.\n请打开解压目录中的 Antiques.html。\n'+str(exc))
-guide_btn=tk.Button(root,text='Antiques  /  古董合成     F2',command=open_guide,
+inventory_window=None
+def show_items(event=None):
+    global inventory_window
+    if inventory_window is not None and inventory_window.winfo_exists():
+        inventory_window.lift()
+        return
+    try:
+        import inventory
+        with mss.mss() as grab:
+            d=display_here(grab.monitors[1:])
+        area=selected if selected and selection.contains(d,selected) else d
+        inventory_window=inventory.panel(root,area,d)
+    except Exception as exc:
+        messagebox.showerror(TITLE,str(exc))
+guide_btn=tk.Frame(root,bg=BLUE)
+tk.Button(guide_btn,text='Antiques 古董  F2',command=open_guide,
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',
-          cursor='hand2',pady=4)
+          cursor='hand2',pady=4).pack(side='left',expand=True,fill='x')
+tk.Button(guide_btn,text='Items 背包  F3',command=show_items,relief='flat',
+          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,pady=4,cursor='hand2').pack(side='left',expand=True,fill='x',padx=(3,0))
+root.bind('<F3>',show_items)
 guide_btn.pack(fill='x',padx=6)
 root.bind('<F2>',open_guide)
 bar=tk.Frame(root,bg=bg)

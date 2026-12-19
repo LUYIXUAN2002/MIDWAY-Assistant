@@ -96,7 +96,7 @@ def choose(root,display,current,accept):
     dlg.grab_set()
     dlg.focus_force()
 
-def select_rectangle(root,display,fixed):
+def select_rectangle(root,display,fixed,prompt=None):
     win=tk.Toplevel(root)
     win.overrideredirect(True)
     win.attributes('-topmost',True)
@@ -104,7 +104,7 @@ def select_rectangle(root,display,fixed):
     win.geometry(f"{display['width']}x{display['height']}")
     canvas=tk.Canvas(win,bg='#000000',cursor='crosshair',highlightthickness=0)
     canvas.pack(fill='both',expand=True)
-    tip='Click to place the rectangle' if fixed else 'Drag around the game view'
+    tip='Click to place the rectangle' if fixed else (prompt or 'Drag around the game view')
     hint=canvas.create_text(display['width']//2,36,text=tip+'   •   Esc to cancel',fill=WHITE,font=('Segoe UI',-24,'bold'))
     start=None
     result=None
