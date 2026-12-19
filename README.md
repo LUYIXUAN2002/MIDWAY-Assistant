@@ -1,20 +1,24 @@
 # SHUFFLE-Traker
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01b-Windows.zip)
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01c-Windows.zip)
 
-**Version 1.01b · Windows x64 · Dota 2 Mystery Shuffle**
+**Version 1.01c · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
 
 ## Live inventory · 实时背包
 
-1. Run the EXE and keep Dota visible in borderless windowed mode. Click **Items 背包** or press **F3** with the tracker focused. You can leave shuffle tracking stopped.
-2. Choose your hero in the floating panel to filter eligible recipes. With All heroes, results may include items your hero cannot buy.
-3. The panel checks the six main slots every 0.65 seconds and waits for two matching readings. If alignment is off, use **Select slots**. Drag tightly around the three columns and two rows of equipped items, excluding the backpack, neutral slot and stash. Reselect after moving the game. Keep the panel away from the slots.
-4. A dash means empty or unknown. Click a slot to search in English or Chinese and pin a correction. A dot marks pinned slots. Use **Unpin** after selling or replacing those items. **Pause** freezes readings. Close the panel to stop.
-5. Recommendations are alternatives. Each one assumes it can use your inventory independently. Parts complete means the listed parts match. Check your hero, gold and required scrolls in the shop. Fees include scrolls for intermediate parts still to be built. Regular shop items are matched as whole items.
+**Open SHUFFLE-Traker.exe and keep Dota visible.** The floating map starts automatically, independently of the shuffle Start button. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
 
-点击 **Items 背包**，选择英雄。识别不准时点击 **框选六格**，紧贴三列两行的主物品栏拖框，不含备用背包。点击格子可中英文搜索并锁定物品，换装备后点 **取消锁定**。每条推荐独立计算，配件齐全后仍需确认金币与卷轴。关闭悬浮窗即可停止背包识别。
+The tracker checks the six equipped slots every 250 ms, skipping repeat recognition on unchanged frames between periodic checks. Two consistent readings confirm a change. It follows the Dota 2 client area when the foreground window is named Dota 2. Otherwise it initially uses the selected game frame or the tracker's monitor. For a replay in a browser, use full screen.
+
+- **➜** shows a possible Antique or event component. Each suggestion uses the same inventory independently.
+- **✓** shows the parts you have. **+** shows what you still need. Scroll costs include intermediate recipes. Check your gold and scrolls in the game.
+- The default view covers all heroes. Choose your hero to restrict the suggestions. The tracker does not detect the hero.
+- A dash means empty or unknown. Click a slot to correct it. A correction clears when the recognized item changes. Unpin clears all corrections.
+- Pause holds the map. Closing the panel stops inventory capture. Click Items or press F3 in the main window to reopen it.
+
+启动程序后自动检测底部六格主物品栏，无需框选或点击开始。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。默认显示所有英雄的配方，可选择英雄筛选。关闭悬浮窗即停止检测，在主窗口按 F3 可重新打开。
 
 On first use the inventory panel requests 60 reference icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. Tested on synthetic slots only. Live Windows capture and recognition require validation.
 

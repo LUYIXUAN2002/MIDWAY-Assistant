@@ -40,4 +40,34 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual([bank.match(pic) for pic in tiles(hud)],[42,43,108,108,45,0])
         self.assertEqual(bank.match(sample()),0)
         self.assertEqual(Matcher({42:icons[42],43:icons[42]}).match(icons[42]),0)
+    def test_live_sequence(self):
+        from inventory import AutoWatch,plans
+        rng=np.random.default_rng(23)
+        icons={i:Image.fromarray(rng.integers(0,256,(7,9,3),dtype=np.uint8)).resize((88,64)) for i in ICONS}
+        bank=Matcher(icons)
+        for h in (720,1080,1152,1440,2160):
+            game=dict(left=-1920,top=10,width=round(h*16/9),height=h)
+            area=region(game)
+            watch=AutoWatch()
+            def step(ids):
+                frame=Image.new('RGB',(area['width'],area['height']),(25,22,24))
+                for j,i in enumerate(ids):
+                    if i:
+                        x,y=j%3,j//3
+                        a,b=round(x*frame.width/3),round(y*frame.height/2)
+                        dx,dy=round((x+1)*frame.width/3)-a,round((y+1)*frame.height/2)-b
+                        frame.paste(icons[i].resize((dx-4,dy-4)),(a+2,b+2))
+                return watch.read(frame,area,bank)
+            current=[0]*6
+            for ids in ([42],[42,43],[0,43,0,0,0,42],[0,45,0,0,0,42],[45],[]):
+                expected=ids+[0]*(6-len(ids))
+                self.assertEqual(step(ids),current)
+                current=expected
+                self.assertEqual(step(ids),expected)
+                for _ in range(10):self.assertEqual(step(ids),expected)
+                if 42 in ids and len(ids)>1:
+                    target=plans(expected)[0]
+                    self.assertEqual(target[1:4],(41,(),3000))
+                if not ids:self.assertFalse(plans(current))
+
 if __name__=='__main__':unittest.main()

@@ -31,7 +31,7 @@ def options(i):
             result.append((sum((p for p,f in choice),()),x['fee']+sum(f for p,f in choice)))
     return result
 
-def suggest(slots,hero=0):
+def plans(slots,hero=0):
     have=Counter(i for i in slots if i)
     rows=[]
     for i,x in ITEMS.items():
@@ -43,9 +43,15 @@ def suggest(slots,hero=0):
             if not used:continue
             missing=tuple((need-have).elements())
             score=(len(missing),-used,fee)
-            if best is None or score<best[0]:best=(score,i,missing,fee)
+            if best is None or score<best[0]:best=(score,i,missing,fee,tuple((need & have).elements()))
         if best:rows.append(best)
     return sorted(rows)
+
+def suggest(slots,hero=0):
+    return [x[:4] for x in plans(slots,hero)]
+
+def describe(ids):
+    return ' + '.join(name(i)+(f' ×{n}' if n>1 else '') for i,n in Counter(ids).items())
 
 def region(game):
     h=game['height']
@@ -123,6 +129,29 @@ class Stable:
         self.previous=list(seen)
         return self.slots.copy()
 
+class AutoWatch:
+    """Poll a small bottom HUD crop. Commit a complete board only after two equal reads."""
+    def __init__(self):
+        self.slots=[0]*6
+        self.last=None
+        self.previous=None
+        self.location=None
+        self.idle=0
+    def read(self,frame,location,bank):
+        if location!=self.location:
+            self.__init__()
+            self.location=location.copy()
+        stamp=np.asarray(frame.resize((48,24)),dtype=np.int16)
+        changed=self.last is None or np.max(abs(stamp-self.last))>=12
+        self.idle+=1
+        if changed or self.idle>=8 or self.previous!=self.slots:
+            self.last=stamp
+            self.idle=0
+            ids=[bank.match(t) for t in tiles(frame)]
+            if ids==self.previous:self.slots=ids
+            self.previous=ids
+        return self.slots.copy()
+
 def panel(root,game,display):
     import tkinter as tk
     from tkinter import ttk
@@ -150,15 +179,13 @@ def panel(root,game,display):
     hero=ttk.Combobox(w,values=heroes,state='readonly',font=('Segoe UI',-14),width=43)
     hero.current(0)
     hero.pack(fill='x',pady=3)
-    line('Click a slot to correct it • 点击格子修正物品',WHITE)
-    area=region(game)
-    stable=Stable()
+    line('AUTO   •   Bottom inventory / 自动识别底部物品栏',WHITE)
+    watch=AutoWatch()
     pins={}
     result=queue.Queue()
     stop=threading.Event()
     bank=None
     paused=False
-    choosing=False
     page=0
     last=None
     buttons=[]
@@ -182,7 +209,7 @@ def panel(root,game,display):
             if found:box.selection_set(0)
         def setslot(i):
             if i is None:pins.pop(j,None)
-            else:pins[j]=i
+            else:pins[j]=(i,watch.slots[j])
             dialog.destroy()
             refresh()
         def confirm(e=None):
@@ -200,7 +227,7 @@ def panel(root,game,display):
         query.focus_set()
     for j in range(6):
         b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
-        b.config(width=16,height=3,font=('Segoe UI',-12),wraplength=122)
+        b.config(width=16,height=2,font=('Segoe UI',-12),wraplength=122)
         buttons.append(b)
     status=line('Loading icons • 正在加载图标')
     controls=row()
@@ -210,30 +237,20 @@ def panel(root,game,display):
         pause.config(text='Resume 继续' if paused else 'Pause 暂停')
         if not paused and bank is None:status.config(text='Loading icons • 正在加载图标')
     pause=btn(controls,'Pause 暂停',toggle)
-    def select():
-        nonlocal area,choosing,stable
-        choosing=True
-        w.withdraw()
-        try:
-            pick=selection.select_rectangle(root,display,None,'Select 3 × 2 item slots / 框选六个物品格')
-            if pick:
-                if pick['width']<75 or pick['height']<36 or not 1.4<pick['width']/pick['height']<2.8:
-                    status.config(text='Select 3 × 2 slots • 请框选三列两行')
-                    return
-                area=pick
-                stable=Stable()
-                pins.clear()
-                refresh()
-        finally:
-            choosing=False
-            w.deiconify()
-    btn(controls,'Select slots 框选六格',select,ORANGE)
     def clear():
         pins.clear()
         refresh()
     btn(controls,'Unpin 取消锁定',clear)
     heading=line('',WHITE)
-    cards=[line('',WHITE) for _ in range(3)]
+    cards=[]
+    for _ in range(3):
+        box=tk.Frame(w,bg=INK)
+        box.pack(fill='x',pady=2)
+        labels=[]
+        for color in (WHITE,'#83F2BC','#FFBD80'):
+            label=tk.Label(box,fg=color,bg=INK,anchor='w',justify='left',wraplength=395,font=('Segoe UI',-13,'bold' if not labels else 'normal'))
+            labels.append(label)
+        cards.append(labels)
     nav=row()
     def turn(delta):
         nonlocal page
@@ -241,57 +258,70 @@ def panel(root,game,display):
         refresh()
     prev=btn(nav,'‹   Prev 上页',lambda:turn(-1))
     nxt=btn(nav,'Next 下页   ›',lambda:turn(1))
-    line('Parts only • Check gold and scrolls in shop\n仅匹配配件，请在商店确认金币和卷轴。')
+    line('Check gold in shop • 请在商店确认金币')
     def refresh():
         nonlocal page,last
-        slots=[pins.get(j,i) for j,i in enumerate(stable.slots)]
+        for j in list(pins):
+            if pins[j][1]!=watch.slots[j]:pins.pop(j)
+        slots=[pins[j][0] if j in pins else i for j,i in enumerate(watch.slots)]
         key=(tuple(slots),hero.current())
         if key!=last:page=0
         last=key
         for j,i in enumerate(slots):
             buttons[j].config(text=('• ' if j in pins else '')+('\n'.join(NAMES[i]) if i else '—'),
                               bg=BLUE if j in pins else INK)
-        matches=suggest(slots,hero.current()+9 if hero.current()>0 else 0)
+        matches=plans(slots,hero.current()+9 if hero.current()>0 else 0)
         prev.config(state='normal' if page else 'disabled')
         nxt.config(state='normal' if (page+1)*3<len(matches) else 'disabled')
-        heading.config(text=(f'Builds / 合成   {page+1} / {(len(matches)+2)//3}' if matches else 'No matches • 暂无匹配')+
-                       ('   •   Pick hero / 选择英雄' if hero.current()==0 else ''))
+        heading.config(text=(f'Builds / 合成   {page+1} / {(len(matches)+2)//3}' if matches else 'Watching for parts • 等待配件')+
+                       ('   •   All heroes / 全部英雄' if hero.current()==0 else ''))
         for n,c in enumerate(cards):
             idx=page*3+n
             if idx>=len(matches):
-                c.config(text='',bg=NAVY,pady=0)
+                for lab in c:lab.pack_forget()
                 continue
-            score,i,missing,fee=matches[idx]
-            need=' + '.join(name(m) for m in missing)
-            detail='Need / 缺少   '+need if need else 'Parts complete / 配件齐全'
-            if fee:detail+=f'   •   Scrolls / 卷轴 {fee:,} G'
-            c.config(text=name(i)+'\n'+detail,bg=INK,fg=WHITE if missing else '#83F2BC',pady=5)
+            score,i,missing,fee,held=matches[idx]
+            title='➜  '+name(i)
+            own='✓  '+describe(held)
+            need='+  '+describe(missing) if missing else 'Parts complete / 配件齐全'
+            if fee:need+=f'   •   Scrolls / 卷轴 {fee:,} G'
+            for lab,text in zip(c,(title,own,need)):
+                lab.config(text=text)
+                if not lab.winfo_manager():lab.pack(fill='x',padx=6)
     hero.bind('<<ComboboxSelected>>',lambda e:refresh())
     def tick():
-        nonlocal bank
+        nonlocal bank,watch
         if stop.is_set():return
         if bank is None and not result.empty():bank=result.get()
-        if not choosing and not paused and bank is not None:
+        if not paused and bank is not None:
             try:
                 if bank.ids:
+                    view=game()
+                    if view is None:
+                        status.config(text='Dota minimized / 游戏最小化')
+                        w.after(300,tick)
+                        return
+                    area=region(view)
                     with mss.mss() as grab:
                         screen=grab.grab(area)
                         frame=Image.frombytes('RGB',screen.size,screen.rgb)
-                    seen=[bank.match(t) for t in tiles(frame)]
-                    old=stable.slots.copy()
-                    if stable.update(seen)!=old:refresh()
+                    old=watch.slots.copy()
+                    moved=area!=watch.location
+                    new=watch.read(frame,area,bank)
+                    if moved:pins.clear()
+                    if new!=old or moved:refresh()
                     status.config(text=f'Live 实时   •   {len(bank.ids)}/{len(ICONS)} icons 图标   •   — Unknown / 空或未知')
                 else:status.config(text='Icons offline • 手动选择物品 / Click slots to enter items')
             except Exception:
-                status.config(text='Capture failed • 请重新框选 / Select slots again')
-                stable.update([0]*6)
-                stable.update([0]*6)
+                status.config(text='Retrying screen capture / 正在重试截屏')
+                watch=AutoWatch()
+                pins.clear()
                 refresh()
         elif paused:status.config(text='Paused / 已暂停')
-        w.after(650,tick)
+        w.after(250,tick)
     w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
     refresh()
-    selection.position(w,display['left']+max(0,display['width']-w.winfo_reqwidth()-25),display['top']+40)
+    selection.position(w,display['left']+max(0,display['width']-w.winfo_reqwidth()-25),display['top']+12)
     threading.Thread(target=load_bank,args=(result,stop),daemon=True).start()
     tick()
     return w

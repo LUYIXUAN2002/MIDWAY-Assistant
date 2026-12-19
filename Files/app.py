@@ -192,6 +192,29 @@ def open_guide(event=None):
     except OSError as exc:
         messagebox.showerror(TITLE, 'Open Antiques.html from the extracted folder.\n请打开解压目录中的 Antiques.html。\n'+str(exc))
 inventory_window=None
+def inventory_area():
+    # Follow a visible foreground Dota window, including a window on another monitor.
+    global game_hwnd
+    fg=user.GetForegroundWindow()
+    title=ct.create_unicode_buffer(256)
+    user.GetWindowTextW(w.HWND(fg),title,len(title))
+    if title.value.strip().lower()=='dota 2':
+        game_hwnd=fg
+    if game_hwnd:
+        hwnd=w.HWND(game_hwnd)
+        rect=w.RECT()
+        pt=w.POINT()
+        user.GetWindowTextW(hwnd,title,len(title))
+        if title.value.strip().lower()!='dota 2' or not user.IsWindowVisible(hwnd):
+            game_hwnd=None
+        elif user.IsIconic(hwnd):
+            return None
+        elif user.GetClientRect(hwnd,ct.byref(rect)) and user.ClientToScreen(hwnd,ct.byref(pt)) and rect.right>=640 and rect.bottom>=360:
+            return dict(left=pt.x,top=pt.y,width=rect.right,height=rect.bottom)
+    if selected:return selected.copy()
+    with mss.mss() as grab:return display_here(grab.monitors[1:])
+game_hwnd=None
+user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
     global inventory_window
     if inventory_window is not None and inventory_window.winfo_exists():
@@ -201,8 +224,7 @@ def show_items(event=None):
         import inventory
         with mss.mss() as grab:
             d=display_here(grab.monitors[1:])
-        area=selected if selected and selection.contains(d,selected) else d
-        inventory_window=inventory.panel(root,area,d)
+        inventory_window=inventory.panel(root,inventory_area,d)
     except Exception as exc:
         messagebox.showerror(TITLE,str(exc))
 guide_btn=tk.Frame(root,bg=BLUE)
@@ -403,4 +425,5 @@ root.bind('<Escape>',lambda e:toggle() if active else None)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()
+root.after(400,show_items)
 root.mainloop()
