@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03g
+# MIDWAY Assistant / 迷乱奇境助手 1.03h
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03g/MIDWAY-Assistant-1.03g-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -15,9 +15,21 @@
 
 **[Installation and first round / 下载安装与第一局使用说明](START-HERE.txt)**
 
-**Items is now the home page.** Select **Check Items** to start reading your six inventory slots. For Mystery Shuffle, select **Shuffle → Start Shuffle**. Both tools use the same window.
+## Updates / 软件更新
 
-**背包识别现已设为首页。** 点击**开始识别**监测底部六格背包。猜箱子请点击**洗牌 → 开始洗牌**。两个功能共用同一个窗口。
+**Install 1.03h once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+
+**1.03g 及更早版本请先手动安装一次 1.03h**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+
+| Mode / 模式 | English | 简体中文 |
+| --- | --- | --- |
+| Check at startup / 启动时检查 | Default. Checks GitHub for a stable release. An orange dot on Settings indicates news. Choose **Download update** to install. | 默认仅在启动时查询 GitHub 稳定版。设置按钮出现橙色提示时，进入更新页面点击**下载更新**。 |
+| Auto-update / 自动更新 | Downloads the same edition while idle. Close and reopen the app after it says ready. | 空闲时自动下载同一版本类型。提示就绪后关闭并重新打开应用。 |
+| Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
+
+Updates use GitHub release metadata and SHA-256 checksums. No screenshots or inventory data are sent to check for updates. Stop Items and Shuffle to let queued downloads proceed. Keep the hidden `.midway-updates` folder with the app. If the new window cannot initialize, the launcher tries the previous version. A shortcut should point to the original EXE.
+
+更新通过 GitHub 发布信息和 SHA-256 校验文件。检查更新不会上传截图或背包数据。停止背包识别和洗牌后即可继续下载。请保留应用目录下的 `.midway-updates` 文件夹。新版窗口无法初始化时，启动器会尝试恢复旧版。快捷方式请指向原来的 EXE。
 
 ## Start here / 快速开始
 

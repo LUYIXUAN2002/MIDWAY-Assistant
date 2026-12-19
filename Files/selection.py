@@ -35,7 +35,7 @@ def position(win,x,y):
     handle=hwnd(win.winfo_id(),2)
     ct.windll.user32.SetWindowPos(wt.HWND(handle),wt.HWND(-1),x,y,0,0,0x0011)
 
-def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=None,playing=False):
+def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=None,playing=False,updater=None):
     dlg=tk.Toplevel(root)
     dlg.title('Settings 设置')
     dlg.transient(root)
@@ -89,7 +89,18 @@ def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=
             dlg.focus_force()
     button('Select area 框选区域',begin)
     info=line('Include the full game view and BEGIN banner.\n请包含完整游戏画面和 BEGIN 横幅。',MUTED)
-    button('Shortcuts / 快捷键',lambda:edit_keys(dlg))
+    actions=tk.Frame(box,bg=NAVY)
+    actions.pack(fill='x')
+    def updates():
+        box.pack_forget()
+        def back():
+            updater.view.destroy()
+            box.pack(padx=4,pady=4)
+        updater.panel(dlg,back)
+    for title,fn in [('Shortcuts 快捷键',lambda:edit_keys(dlg)),('Updates 更新',updates)]:
+        if fn is updates and updater is None:continue
+        tk.Button(actions,text=title,command=fn,bg=BLUE,fg=WHITE,cursor='hand2',
+                  relief='flat',font=('Segoe UI',-15,'bold'),pady=6).pack(side='left',fill='x',expand=True,padx=2)
     if test:
         def toggle_test():
             dlg.destroy()

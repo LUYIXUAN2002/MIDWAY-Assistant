@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03g   |   迷乱奇境助手
+MIDWAY Assistant 1.03h   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -52,7 +52,15 @@ a PNG. Amber means uncertain, including inferred swaps. Reset clears the maps.
 GB = 500 gold 大金袋    GS = 150 gold 小金袋    BO = book 书    HA = life 红心
 Rows A–D from top, columns 1–6 from left. 行号从上到下，列号从左到右。
 
-5. Help / 排查
+5. Updates / 软件更新
+Settings → Updates → Auto-update. The default only checks at startup.
+Stop Items and Shuffle to download. Once ready, reopen the same EXE.
+Choose Manual only to turn off startup checks.
+设置 → 更新 → 自动更新。默认只在启动时检查。
+请先停止背包识别和洗牌。下载就绪后重新打开原来的 EXE。
+选择“仅手动检查”可关闭启动检查。
+
+6. Help / 排查
 No map? Include the entire 16:9 game view, including the English BEGIN banner.
 Start before the reveal. A covered board or a moving camera can cause errors.
 没有地图？请包含完整 16:9 游戏画面和英文 BEGIN 横幅，在展示奖励之前启动。

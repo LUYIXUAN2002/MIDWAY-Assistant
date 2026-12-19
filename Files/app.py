@@ -410,7 +410,7 @@ def settings():
     try:
         with mss.mss() as grab:
             display=display_here(grab.monitors[1:])
-        selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events')
+        selection.choose(root,display,selected,set_area,keys.edit,lambda:change_view('test'),mode=='test',lambda:change_view('events'),mode=='events',updater)
     except Exception as exc:
         audio.config(text='Settings unavailable 无法打开设置 • '+str(exc)[:80])
 
@@ -545,15 +545,23 @@ def save(event=None):
             out.paste(render(original),(0,0));out.paste(render(saved),(0,700))
             out.save(path)
 def quit_app():
+    updater.cancel.set()
     store_opacity()
     quit_now.set()
     if cancel:cancel.set()
     speech.put(None)
     root.destroy()
+from boot import ready
+from updates import Updater
+def update_notice(text):
+    settings_btn.config(text='Settings •\n设置 •',fg='#FFBA8B')
+    if not active:audio.config(text=text)
+updater=Updater(root,lambda:active or inventory_window is not None or mode=='test',update_notice)
 layout()
 keys=shortcuts.Keys(root,dict(items=lambda *args:change_view("items"),guide=open_guide,shuffle=toggle,reset=reset,save=save))
 overlay.watch(root,keys)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()
+root.after_idle(ready)
 root.mainloop()

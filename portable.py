@@ -2,7 +2,7 @@ from pathlib import Path
 import sys, zipfile
 base=Path(sys.argv[1])
 packages=Path(sys.argv[2])
-with zipfile.ZipFile("MIDWAY-Assistant-1.03g-Windows.zip") as app, zipfile.ZipFile("MIDWAY-Assistant-1.03g-All-You-Can-Eat-Windows-x64.zip","w",zipfile.ZIP_DEFLATED) as out:
+with zipfile.ZipFile("MIDWAY-Assistant-1.03h-Windows.zip") as app, zipfile.ZipFile("MIDWAY-Assistant-1.03h-All-You-Can-Eat-Windows-x64.zip","w",zipfile.ZIP_DEFLATED) as out:
     for n in app.namelist():
         data=app.read(n)
         if n=='README.md':

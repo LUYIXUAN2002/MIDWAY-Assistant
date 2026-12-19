@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo Starting MIDWAY Assistant / 正在启动 MIDWAY Assistant
-title MIDWAY Assistant 1.03g
+title MIDWAY Assistant 1.03h
 cd /d "%~dp0"
 if exist "Runtime\python.exe" goto portable
 if not exist ".venv\Scripts\python.exe" (
@@ -11,11 +11,11 @@ if not exist ".venv\Scripts\python.exe" (
 if errorlevel 1 echo Installing dependencies / 正在安装依赖
 if errorlevel 1 ".venv\Scripts\python.exe" -m pip install "numpy==2.2.6" "mss>=9,<11" "pillow>=10" "opencv-python-headless==4.12.0.88"
 if errorlevel 1 goto fail
-".venv\Scripts\python.exe" app.py
+".venv\Scripts\python.exe" boot.py
 if errorlevel 1 goto fail
 exit /b
 :portable
-"Runtime\python.exe" -E -s -B app.py
+"Runtime\python.exe" -E -s -B boot.py
 if errorlevel 1 goto damaged
 exit /b 0
 :damaged

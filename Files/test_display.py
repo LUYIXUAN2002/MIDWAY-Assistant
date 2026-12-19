@@ -38,6 +38,18 @@ class Display(unittest.TestCase):
             self.assertTrue(app.home.winfo_manager())
             self.assertFalse(app.action.winfo_manager())
             self.assertIsNone(app.inventory_window)
+            import selection
+            display=dict(left=0,top=0,width=1280,height=720)
+            selection.choose(app.root,display,None,lambda area:None,lambda dlg:None,updater=app.updater)
+            dlg=next(c for c in app.root.winfo_children() if isinstance(c,tk.Toplevel))
+            def walk(w):
+                for child in w.winfo_children():
+                    yield child
+                    yield from walk(child)
+            next(b for b in walk(dlg) if isinstance(b,tk.Button) and b.cget('text')=='Updates 更新').invoke()
+            app.root.update_idletasks()
+            self.assertEqual(set(app.updater.buttons),{'manual','notify','auto'})
+            dlg.destroy()
             app.shuffle_button.invoke()
             app.root.update_idletasks()
             self.assertTrue(app.action.winfo_manager())
