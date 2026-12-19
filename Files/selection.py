@@ -35,7 +35,7 @@ def position(win,x,y):
     handle=hwnd(win.winfo_id(),2)
     ct.windll.user32.SetWindowPos(wt.HWND(handle),wt.HWND(-1),x,y,0,0,0x0011)
 
-def choose(root,display,current,accept,edit_keys,test=None,testing=False):
+def choose(root,display,current,accept,edit_keys,test=None,testing=False,events=None,playing=False):
     dlg=tk.Toplevel(root)
     dlg.title('Settings 设置')
     dlg.transient(root)
@@ -94,7 +94,12 @@ def choose(root,display,current,accept,edit_keys,test=None,testing=False):
         def toggle_test():
             dlg.destroy()
             test()
-        button('Exit test mode 退出测试模式' if testing else 'Test mode 测试模式 · Beta',toggle_test)
+        button('Exit test mode 退出测试模式' if testing else 'Test mode · Sideshows 测试模式 · 杂耍表演',toggle_test)
+    if events:
+        def toggle_events():
+            dlg.destroy()
+            events()
+        button('Exit events 退出往期小游戏' if playing else 'Test mode · Event games 测试模式 · 往期小游戏',toggle_events)
     dlg.update_idletasks()
     position(dlg,display['left']+(display['width']-dlg.winfo_reqwidth())//2,
              display['top']+(display['height']-dlg.winfo_reqheight())//2)

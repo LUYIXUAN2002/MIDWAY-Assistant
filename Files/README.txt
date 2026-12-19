@@ -8,7 +8,7 @@ Settings → Shortcuts → Show / Hide changes the global key. Click Record, pre
 设置 → 快捷键 → 显示或隐藏可修改全局按键。点击 Record，按下快捷键，点击 Done 保存。点击清除可禁用。
 
 English / 英文
-MIDWAY Assistant 1.03a for Windows x64
+MIDWAY Assistant 1.03b for Windows x64
 
 Extract the whole ZIP. Double-click MIDWAY Assistant.exe with the box icon.
 Keep the Files folder beside it. A desktop shortcut can point to the EXE.
@@ -142,9 +142,9 @@ rewards.npz 中两个极端随机树分类器使用两张游戏截图和首轮�
 
 ## Test mode / 测试模式
 
-Experimental features stay off at startup. Stop shuffle tracking and open **Settings → Test mode** to start a local preview. Keep the top-left title and play area clear. The dark rectangle masks the assistant. Leave the camera still. **Exit test** stops the preview. All game inputs remain manual.
+Experimental features stay off at startup. Stop shuffle tracking and open **Settings → Test mode · Sideshows** to start a local preview. Keep the top-left title and play area clear. The dark rectangle masks the assistant. Leave the camera still. **Exit test** stops the preview. All game inputs remain manual.
 
-实验功能默认关闭。停止洗牌追踪后，点击**设置 → 测试模式**开启本地预览。不要遮挡左上角标题和游戏区域。深色矩形用于遮住助手窗口。保持镜头固定，点击**退出测试**停止预览。所有游戏操作均由玩家完成。
+实验功能默认关闭。停止洗牌追踪后，点击**设置 → 测试模式 · 杂耍表演**开启本地预览。不要遮挡左上角标题和游戏区域。深色矩形用于遮住助手窗口。保持镜头固定，点击**退出测试**停止预览。所有游戏操作均由玩家完成。
 
 | Tool / 功能 | English | 简体中文 |
 | --- | --- | --- |
@@ -156,4 +156,35 @@ Experimental features stay off at startup. Stop shuffle tracking and open **Sett
 The new tools have synthetic tests only for Cannonball and Balance Act. Real gameplay accuracy is unknown. Chinese titles are working translations. The app has kept the previous settings folder for existing users.
 
 大炮和走钢丝仅通过模拟测试，实战准确率未知。中文名称为暂译。为保留旧版用户设置，沿用原配置目录。
+
+
+## Event games / 往期小游戏
+
+**Settings → Test mode · Event games** opens a separate section in the same window. Stop shuffle tracking first. Select the event and game. Nothing starts automatically. The Exit button returns to an active inventory or the main view.
+
+先停止猜箱子追踪，进入**设置 → 测试模式 · 往期小游戏**，选择活动和小游戏。面板默认隐藏，点击退出即可回到已开启的背包或主界面。
+
+| Event / 活动 | Games / 小游戏 |
+| --- | --- |
+| Crownfall I / 倾天之战第一幕 | Gone Fishin’ 池塘钓鱼 |
+| Crownfall II / 第二幕 | Bat Racer 蝙蝠竞速 · Oasis Fishing 绿洲钓鱼 · Sand Fishing 沙海捕鱼 |
+| Crownfall III / 第三幕 | Sleet Fighter 冰原格斗 · Dragon Chess 龙棋 · Zaug’s Lair 扎格巢穴 |
+| Crownfall IV / 第四幕 | Castle Carnage 城堡攻坚 · Spoon Man 炸弹迷宫 · Spleen Sweeper 扫雷 · Nest of Thorns 荆棘之巢 |
+| Dark Carnival I / 暗黑狂欢第一幕 | Pick the Lock 开锁 · Boot Breaker 击靴打砖块 · Blimp Jump 飞艇跳跃 · Automaton Assembly 机械组装 · Automaton Attack 机械突袭 |
+
+**Dragon Chess** — Set rows and columns first. Click Scan and drag around just the settled gems on the same monitor. The one-time crop is processed locally. Check and repaint any incorrect cells using the palette. Analyze highlights an adjacent swap favoring the longest immediate line, then the most matched cells. The first row is A. Columns start at 1. Rescan after moves. Unknown cells, special abilities, damage and cascades are excluded.
+
+**龙棋** — 先设置行列数，再点截图，只框选同一屏幕上静止的宝石棋盘。截图仅在本地处理。用调色板核对并修正格子后点击分析。优先推荐直接连线最长、其次消除格数最多的相邻交换，白框标出交换位置。行从 A 开始，列从 1 开始。移动后请重新截图。未计算未知格、技能、伤害或连锁。
+
+**Spleen Sweeper** — Enter the full board, including all edges, up to 20 × 20. Select a symbol and paint or drag. Use ? for covered cells, F for confirmed mines, 0–8 for clues and a dot for an open cell with no clue. Analyze uses neighboring counts and subset deductions. A check means safe and ! means mine only if all entries are accurate. No guess is made. Incorrect flags or missing edges can invalidate hints.
+
+**扫雷** — 录入完整棋盘，最大 20 × 20。选好符号后点击或拖动填格。问号表示未翻开，F 表示已确认的雷，0–8 表示数字，点号表示无数字的已开格。根据邻格数和包含关系推理。输入正确时，✓ 表示安全，! 表示地雷。无法推断时不猜测。错误旗标或缺失边界会影响结果。
+
+**Practice** — All 16 guides support manual positive scores, best and last score, and run count. Dark Carnival goals are historical milestones, with Blimp Jump using Endless Mode. Automaton Attack includes a 60-second practice timer. Scores stay in %LOCALAPPDATA%/SHUFFLE-Traker/event-scores.json. No input is sent to Dota. Live game recognition is unverified.
+
+**练习** — 16 款游戏均可手动记录正整数分数，查看最高分、上次成绩和次数。暗黑狂欢目标参考历史分数线，飞艇跳跃使用无尽模式。机械突袭提供 60 秒练习计时。记录保存在本地上述文件。不会代替玩家操作游戏。实机识别仍待验证。
+
+[Game list / 名单](https://www.esports.net/jp/wiki/guides/dota-2-crownfall-games-ranked/) · [Crownfall mechanics / 玩法](https://liquipedia.net/dota2/Crownfall/Minigames) · [Dark Carnival guide / 第一幕攻略](https://cyberscore.live/en/articles/how-to-complete-all-mini-games-in-dark-carnival/)
+
+Names are working translations. These guides cannot unlock retired modes or rewards. 中文名为暂译。攻略无法解锁已下线的模式或奖励。
 

@@ -31,6 +31,14 @@ class Layout(unittest.TestCase):
             self.assertEqual(env['mode'],'')
             change('items')
             env['shuffle_host'].pack_forget.assert_called()
+            import event_tools
+            with patch.object(event_tools,'panel') as events:
+                change('events')
+                self.assertEqual(env['mode'],'events')
+                events.return_value.pack.assert_called_once()
+                change('events')
+                events.return_value.destroy.assert_called_once()
+                self.assertEqual(env['mode'],'items')
             with patch.object(sideshow,'panel') as test:
                 change('test')
                 self.assertEqual(env['mode'],'test')
