@@ -3,6 +3,10 @@ from inventory import NAMES
 from souvenirs import DATA,POOLS,FREQ,title,rank
 
 class Souvenirs(unittest.TestCase):
+    def test_offline_art(self):
+        from souvenirs import picture,artwork
+        self.assertEqual(set(map(int,artwork())),set(FREQ))
+        for i in FREQ:self.assertGreaterEqual(min(picture(i).size),32)
     def test_snapshot(self):
         self.assertEqual(set(POOLS),set(range(10,41)))
         self.assertEqual(sum(map(len,POOLS.values())),953)

@@ -7,7 +7,19 @@ import json
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
-from inventory import name
+from inventory import name,thumbnail
+from functools import lru_cache
+from PIL import Image,ImageTk
+import base64,io
+
+@lru_cache(1)
+def artwork():
+    return json.loads(Path(__file__).with_name('souvenir_icons.json').read_text(encoding='ascii'))
+
+def picture(i):
+    with Image.open(io.BytesIO(base64.b64decode(artwork()[str(i)]))) as im:
+        return im.convert('RGB')
+
 from theme import BLUE,WHITE,NAVY,INK,MUTED,ORANGE
 
 DATA=json.loads(Path(__file__).with_name('souvenirs.json').read_text(encoding='utf8'))
@@ -29,7 +41,18 @@ def rank(hero,metric=0,scope=0,ids=None,query=''):
     return sorted(rows,key=key)
 
 def panel(parent,get_hero):
-    w=tk.Frame(parent,bg=NAVY,padx=9,pady=6)
+    host=tk.Frame(parent,bg=NAVY)
+    w=tk.Frame(host,bg=NAVY,padx=9,pady=6)
+    w.pack(fill='x')
+    viewport=parent.master if isinstance(parent.master,tk.Canvas) else None
+    def scroll_top():
+        if viewport is not None:viewport.yview_moveto(0)
+    @lru_cache(80)
+    def photo(i,portrait=False):
+        im=thumbnail(i) if portrait else picture(i)
+        size=(80,45) if portrait else (38,38)
+        return ImageTk.PhotoImage(im.resize(size,Image.Resampling.LANCZOS),master=host)
+    host.bind('<Destroy>',lambda e:photo.cache_clear() if e.widget==host else None,add='+')
     def text(parent,s,color=MUTED,bold=False):
         label=tk.Label(parent,text=s,fg=color,bg=parent.cget('bg'),anchor='w',justify='left',
                        font=('Segoe UI',-13,'bold' if bold else 'normal'),wraplength=405)
@@ -50,7 +73,37 @@ def panel(parent,get_hero):
         cb.pack(side='left',fill='x',expand=True,padx=1)
         return cb
     text(w,'Souvenir win rates  /  纪念品胜率',WHITE,True)
-    hero=combo(row(),['Follow Items / 跟随背包英雄']+[name(i) for i in range(10,41)],35)
+    manual=0
+    def choose():
+        w.pack_forget()
+        grid=tk.Frame(host,bg=NAVY,padx=9,pady=6)
+        grid.pack(fill='x')
+        def select(i):
+            nonlocal manual
+            grid.destroy()
+            w.pack(fill='x')
+            manual=i
+            draw()
+            scroll_top()
+        def back():select(manual)
+        nav=tk.Frame(grid,bg=NAVY)
+        nav.pack(fill='x')
+        button(nav,'‹ Back 返回',back)
+        text(nav,'  Heroes 英雄   ·   31    ↕',WHITE,True)
+        tiles=tk.Frame(grid,bg=NAVY)
+        tiles.pack(fill='x',pady=5)
+        for col in range(3):tiles.columnconfigure(col,weight=1,uniform='heroes')
+        for pos,i in enumerate([0,*POOLS]):
+            active=manual==i
+            b=tk.Button(tiles,text=name(i).replace(' / ','\n') if i else 'Follow Items\n跟随背包',
+                        image=photo(i,True),compound='top',wraplength=119,padx=1,pady=3,
+                        font=('Segoe UI',-12,'bold'),bg=ORANGE if active else '#172F56',
+                        fg=INK if active else WHITE,relief='flat',cursor='hand2',command=lambda n=i:select(n))
+            b.grid(row=pos//3,column=pos%3,sticky='nsew',padx=2,pady=2)
+        tk.Button(grid,text='‹ Back 返回',command=back,bg=BLUE,fg=WHITE,relief='flat').pack(fill='x')
+        scroll_top()
+    hero=button(row(),'',choose)
+    hero.config(compound='left',anchor='w',padx=6,wraplength=300)
     filters=row()
     metric=combo(filters,['Held win % / 持有胜率','Picked win % / 选取胜率'],21)
     scope=combo(filters,['Full pool / 全部','Core / 常规','Flex / 弹性','Exclusive / 专属','Door only / 仅门奖'],19)
@@ -62,20 +115,19 @@ def panel(parent,get_hero):
     search_box.pack(side='left',expand=True,fill='x',padx=4)
     selected=set()
     comparing=False
-    page=0
     current=0
     def reset():
-        nonlocal comparing,page
+        nonlocal comparing
         comparing=False
-        page=0
+        scroll_top()
         selected.clear()
         scope.current(0)
         query.set('')
         draw()
     def compare():
-        nonlocal comparing,page
+        nonlocal comparing
         comparing=not comparing
-        page=0
+        scroll_top()
         query.set('')
         draw()
     compare_btn=button(search,'Compare 对比',compare)
@@ -83,15 +135,9 @@ def panel(parent,get_hero):
     top=text(w,'', '#8FEFC9',True)
     rows=tk.Frame(w,bg=NAVY)
     rows.pack(fill='x')
-    nav=row()
-    def move(d):
-        nonlocal page
-        page+=d
-        draw()
-    prev=button(nav,'‹ Prev 上页',lambda:move(-1))
-    count=tk.Label(nav,bg=NAVY,fg=WHITE,width=9)
-    count.pack(side='left')
-    nxt=button(nav,'Next 下页 ›',lambda:move(1))
+    bottom=row()
+    lower=button(bottom,'Compare 对比',compare)
+    button(bottom,'↑ Top 顶部',scroll_top)
     detail=text(w,'')
     text(w,'DotaTrack  •  2026-12-19  •  Historical / 历史数据')
     def mark(i):
@@ -99,14 +145,16 @@ def panel(parent,get_hero):
         else:selected.add(i)
         draw()
     def draw(*args):
-        nonlocal page,current
-        h=hero.current()+9 if hero.current()>0 else get_hero()
+        nonlocal current
+        h=manual or get_hero()
+        hero.config(image=photo(h or 0,True),text='   '+(name(h) if manual else
+                    ('Auto 自动 · '+name(h) if h else 'Follow Items 跟随背包'))+'   ›')
         if h!=current:
             current=h
             reset()
             return
         m=metric.current()
-        if args:page=0
+        if args:scroll_top()
         allrows=rank(h,m,0 if comparing else scope.current(),selected if comparing else None)
         filtered=[r for r in allrows if query.get().strip().casefold() in title(r[0]).casefold()]
         info.config(text=(name(h)+'   •   '+str(len(POOLS[h]))+' in pool / 池内') if h else 'Open Items or choose a hero above / 请开启背包或选择英雄')
@@ -114,11 +162,7 @@ def panel(parent,get_hero):
                            state='normal' if comparing or selected else 'disabled')
         scope.config(state='disabled' if comparing else 'readonly')
         search_box.config(state='disabled' if comparing else 'normal')
-        pages=max(1,(len(filtered)+3)//4)
-        page=max(0,min(pages-1,page))
-        count.config(text=f'{page+1} / {pages}')
-        prev.config(state='normal' if page else 'disabled')
-        nxt.config(state='normal' if page+1<pages else 'disabled')
+        lower.config(text=compare_btn.cget('text'),state=compare_btn.cget('state'))
         key=5 if m else 1
         if not h:headline='Choose a hero / 请选择英雄'
         elif not filtered:headline='No matches / 无匹配'
@@ -130,13 +174,13 @@ def panel(parent,get_hero):
             if comparing and any(r[key] is None for r in filtered):headline+=' *'
         top.config(text=headline)
         for child in rows.winfo_children():child.destroy()
-        for pos,r in enumerate(filtered[page*4:page*4+4]):
+        for r in filtered:
             i,rate,n,flex,no_door,pick,offers,take=r
             card=tk.Frame(rows,bg=BLUE if i in selected else INK)
             card.pack(fill='x',pady=2)
             val='—' if r[key] is None else f'{r[key]:.1f}%'
             label=('✓ ' if i in selected else '+ ')+title(i)+'   '+val
-            tk.Button(card,text=label,anchor='w',wraplength=395,justify='left',bg=card.cget('bg'),
+            tk.Button(card,text=label,image=photo(i),compound='left',anchor='w',wraplength=341,justify='left',bg=card.cget('bg'),
                       fg=WHITE,font=('Segoe UI',-13,'bold'),relief='flat',cursor='hand2',
                       command=lambda k=i:mark(k)).pack(fill='x')
             tags=['Flex 弹性' if flex else 'Core 常规']
@@ -149,11 +193,11 @@ def panel(parent,get_hero):
                     'Wins in games holding it. 持有该物品时的对局胜率。')+
                     (' * Missing rates excluded. 缺失数据不排名。' if comparing else
                     ' Tap choices, then Compare. 点选候选项后对比。'))
-    for cb in (hero,metric,scope):cb.bind('<<ComboboxSelected>>',draw)
+    for cb in (metric,scope):cb.bind('<<ComboboxSelected>>',draw)
     query.trace_add('write',draw)
     def sync():
-        if hero.current()==0 and get_hero()!=current:draw()
+        if not manual and w.winfo_ismapped() and get_hero()!=current:draw()
         w.after(750,sync)
     draw()
     w.after(750,sync)
-    return w
+    return host
