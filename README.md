@@ -1,10 +1,40 @@
-# SHUFFLE-Traker
+# SHUFFLE-Traker 1.02a
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01g-Windows.zip)
+Windows x64 • Dota 2 Midway of Madness / 迷乱奇境
 
-**Version 1.01g · Windows x64 · Dota 2 Mystery Shuffle**
+## Start here / 快速开始
 
-SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
+[Download SHUFFLE-Traker for Windows x64 · 下载 Windows 版](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.02a-Windows.zip)
+
+| Step | English | 简体中文 |
+| --- | --- | --- |
+| 1 | Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) with pip and Tk. Stay online for first-time setup. | 安装 [Windows 版 Python 3.12](https://www.python.org/downloads/windows/)，保留 pip 和 Tk 组件。首次启动需要联网安装依赖。 |
+| 2 | Extract the entire ZIP. Double-click **SHUFFLE-Traker.exe** with the blue and orange box icon. Keep **Files** and **Antiques.html** beside it. | 完整解压 ZIP，双击蓝橙色宝箱图标 **SHUFFLE-Traker.exe**。请勿单独移动程序，保留同目录下的 **Files** 文件夹和 **Antiques.html**。 |
+| 3 | Use borderless windowed mode. Move the tracker to the game monitor, clear of the boxes, hero name and inventory. | 推荐使用无边框窗口模式。把追踪器放到游戏所在的显示器上，避免遮挡箱子、英雄名称和底部物品栏。 |
+| 4 | Open **Items 背包** for live builds. Select **古董图鉴** to search recipes in English or Chinese. | 点击 **背包** 自动识别英雄和六格主物品栏，查看推荐合成路线。点击 **古董图鉴** 可用中英文搜索配方。 |
+| 5 | Click **纪念品胜率**, confirm your hero, and choose **Picked win %**. Click the names of your offered souvenirs, then **Compare**. | 点击 **纪念品胜率**，确认英雄，选择 **选取胜率**。依次点选游戏中出现的纪念品名称，再点 **对比**。 |
+| 6 | For Mystery Shuffle, click **Start Shuffle** before the rewards appear. Keep the camera still through **BEGIN**. Click the map to switch views, then **Save** to export a PNG. | 玩猜箱子时，在奖励出现前点击 **Start Shuffle**。保持镜头不动，直至出现英文 **BEGIN**。点击地图切换初始位置和预测结果，点击 **Save** 保存 PNG。 |
+
+No shortcut is assigned by default. **Settings → Shortcuts / 快捷键** lets you set your own. 默认不绑定快捷键，可在设置中自行配置。
+
+## Souvenir win rates / 纪念品胜率
+
+While **Items 背包** is active, the panel follows the detected hero. Otherwise choose one in the dropdown. Search by English or Chinese name. Select each offered item across pages or searches, then compare. **Clear** starts a new comparison. The tracker does not read the offer cards automatically.
+
+开启背包后，纪念品面板会跟随识别到的英雄。也可以手动选择英雄。支持跨页、中英文搜索和多选。请手动点选本次候选项，再点击 **对比**。下次选择前点 **清空**。
+
+| Measure / 指标 | Meaning / 含义 |
+| --- | --- |
+| Held win % / 持有胜率 | Win rate in games where the hero held the souvenir. The count is games held. 持有该纪念品的对局胜率，局数为持有对局数。 |
+| Picked win % / 选取胜率 | Reported win rate after taking an offer. The counts shown are offers and the percentage taken. Exact pick counts are unavailable. 从候选项中选取后的胜率。提供次数和选取比例分开显示，提供次数不等于实际选取次数。 |
+| Core, Flex, Exclusive / 常规、弹性、专属 | Core and flex are pool labels. Exclusive means listed for only one hero in this snapshot. 常规与弹性表示所属池。专属表示本次数据中仅一个英雄有此项。 |
+| — | No recorded rate for this metric. Excluded from the highest rate. 缺少对应统计，不计入最高胜率。 |
+
+This offline snapshot covers 953 hero and souvenir pairs across 31 heroes, including 749 pairs with pick statistics. A high rate can reflect stronger teams, difficulty, when an item became available, or a small sample. It does not estimate the change in your chance of winning. Close rates may be indistinguishable. The panel does not estimate drop probabilities.
+
+离线数据覆盖 31 位英雄，共 953 组英雄与纪念品组合，其中 749 组有选取统计。队伍实力、游戏难度、获得时机和样本量均会影响胜率。历史排名仅供参考，不能预测本局胜负，也不代表掉落概率。
+
+Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://dotatrack.com/dark-carnival/guide/souvenirs?f=offered&hero=crystal_maiden), based on [dc-build-brain replay statistics](https://github.com/madonchik123/dc-build-brain). Hero pages may have different refresh times. [English names](https://dotacounterpick.com/midway-of-madness/souvenirs) and [Chinese names](https://dotacounterpick.com/zh/midway-of-madness/souvenirs) are paired by item. Per-hero source URLs are in Files/souvenirs.json.
 
 ## One window · 单窗口
 
@@ -49,14 +79,6 @@ The embedded guide shows both languages. The standalone HTML also lets you choos
 点击 **古董图鉴**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
 
 Includes 26 Antiques and 5 event components. Standard shop items appear as individual ingredients. The tracker passes the current hero when opening the guide. Opening the HTML directly uses manual selection. The guide uses a fixed [English](https://dotacounterpick.com/midway-of-madness/antiques) and [Chinese](https://dotacounterpick.com/zh/midway-of-madness/antiques) recipe snapshot checked December 15, 2026. Check the in-game shop after updates.
-
-## Start here
-
-1. Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) with pip and Tk. The first launch needs internet access to install dependencies.
-2. Extract the entire ZIP into a writable folder. **Double-click SHUFFLE-Traker.exe**, the blue and orange box with swords. Keep the Files folder beside it.
-3. Move the tracker to the monitor showing the game or replay. Keep it away from the boxes.
-4. Click **Start Shuffle** before the rewards appear. Keep the camera still and the entire game visible through BEGIN.
-5. Click the finished map to switch between the starting rewards and estimated destinations. Click **Save** after the shuffle to save the maps as a PNG.
 
 ## Read the map
 

@@ -227,33 +227,38 @@ def layout():
         elif saved is not None:limit-=252
         viewport.config(height=max(156,limit))
         dock.pack(before=bar,padx=4,fill='x')
-    for button,key in ((items_button,'items'),(guide_button,'guide')):
+    for button,key in ((items_button,'items'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
         button.config(bg=ORANGE if mode==key or (not mode and key=='items') else NAVY,
                       fg=INK if mode==key or (not mode and key=='items') else WHITE)
     items_button.config(text='背包 ×' if mode=='items' else 'Items 背包')
+    souvenir_button.config(text='纪念品胜率 ×' if mode=='souvenirs' else '纪念品胜率')
     guide_button.config(text='古董图鉴 ×' if mode=='guide' else '古董图鉴')
 
 def change_view(target):
     global mode,inventory_window,guide_view
     previous=mode
+    old_view=guide_view
     if mode==target:
-        target='items' if mode=='guide' and inventory_window is not None else ''
+        target='items' if mode in ('guide','souvenirs') and inventory_window is not None else ''
     if target=='items' and inventory_window is None:
         import inventory
         inventory_window=inventory.panel(inside,inventory_area)
     if target=='guide':
         import catalog
         guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0),inventory_window is None)
-    if previous=='guide':
-        guide_view.destroy()
-        guide_view=None
+    if target=='souvenirs':
+        import souvenirs
+        guide_view=souvenirs.panel(inside,lambda:getattr(inventory_window,'selected_hero',0))
+    if previous in ('guide','souvenirs'):
+        old_view.destroy()
+        if target not in ('guide','souvenirs'):guide_view=None
     if inventory_window is not None:
         inventory_window.pack_forget()
         if not target:
             inventory_window.destroy()
             inventory_window=None
         elif target=='items':inventory_window.pack(fill='x')
-    if target=='guide':guide_view.pack(fill='x')
+    if target in ('guide','souvenirs'):guide_view.pack(fill='x')
     mode=target
     layout()
     viewport.yview_moveto(0)
@@ -291,6 +296,9 @@ items_button.pack(side='left',expand=True,fill='x')
 guide_button=tk.Button(guide_btn,text='古董图鉴',command=open_guide,
           font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
 guide_button.pack(side='left',expand=True,fill='x',padx=(3,0))
+souvenir_button=tk.Button(guide_btn,text='纪念品胜率',command=lambda:change_view('souvenirs'),
+          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
+souvenir_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 bar=tk.Frame(root,bg=bg)
 bar.pack(fill='x',padx=6,pady=5)
 mini=tk.Frame(shuffle_host,bg=bg)

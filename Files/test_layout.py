@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock,patch
 from catalog import results
-import catalog,inventory
+import catalog,inventory,souvenirs
 
 class Layout(unittest.TestCase):
     def test_guide(self):
@@ -18,7 +18,7 @@ class Layout(unittest.TestCase):
             for unwanted in ('tk.Toplevel(', 'webbrowser.open(', 'os.startfile(', 'user.SetWindowPos('):
                 self.assertNotIn(unwanted,text)
         nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout')]
-        env={s:MagicMock() for s in 'root body mini dock shuffle_host bar viewport items_button guide_button inside audio field selection inventory_area showmap panel'.split()}
+        env={s:MagicMock() for s in 'root body mini dock shuffle_host bar viewport items_button souvenir_button guide_button inside audio field selection inventory_area showmap panel'.split()}
         env.update(mode='',active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
         env['root'].winfo_screenheight.return_value=1080
         env['field'].winfo_reqheight.return_value=140
@@ -36,7 +36,11 @@ class Layout(unittest.TestCase):
             env['mini'].pack.assert_called()
             env['dock'].pack.assert_called()
             change('guide')
-            change('guide')
+            with patch.object(souvenirs,'panel') as souvenir:
+                change('souvenirs')
+                self.assertEqual(env['mode'],'souvenirs')
+                change('souvenirs')
+                souvenir.return_value.destroy.assert_called_once()
             self.assertEqual(env['mode'],'items')
             inv.assert_called_once()
             inv.return_value.destroy.assert_not_called()
