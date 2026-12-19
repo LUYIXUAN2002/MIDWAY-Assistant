@@ -1,6 +1,11 @@
 # MIDWAY Assistant / 迷乱奇境助手 1.03d
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03d-Windows.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03d/MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip"><img src="./docs/download-windows.svg" width="440" alt="Download Windows ZIP · 下载 Windows 版"></a>
+
+**[Download Portable · No Python installation / 下载便携版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03d/MIDWAY-Assistant-1.03d-Portable-Windows-x64.zip)**
+
+**Windows x64** — Right-click the ZIP → **Extract All** → open the folder → double-click **MIDWAY Assistant.exe**. Keep the whole folder together.  
+**Windows 64 位** — 右键 ZIP → **全部解压缩** → 打开解压后的文件夹 → 双击 **MIDWAY Assistant.exe**。请保留整个文件夹。
 
 [Small ZIP · Python required / 小型版 · 需安装 Python · 1.03d · 2.9 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/raw/refs/heads/main/MIDWAY-Assistant-1.03d-Windows.zip)
 
@@ -174,6 +179,6 @@ Names are working translations. These guides cannot unlock retired modes or rewa
 
 ## Privacy and testing / 隐私与测试
 
-The launcher runs Files/run.cmd to create a local Python environment with NumPy, Pillow, OpenCV and MSS. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
+The portable version runs its own bundled Python with NumPy, Pillow, OpenCV and MSS. The small ZIP creates a local Python environment on first launch. Screen analysis stays local. No automatic recording, screenshot uploads or game memory reads. Steam icons are cached in the local settings folder. See [testing notes / 测试说明](Files/README.txt) for limitations. Live Windows behavior still needs verification. Independent project, unaffiliated with Valve. Use only where allowed.
 
-启动器运行 Files/run.cmd，创建本地 Python 环境并安装 NumPy、Pillow、OpenCV 和 MSS。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。
+便携版内置 Python、NumPy、Pillow、OpenCV 和 MSS。小型版首次启动时创建本地 Python 环境。屏幕分析在本地进行，不自动录像、不上传截图、不读取游戏内存。Steam 图标缓存在本地设置目录。局限性见上方测试说明。Windows 实机运行仍需验证。本项目独立开发，与 Valve 无关，请仅在允许的场景使用。
