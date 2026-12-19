@@ -193,17 +193,13 @@ class AutoWatch:
             self.previous=ids
         return self.slots.copy()
 
-def panel(root,game,display):
+def panel(root,game):
     import tkinter as tk
     from tkinter import ttk
-    import mss,selection,hero_reader
+    import mss,hero_reader
     from PIL import ImageTk
     from theme import BLUE,NAVY,WHITE,ORANGE,MUTED,INK
-    w=tk.Toplevel(root)
-    w.title('SHUFFLE-Traker   •   Inventory / 背包')
-    w.attributes('-topmost',True)
-    w.configure(bg=NAVY,padx=9,pady=8)
-    w.resizable(False,False)
+    w=tk.Frame(root,bg=NAVY,padx=5,pady=4)
     def line(text,color=MUTED):
         lab=tk.Label(w,text=text,font=('Segoe UI',-13),bg=NAVY,fg=color,justify='left',anchor='w',wraplength=398)
         lab.pack(fill='x',pady=2)
@@ -268,16 +264,14 @@ def panel(root,game,display):
     buttons=[]
     rows=[row(),row()]
     def edit(j):
-        dialog=tk.Toplevel(w)
-        dialog.title('Slot / 格子 '+str(j+1))
-        dialog.transient(w)
-        dialog.attributes('-topmost',True)
-        dialog.configure(bg=NAVY,padx=8,pady=8)
+        dialog=tk.Frame(w,bg=NAVY,padx=8,pady=6,highlightthickness=2,highlightbackground=BLUE)
+        dialog.place(x=0,y=0,relwidth=1,relheight=1)
+        dialog.lift()
         tk.Label(dialog,text='Search item / 搜索物品',fg=WHITE,bg=NAVY).pack()
         query=tk.Entry(dialog,font=('Segoe UI',-16))
         query.pack(fill='x')
-        box=tk.Listbox(dialog,width=41,height=12,font=('Segoe UI',-14),exportselection=False)
-        box.pack()
+        box=tk.Listbox(dialog,width=41,height=6,font=('Segoe UI',-14),exportselection=False)
+        box.pack(side='bottom',fill='both',expand=True)
         found=[]
         def update(e=None):
             found[:]=sorted([i for i in ICONS if query.get().strip().casefold() in name(i).casefold()],key=name)
@@ -292,7 +286,8 @@ def panel(root,game,display):
         def confirm(e=None):
             if box.curselection():setslot(found[box.curselection()[0]])
         actions=tk.Frame(dialog,bg=NAVY)
-        actions.pack(fill='x')
+        actions.pack(fill='x',before=box)
+        btn(actions,'Cancel 取消',dialog.destroy)
         btn(actions,'Auto 自动',lambda:setslot(None))
         btn(actions,'Empty 空',lambda:setslot(0))
         btn(actions,'Use 确定',confirm,ORANGE)
@@ -303,7 +298,7 @@ def panel(root,game,display):
     empty=tk.PhotoImage(master=w,width=1,height=1)
     for j in range(6):
         b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
-        b.config(image=empty,compound='left',width=133,height=44,padx=2,font=('Segoe UI',-11),wraplength=95)
+        b.config(image=empty,compound='left',width=124,height=44,padx=2,font=('Segoe UI',-11),wraplength=95)
         buttons.append(b)
     status=line('Loading icons • 正在加载图标')
     controls=row()
@@ -421,8 +416,6 @@ def panel(root,game,display):
         w.after(250,tick)
     w.bind('<Destroy>',lambda e:stop.set() if e.widget==w else None,add='+')
     refresh()
-    w.update_idletasks()
-    selection.position(w,display['left']+max(0,display['width']-max(460,w.winfo_reqwidth())-30),display['top']+12)
     threading.Thread(target=load_bank,args=(result,stop),daemon=True).start()
     tick()
     return w

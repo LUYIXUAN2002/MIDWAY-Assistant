@@ -6,7 +6,7 @@ from tkinter import ttk
 from theme import NAVY,BLUE,WHITE,ORANGE,INK,MUTED
 
 PATH=Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'SHUFFLE-Traker'/'keys.json'
-ACTIONS={'items':'Items 背包','guide':'Antiques 古董','shuffle':'Shuffle 开始或停止','reset':'Reset 重置','save':'Save map 保存地图'}
+ACTIONS={'items':'Items 背包','guide':'古董图鉴','shuffle':'Shuffle 开始或停止','reset':'Reset 重置','save':'Save map 保存地图'}
 MODS=('Ctrl','Alt','Shift')
 KEYS=tuple(string.ascii_uppercase+string.digits)+tuple('F'+str(i) for i in range(1,25))+('Escape','Home','End','Insert','Delete','Pause')
 def valid(mapping):

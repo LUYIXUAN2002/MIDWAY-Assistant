@@ -1,20 +1,28 @@
 # SHUFFLE-Traker
 
-[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01f-Windows.zip)
+[Download the Windows ZIP](https://github.com/LUYIXUAN2002/SHUFFLE-Traker/raw/refs/heads/main/SHUFFLE-Traker-1.01g-Windows.zip)
 
-**Version 1.01f · Windows x64 · Dota 2 Mystery Shuffle**
+**Version 1.01g · Windows x64 · Dota 2 Mystery Shuffle**
 
 SHUFFLE-Traker reads the visible rewards during **REMEMBER**, follows the covered boxes, and estimates where the rewards land on a 4 × 6 map. It stops when it detects the English **BEGIN** banner.
 
+## One window · 单窗口
+
+**Items 背包** replaces the empty reward area. Click it again to stop the inventory scan. **古董图鉴** opens the recipe tree in the same space. Click it again to return. If the inventory was already active, it keeps checking items while you browse. Opening the guide alone does not start capture.
+
+**Start Shuffle** keeps the live map above the open panel. The result stays there after the shuffle ends. Scroll the lower panel for more details. Reset clears the shuffle result and leaves your inventory open. The tracker stays where you put it.
+
+点击 **背包** 在主窗口查看实时配件和合成推荐。点击 **古董图鉴** 在原位置查看配方，再次点击返回。洗牌时上方显示移动地图，下方保留背包或图鉴。洗牌结束后可点击地图切换初始和最终布局。
+
 ## Settings · 快捷键
 
-All shortcuts are unassigned initially. In **Settings → Shortcuts / 快捷键**, choose your own keys and optional modifiers. Select the dash to remove a binding, then save. Settings are stored locally under %LOCALAPPDATA%/SHUFFLE-Traker/keys.json. Shortcuts apply only while the main or inventory window has focus. No global game keys are registered.
+All shortcuts are unassigned initially. In **Settings → Shortcuts / 快捷键**, choose your own keys and optional modifiers. Select the dash to remove a binding, then save. Settings are stored locally under %LOCALAPPDATA%/SHUFFLE-Traker/keys.json. Shortcuts apply only while the tracker window has focus. No global game keys are registered.
 
-默认不设置快捷键。在设置中点击 **Shortcuts / 快捷键**，自行选择按键组合后保存。选择横线可取消单项绑定。快捷键仅在本程序主窗口或背包窗口获得焦点时生效。
+默认不设置快捷键。在设置中点击 **Shortcuts / 快捷键**，自行选择按键组合后保存。选择横线可取消单项绑定。快捷键仅在本程序窗口获得焦点时生效。
 
 ## Live inventory · 实时背包
 
-**Open SHUFFLE-Traker.exe and click Items 背包**. Inventory stays closed until you open it. Start Shuffle controls only the mystery boxes. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep both windows clear of the inventory.
+**Open SHUFFLE-Traker.exe and click Items 背包**. Inventory stays closed until you open it. Start Shuffle controls only the mystery boxes. No slot selection is needed. Use borderless windowed mode and the standard bottom HUD. Keep the tracker clear of the game inventory and boxes.
 
 The tracker checks the six equipped slots every 250 ms, skipping repeat recognition on unchanged frames between periodic checks. Two consistent readings confirm a change. It follows the Dota 2 client area when the foreground window is named Dota 2. Otherwise it initially uses the selected game frame or the tracker's monitor. For a replay in a browser, use full screen.
 
@@ -24,7 +32,7 @@ The tracker checks the six equipped slots every 250 ms, skipping repeat recognit
 - A dash means empty or unknown. Click a slot to correct it. A correction clears when the recognized item changes. Unpin clears all corrections.
 - Pause holds the map. Closing the panel stops inventory capture. Click Items in the main window to reopen it.
 
-点击 **Items 背包**，开启后自动检测底部六格主物品栏，无需框选。启动时默认不弹出背包。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。自动识别头像上方的中文或英文英雄名，确认后显示双语名称并筛选配方。手动选择可锁定英雄，选择“自动识别”恢复检测。关闭悬浮窗即停止检测，在主窗口点击背包 可重新打开。
+点击 **Items 背包**，开启后自动检测底部六格主物品栏，无需框选。启动时默认不弹出背包。每隔约 0.25 秒检查一次，连续两次识别一致后更新合成图。绿色勾号表示已有配件，加号表示缺少的配件。卷轴费用包含中间配件的卷轴，请在游戏中确认金币。自动识别头像上方的中文或英文英雄名，确认后显示双语名称并筛选配方。手动选择可锁定英雄，选择“自动识别”恢复检测。再次点击背包即可关闭检测。
 
 The six slots and each build show item art beside the bilingual names. Green checks mark owned parts. Orange plus signs mark missing parts. The tracker uses Dota item images from Steam, including the same Dagon 5 image for Devil’s Will. The item name distinguishes those two. No changes to the Dota installation are required.
 
@@ -32,13 +40,13 @@ The six slots and each build show item art beside the bilingual names. Green che
 
 On first use the inventory panel requests 60 reference icons and additional Antique and recipe icons from Steam's CDN and caches successful downloads under %LOCALAPPDATA%/SHUFFLE-Traker/icons. No screenshots are sent. If downloads fail, enter items by clicking slots. Only ingredients used in the guide are recognized. Cooldowns, overlays, nonstandard HUDs and alternate icons can cause mistakes. The scanner compares live and replay layouts. Matched counts recognized recipe parts, while Icons counts downloaded templates. Unmatched slots show a live crop. The boots fallback uses a visual fingerprint from a supplied HUD screenshot. Tests include that example at six sizes and synthetic inventory sequences. Live Windows capture and recognition require validation.
 
-## Antiques · 古董合成
+## Antiques · 古董图鉴
 
-Open **Antiques / 古董合成**. You can also open **Antiques.html** directly in your browser without installing Python. The guide’s text, search and recipes work offline. Images load from Steam when available, using the browser’s own cache.
+Open **古董图鉴**. You can also open **Antiques.html** directly in your browser without installing Python. The guide’s text, search and recipes work offline. Images load from Steam when available, using the browser’s own cache.
 
-Choose English, 简体中文 or both. Filter by hero and search by item or ingredient in either language. Select a result to see its components, total cost and eligible heroes. Pick one route at each fork. Check off items as you buy them. Check marks last until you close or refresh the page.
+The embedded guide shows both languages. The standalone HTML also lets you choose English or 简体中文. Filter by hero and search by item or ingredient in either language. Select a result to see its components, total cost and eligible heroes. Pick one route at each fork. Check off items as you buy them. Check marks last until you close or refresh the page.
 
-点击 **古董合成**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
+点击 **古董图鉴**。也可以直接打开 **Antiques.html**，无需安装 Python。选择英雄后，用中文或英文搜索古董或配件。选择一种合成路线，勾选已有物品。总价已含卷轴，刷新或关闭页面会清空勾选记录。
 
 Includes 26 Antiques and 5 event components. Standard shop items appear as individual ingredients. The tracker passes the current hero when opening the guide. Opening the HTML directly uses manual selection. The guide uses a fixed [English](https://dotacounterpick.com/midway-of-madness/antiques) and [Chinese](https://dotacounterpick.com/zh/midway-of-madness/antiques) recipe snapshot checked December 15, 2026. Check the in-game shop after updates.
 

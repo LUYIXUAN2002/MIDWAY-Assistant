@@ -1,0 +1,48 @@
+import unittest,ast
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock,patch
+from catalog import results
+import catalog,inventory
+
+class Layout(unittest.TestCase):
+    def test_guide(self):
+        self.assertEqual(len(results(0,'')),31)
+        self.assertEqual(results(13,'鹰歌弓'),results(13,'Eaglesong'))
+        self.assertIn(41,results(13,'鹰歌弓'))
+        self.assertNotIn(51,results(13,''))
+    def test_same_window(self):
+        src=Path(__file__).with_name('app.py').read_text(encoding='utf8')
+        for f in ('app.py','inventory.py','catalog.py'):
+            text=Path(__file__).with_name(f).read_text(encoding='utf8')
+            for unwanted in ('tk.Toplevel(', 'webbrowser.open(', 'os.startfile(', 'user.SetWindowPos('):
+                self.assertNotIn(unwanted,text)
+        nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout')]
+        env={s:MagicMock() for s in 'root body mini dock shuffle_host bar viewport items_button guide_button inside audio field selection inventory_area showmap panel'.split()}
+        env.update(mode='',active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
+        env['root'].winfo_screenheight.return_value=1080
+        env['field'].winfo_reqheight.return_value=140
+        exec(compile(ast.Module(body=nodes,type_ignores=[]),'app.py','exec'),env)
+        with patch.object(inventory,'panel') as inv,patch.object(catalog,'panel') as guide:
+            change=env['change_view']
+            change('guide')
+            inv.assert_not_called()
+            change('guide')
+            self.assertEqual(env['mode'],'')
+            change('items')
+            env['shuffle_host'].pack_forget.assert_called()
+            env['active']=True
+            env['layout']()
+            env['mini'].pack.assert_called()
+            env['dock'].pack.assert_called()
+            change('guide')
+            change('guide')
+            self.assertEqual(env['mode'],'items')
+            inv.assert_called_once()
+            inv.return_value.destroy.assert_not_called()
+            env.update(active=False,saved=True)
+            env['layout']()
+            env['showmap'].assert_called()
+            change('items')
+            inv.return_value.destroy.assert_called_once()
+            self.assertEqual(env['mode'],'')

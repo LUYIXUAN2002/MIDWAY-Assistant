@@ -148,7 +148,25 @@ def line(parent,text,size,color):
     a=tk.Label(parent,text=text,font=('Segoe UI',size,'bold'),bg=bg,fg=color,wraplength=398,justify='center')
     a.pack(pady=4)
     return a
-body=tk.Frame(root,bg=bg)
+guide_btn=tk.Frame(root,bg=BLUE)
+guide_btn.pack(fill='x',padx=6,pady=4)
+shuffle_host=tk.Frame(root,bg=bg)
+shuffle_host.pack(fill='x')
+dock=tk.Frame(root,bg=NAVY)
+viewport=tk.Canvas(dock,bg=NAVY,width=437,height=380,highlightthickness=0)
+scroll=tk.Scrollbar(dock,command=viewport.yview)
+scroll.pack(side='right',fill='y')
+viewport.configure(yscrollcommand=scroll.set)
+viewport.pack(side='left',fill='both',expand=True)
+inside=tk.Frame(viewport,bg=NAVY)
+anchor=viewport.create_window(0,0,window=inside,anchor='nw')
+inside.bind('<Configure>',lambda e:viewport.configure(scrollregion=viewport.bbox('all')))
+viewport.bind('<Configure>',lambda e:viewport.itemconfigure(anchor,width=e.width))
+def wheel(e):
+    if str(e.widget).startswith(str(inside)) and e.widget.winfo_class()!='TCombobox':
+        viewport.yview_scroll(-1 if e.delta>0 else 1,'units')
+root.bind('<MouseWheel>',wheel,add='+')
+body=tk.Frame(shuffle_host,bg=bg)
 body.pack(padx=9,pady=6)
 heading=line(body,'Ready • Full screen',13,WHITE)
 panel=tk.Canvas(body,width=396,height=257,highlightthickness=0,bg=NAVY)
@@ -172,7 +190,9 @@ def showmap():
     panel.config(cursor='hand2' if original is not None else '')
     if original is not None:
         audio.config(text=('Click map for result' if showing_start else 'Click map for starting board')+'')
-    panel.image=ImageTk.PhotoImage(image.resize((396,257)))
+    size=(270,175) if mode else (396,257)
+    panel.config(width=size[0],height=size[1])
+    panel.image=ImageTk.PhotoImage(image.resize(size))
     panel.delete('all')
     panel.create_image(0,0,anchor='nw',image=panel.image)
 brand=ImageTk.PhotoImage(mark(56))
@@ -185,17 +205,61 @@ def welcome():
     panel.create_text(198,208,text='Items  /  背包   •   Live builds\nStart Shuffle   •   Mystery boxes',justify='center',fill=WHITE,font=('Segoe UI',-16))
 welcome()
 note=line(body,'GB  500     GS  150     BO  Book     HA  Life',10,WHITE)
-def open_guide(event=None):
-    guide=Path(__file__).resolve().parent.parent/'Antiques.html'
-    try:
-        chosen=getattr(inventory_window,'selected_hero',0) if inventory_window and inventory_window.winfo_exists() else 0
-        if chosen:
-            import webbrowser
-            if webbrowser.open(guide.as_uri()+'#hero='+str(chosen)):return
-        os.startfile(str(guide))
-    except OSError as exc:
-        messagebox.showerror(TITLE, 'Open Antiques.html from the extracted folder.\n请打开解压目录中的 Antiques.html。\n'+str(exc))
+mode=''
 inventory_window=None
+guide_view=None
+def layout():
+    body.pack_forget()
+    mini.pack_forget()
+    dock.pack_forget()
+    shuffle_host.pack_forget()
+    if active or saved is not None or not mode:
+        shuffle_host.pack(before=bar,fill='x')
+    if active:
+        mini.pack(padx=4)
+    elif saved is not None or not mode:
+        body.pack(padx=9,pady=4)
+        if saved is not None:showmap()
+        else:panel.config(width=396,height=257)
+    if mode:
+        limit=min(535,root.winfo_screenheight()-225) if not (active or saved is not None) else min(820,root.winfo_screenheight()-205)
+        if active:limit-=field.winfo_reqheight()+57
+        elif saved is not None:limit-=252
+        viewport.config(height=max(156,limit))
+        dock.pack(before=bar,padx=4,fill='x')
+    for button,key in ((items_button,'items'),(guide_button,'guide')):
+        button.config(bg=ORANGE if mode==key or (not mode and key=='items') else NAVY,
+                      fg=INK if mode==key or (not mode and key=='items') else WHITE)
+    items_button.config(text='背包 ×' if mode=='items' else 'Items 背包')
+    guide_button.config(text='古董图鉴 ×' if mode=='guide' else '古董图鉴')
+
+def change_view(target):
+    global mode,inventory_window,guide_view
+    previous=mode
+    if mode==target:
+        target='items' if mode=='guide' and inventory_window is not None else ''
+    if target=='items' and inventory_window is None:
+        import inventory
+        inventory_window=inventory.panel(inside,inventory_area)
+    if target=='guide':
+        import catalog
+        guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0),inventory_window is None)
+    if previous=='guide':
+        guide_view.destroy()
+        guide_view=None
+    if inventory_window is not None:
+        inventory_window.pack_forget()
+        if not target:
+            inventory_window.destroy()
+            inventory_window=None
+        elif target=='items':inventory_window.pack(fill='x')
+    if target=='guide':guide_view.pack(fill='x')
+    mode=target
+    layout()
+    viewport.yview_moveto(0)
+    if saved is None:audio.config(text=('Items active • 背包监测中' if inventory_window is not None else selection.label(selected)))
+def open_guide(event=None):
+    change_view('guide')
 def inventory_area():
     # Follow a visible foreground Dota window, including a window on another monitor.
     global game_hwnd
@@ -220,27 +284,16 @@ def inventory_area():
 game_hwnd=None
 user.GetForegroundWindow.restype=w.HWND
 def show_items(event=None):
-    global inventory_window
-    if inventory_window is not None and inventory_window.winfo_exists():
-        inventory_window.lift()
-        return
-    try:
-        import inventory
-        with mss.mss() as grab:
-            d=display_here(grab.monitors[1:])
-        inventory_window=inventory.panel(root,inventory_area,d)
-    except Exception as exc:
-        messagebox.showerror(TITLE,str(exc))
-guide_btn=tk.Frame(root,bg=BLUE)
-tk.Button(guide_btn,text='Items 背包',command=show_items,relief='flat',
-          font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2').pack(side='left',expand=True,fill='x')
-tk.Button(guide_btn,text='Antiques 古董',command=open_guide,
-          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',
-          cursor='hand2',pady=6).pack(side='left',expand=True,fill='x',padx=(3,0))
-guide_btn.pack(fill='x',padx=6)
+    change_view('items')
+items_button=tk.Button(guide_btn,text='Items 背包',command=show_items,relief='flat',
+          font=('Segoe UI',-14,'bold'),bg=ORANGE,fg=INK,pady=6,cursor='hand2')
+items_button.pack(side='left',expand=True,fill='x')
+guide_button=tk.Button(guide_btn,text='古董图鉴',command=open_guide,
+          font=('Segoe UI',-14,'bold'),bg=NAVY,fg=WHITE,relief='flat',cursor='hand2',pady=6)
+guide_button.pack(side='left',expand=True,fill='x',padx=(3,0))
 bar=tk.Frame(root,bg=bg)
 bar.pack(fill='x',padx=6,pady=5)
-mini=tk.Frame(root,bg=bg)
+mini=tk.Frame(shuffle_host,bg=bg)
 step=tk.Label(mini,bg=bg,fg=WHITE,font=('Segoe UI',-13,'bold'))
 step.pack(pady=2)
 field=tk.Canvas(mini,width=224,height=124,bg=NAVY,highlightthickness=0)
@@ -322,26 +375,11 @@ def toggle():
     save_btn.pack_forget()
     live.config(text='Starting • '+selection.label(selected))
     field.config(width=max(174,min(274,int(area['width']*.186))),height=max(104,min(158,int(area['height']*.145))))
-    mini.pack(before=guide_btn,padx=4)
+    layout()
     waiting()
     action.config(text='Stop',width=9,bg=ORANGE,fg=INK)
     root.title(TITLE+' • Running')
     root.update_idletasks()
-    # Keep the moving map below the reward grid.
-    d=monitor_area
-    x=d['left']+6
-    y=d['top']+max(0,d['height']-root.winfo_reqheight()-108)
-    if selected is not None:
-        # Prefer space outside the selected rectangle.
-        width=root.winfo_reqwidth()+24
-        height=root.winfo_reqheight()+54
-        right=area['left']+area['width']+6
-        below=area['top']+area['height']+6
-        if x+width<=area['left']:pass
-        elif right+width<=d['left']+d['width']:x=right
-        elif below+height<=d['top']+d['height']:y=below
-        elif area['top']-height>=d['top']:y=area['top']-height
-    user.SetWindowPos(w.HWND(user.GetParent(root.winfo_id()) or root.winfo_id()),w.HWND(-1),x,y,0,0,0x0011)
     jobs.put((request,cancel))
 
 action=tk.Button(bar,text='Start Shuffle',command=toggle,relief='flat',font=('Segoe UI',11,'bold'),bg=NAVY,fg=WHITE,activebackground='#FF815C',activeforeground=INK,cursor='hand2',pady=5)
@@ -368,21 +406,13 @@ def finish(label,message):
     panel.config(cursor='')
     root.title(TITLE)
     mini.pack_forget()
-    body.pack(before=guide_btn,padx=9,pady=6)
+    layout()
     audio.pack(pady=4)
     action.config(state='normal',text='Start Shuffle',bg=NAVY,fg=WHITE,width=0)
     heading.config(text=label)
     note.config(text=message)
     if saved is not None:showmap()
     else:clear(message)
-    root.deiconify()
-    root.update_idletasks()
-    area=monitor_area
-    if area:
-        x=area['left']+8
-        y=area['top']+max(8,(area['height']-root.winfo_reqheight()-56)//2)
-        user.SetWindowPos(w.HWND(user.GetParent(root.winfo_id()) or root.winfo_id()),w.HWND(-1),x,y,0,0,0x0011)
-    root.lift()
 
 def refresh():
     global saved,original,stage_name
