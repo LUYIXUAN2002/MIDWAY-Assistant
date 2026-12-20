@@ -1,12 +1,12 @@
 # MIDWAY Assistant / 迷乱奇境助手 1.03v
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03u/MIDWAY-Assistant-1.03u-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03v/MIDWAY-Assistant-1.03v-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
-**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03u/MIDWAY-Assistant-1.03u-All-You-Can-Eat-Windows-x64.zip)**
+**[Download All You Can Eat · No Python installation / 下载自助餐版 · 无需安装 Python](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03v/MIDWAY-Assistant-1.03v-All-You-Can-Eat-Windows-x64.zip)**
 
-<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03u/MIDWAY-Assistant-1.03u-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
+<a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03v/MIDWAY-Assistant-1.03v-Windows.zip"><img src="./docs/a-la-carte.svg" width="440" alt="Download À La Carte · Requires Python / 下载单点版 · 需安装 Python"></a>
 
-**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 3.5 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03u/MIDWAY-Assistant-1.03u-Windows.zip)**
+**[Download À La Carte · Python required / 下载单点版 · 需安装 Python · 3.5 MB](https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03v/MIDWAY-Assistant-1.03v-Windows.zip)**
 
 [Download Python 3.12.10 for Windows x64 / 下载 Python 3.12.10 官方安装包](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) · [Official page / 官网](https://www.python.org/downloads/release/python-31210/)
 
