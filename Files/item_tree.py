@@ -6,11 +6,24 @@ from PIL import Image,ImageTk
 from inventory import ITEMS,UPGRADES,ART,EXTRA,NAMES,thumbnail,name
 from theme import NAVY,WHITE,MUTED,BLUE,INK,ORANGE
 
-INDEX=sorted((set(ART)|set(EXTRA))&NAMES.keys(),key=name)
+import json,base64,io
+from pathlib import Path
+from inventory import thumbnail as basic_icon
+LINKS=json.loads(Path(__file__).with_name('tree_links.json').read_text(encoding='utf8'))
+MORE={int(k):v for k,v in LINKS['art'].items()}
+NAMES={**NAMES,**{i:x[:2] for i,x in MORE.items()}}
+def name(i):
+    return ' / '.join(NAMES[i])
+def thumbnail(i):
+    if i not in MORE:return basic_icon(i)
+    with Image.open(io.BytesIO(base64.b64decode(MORE[i][2]))) as im:return im.convert('RGB')
+INDEX=sorted((set(ART)|set(EXTRA)|set(MORE))&NAMES.keys(),key=name)
 ROUTES={i:[parts] for i,parts in UPGRADES.items()}
 ROUTES.update({i:x['routes'] for i,x in ITEMS.items()})
 # Event shop recipe seen in the Techies screenshot
 ROUTES[252]=[[255,243,121]]
+ROUTES.update({int(i):[parts] for i,parts in LINKS['routes'].items()})
+SHOP={252:350,300:1750}
 PARENTS=defaultdict(set)
 for result,paths in ROUTES.items():
     for path in paths:
@@ -47,7 +60,8 @@ def panel(parent,initial,close):
     def visit(i):
         nonlocal focus,route
         if focus!=i:history.append((focus,route))
-        focus,route=i,0
+        route=next((n for n,parts in enumerate(ROUTES.get(i,[])) if focus in parts),0)
+        focus=i
         draw()
     def back():
         nonlocal focus,route
@@ -111,11 +125,14 @@ def panel(parent,initial,close):
             button(host,f'Components 配件  ·  Route 路线 {route+1}/{len(paths)}   ›',cycle).pack(fill='x')
         else:label(host,'Components / 合成配件')
         branch(paths[route] if paths else [],True)
-        fee=ITEMS[focus]['fee'] if focus in ITEMS else 350 if focus==252 else None
+        fee=ITEMS[focus]['fee'] if focus in ITEMS else SHOP.get(focus)
         note=f'\nScroll 卷轴 {fee:,} G' if fee else ''
         button(host,'  '+'\n'.join(NAMES[focus])+note,browse,focus,True).pack(fill='x',padx=26)
         branch(sorted(PARENTS[focus],key=name),False)
         label(host,'Upgrades / 可升级为')
-        label(host,'Standard recipes may differ here / 常规配方与活动可能有差异')
+        if focus in ITEMS:label(host,'Antique recipe / 古董配方')
+        elif focus in SHOP:label(host,'Shop example · verify price / 商店示例，请核对价格')
+        elif paths:label(host,'Standard recipe · check shop / 常规配方，以商店为准')
+        else:label(host,'Only recorded links shown / 仅显示已收录的关系')
     draw()
     return host

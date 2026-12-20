@@ -5,7 +5,7 @@ from souvenirs import picture
 
 class TreeTest(unittest.TestCase):
     def test_edges(self):
-        self.assertEqual(len(INDEX),143)
+        self.assertEqual(len(INDEX),159)
         for i in INDEX:
             thumbnail(i).load()
             for parts in ROUTES.get(i,[]):
@@ -16,6 +16,9 @@ class TreeTest(unittest.TestCase):
         self.assertIn([107,75],ROUTES[102])
         self.assertIn(102,PARENTS[75])
         self.assertIn(107,PARENTS[104])
+        self.assertEqual(ROUTES[300],[[206,45]])
+        self.assertIn(256,PARENTS[216])
+        self.assertEqual(ROUTES[227][0].count(209),2)
     def test_cards(self):
         im=Image.new('RGB',(960,220),'black')
         self.assertFalse(detect(im,34))
