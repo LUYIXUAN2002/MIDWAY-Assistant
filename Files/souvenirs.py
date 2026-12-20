@@ -74,6 +74,27 @@ def panel(parent,get_hero):
         return cb
     text(w,'Souvenir win rates  /  纪念品胜率',WHITE,True)
     manual=0
+    host.manual=0
+    host.owned=()
+    host.detected=0
+    hint=tk.Label(w,bg=INK,fg='#80F1BB',wraplength=396,justify='left',font=('Segoe UI',-14,'bold'),pady=6)
+    def show_offer(h,ids):
+        import choice
+        if ids and h==current:
+            hint.config(text=choice.report(h,ids))
+            if not hint.winfo_manager():
+                hint.pack(fill='x',before=filters)
+                scroll_top()
+        else:hint.pack_forget()
+    host.show_offer=show_offer
+    def detected(h,ids):
+        host.detected=h
+        changed=host.owned!=ids
+        host.owned=ids
+        if not manual and (get_hero() or h)!=current:draw()
+        elif changed and comparing:draw()
+        show_offer(h,ids)
+    host.detect=detected
     def choose():
         w.pack_forget()
         grid=tk.Frame(host,bg=NAVY,padx=9,pady=6)
@@ -82,7 +103,9 @@ def panel(parent,get_hero):
             nonlocal manual
             grid.destroy()
             w.pack(fill='x')
-            manual=i
+            manual=host.manual=i
+            host.owned=()
+            hint.pack_forget()
             draw()
             scroll_top()
         def back():select(manual)
@@ -95,7 +118,7 @@ def panel(parent,get_hero):
         for col in range(3):tiles.columnconfigure(col,weight=1,uniform='heroes')
         for pos,i in enumerate([0,*POOLS]):
             active=manual==i
-            b=tk.Button(tiles,text=name(i).replace(' / ','\n') if i else 'Follow Items\n跟随背包',
+            b=tk.Button(tiles,text=name(i).replace(' / ','\n') if i else 'Auto\n自动识别',
                         image=photo(i,True),compound='top',wraplength=119,padx=1,pady=3,
                         font=('Segoe UI',-12,'bold'),bg=ORANGE if active else '#172F56',
                         fg=INK if active else WHITE,relief='flat',cursor='hand2',command=lambda n=i:select(n))
@@ -106,6 +129,7 @@ def panel(parent,get_hero):
     hero.config(compound='left',anchor='w',padx=6,wraplength=300)
     filters=row()
     metric=combo(filters,['Held win % / 持有胜率','Picked win % / 选取胜率'],21)
+    metric.current(1)
     scope=combo(filters,['Full pool / 全部','Core / 常规','Flex / 弹性','Exclusive / 专属','Door only / 仅门奖'],19)
     info=text(w,'')
     search=row()
@@ -146,9 +170,9 @@ def panel(parent,get_hero):
         draw()
     def draw(*args):
         nonlocal current
-        h=manual or get_hero()
+        h=manual or get_hero() or host.detected
         hero.config(image=photo(h or 0,True),text='   '+(name(h) if manual else
-                    ('Auto 自动 · '+name(h) if h else 'Follow Items 跟随背包'))+'   ›')
+                    ('Auto 自动 · '+name(h) if h else 'Auto 自动识别'))+'   ›')
         if h!=current:
             current=h
             reset()
@@ -157,7 +181,7 @@ def panel(parent,get_hero):
         if args:scroll_top()
         allrows=rank(h,m,0 if comparing else scope.current(),selected if comparing else None)
         filtered=[r for r in allrows if query.get().strip().casefold() in title(r[0]).casefold()]
-        info.config(text=(name(h)+'   •   '+str(len(POOLS[h]))+' in pool / 池内') if h else 'Open Items or choose a hero above / 请开启背包或选择英雄')
+        info.config(text=(name(h)+'   •   '+str(len(POOLS[h]))+' in pool / 池内') if h else 'Reading hero name · click portrait to choose / 识别英雄中，可点击头像选择')
         compare_btn.config(text='Back 返回' if comparing else f'Compare 对比 ({len(selected)})',
                            state='normal' if comparing or selected else 'disabled')
         scope.config(state='disabled' if comparing else 'readonly')
@@ -172,6 +196,10 @@ def panel(parent,get_hero):
             tied=sum(r[key]==best for r in filtered)
             headline=('Tied / 并列' if tied>1 else 'Highest / 最高')+f'  {best:.1f}%  '+title(filtered[0][0])
             if comparing and any(r[key] is None for r in filtered):headline+=' *'
+        if comparing and m and filtered:
+            import choice
+            candidates=selected.difference(host.owned)
+            headline=choice.advice(h,candidates) if candidates else 'Already owned / 已持有'
         top.config(text=headline)
         for child in rows.winfo_children():child.destroy()
         for r in filtered:
@@ -196,7 +224,7 @@ def panel(parent,get_hero):
     for cb in (metric,scope):cb.bind('<<ComboboxSelected>>',draw)
     query.trace_add('write',draw)
     def sync():
-        if not manual and w.winfo_ismapped() and get_hero()!=current:draw()
+        if not manual and w.winfo_ismapped() and (get_hero() or host.detected)!=current:draw()
         w.after(750,sync)
     draw()
     w.after(750,sync)

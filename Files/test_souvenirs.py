@@ -33,3 +33,22 @@ class Souvenirs(unittest.TestCase):
             self.assertTrue(all(FREQ[r[0]]==1 for r in rank(h,scope=3)))
             self.assertFalse(any(r[4] for r in rank(h,scope=4)))
             self.assertFalse(rank(h,ids=set()))
+
+class TestChoice(unittest.TestCase):
+    def test_owned(self):
+        from choice import owned,advice,Scan,report
+        from souvenirs import picture
+        from PIL import Image
+        for h in (13,34):
+            im=Image.new('RGB',(460,80),(25,18,25))
+            self.assertFalse(owned(im,h))
+            ids=tuple(r[0] for r in rank(h,1)[:2])
+            for j,i in enumerate(ids):
+                im.paste(picture(i).resize((44,44)),(165+j*52,16))
+                self.assertEqual(owned(im,h),ids[:j+1])
+            scan=Scan()
+            self.assertFalse(scan.confirm(h,ids))
+            self.assertEqual(scan.confirm(h,ids),ids)
+            self.assertIn(title(ids[0]),advice(h,ids))
+            self.assertFalse(scan.confirm(10,()))
+        self.assertIn('40.7% / 55.5%',report(34,(22,)))

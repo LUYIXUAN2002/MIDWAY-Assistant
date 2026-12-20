@@ -262,6 +262,8 @@ def panel(root,game):
     reader=hero_reader.HeroLock()
     automatic=True
     heroes=['Auto / 自动识别','All heroes / 全部英雄']+[name(i) for i in range(10,41)]
+    w.offer=tk.Label(w,bg=INK,fg='#80F1BB',wraplength=395,justify='left',font=('Segoe UI',-14,'bold'),pady=5)
+    w.monitor_paused=False
     hero=ttk.Combobox(w,values=heroes,state='readonly',font=('Segoe UI',-14),width=43)
     hero.current(0)
     hero.pack(fill='x',pady=3)
@@ -349,6 +351,8 @@ def panel(root,game):
     def toggle():
         nonlocal paused
         paused=not paused
+        w.monitor_paused=paused
+        w.offer.pack_forget()
         pause.config(text='Resume 继续' if paused else 'Pause 暂停')
         if not paused and loading:status.config(text='Loading icons • 正在加载图标')
     pause=btn(controls,'Pause 暂停',toggle)

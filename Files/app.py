@@ -579,6 +579,30 @@ updater=Updater(root,lambda:active or inventory_window is not None or mode=='tes
 layout()
 keys=shortcuts.Keys(root,dict(items=lambda *args:change_view("items"),guide=open_guide,shuffle=toggle,reset=reset,save=save))
 overlay.watch(root,keys)
+import choice
+def choice_context():
+    if getattr(root,'in_settings',False) or active or root.state()!='normal':return None
+    inv=inventory_window
+    if mode=='souvenirs' and guide_view is not None:
+        fixed=guide_view.manual or getattr(inv,'selected_hero',0)
+        return (fixed,True)
+    if mode=='items' and inv is not None and not inv.monitor_paused:
+        return (inv.selected_hero,True)
+    if inv is not None:inv.offer.pack_forget()
+    return None
+
+def publish_choice(h,ids):
+    if mode=='souvenirs' and guide_view is not None:guide_view.detect(h,ids)
+    elif mode=='items' and inventory_window is not None:
+        label=inventory_window.offer
+        if not ids:label.pack_forget()
+        else:
+            label.config(text=choice.report(h,ids))
+            if not label.winfo_manager():
+                label.pack(fill='x',before=inventory_window.pack_slaves()[0])
+                viewport.yview_moveto(0)
+
+choice.monitor(root,inventory_area,choice_context,publish_choice)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()

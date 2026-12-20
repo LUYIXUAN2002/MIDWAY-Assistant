@@ -113,7 +113,10 @@ class Display(unittest.TestCase):
                 app.guide_button.invoke()
             app.souvenir_button.invoke()
             guide=app.guide_view
-            pick('Follow Items')
+            guide.detect(34,(22,))
+            self.assertTrue(any(isinstance(b,tk.Label) and '40.7% / 55.5%' in b.cget('text') for b in walk(guide)))
+            self.assertTrue(any(isinstance(b,tk.Label) and '29 in pool' in b.cget('text') for b in walk(guide)))
+            pick('Techies')
             scroll_grid(32)
             pick('Crystal Maiden')
             app.root.update_idletasks()
