@@ -179,7 +179,24 @@ def wheel(e):
 root.bind('<MouseWheel>',wheel,add='+')
 body=tk.Frame(shuffle_host,bg=bg)
 body.pack(padx=9,pady=6)
-heading=line(body,'Ready 就绪',13,WHITE)
+map_dismissed=False
+map_header=tk.Frame(body,bg=bg)
+map_header.pack(fill='x')
+heading=line(map_header,'Ready 就绪',13,WHITE)
+heading.pack_configure(side='left',expand=True)
+def dismiss_map():
+    global map_dismissed
+    if active or saved is None:return
+    map_dismissed=True
+    if mode=='shuffle':
+        change_view('items' if inventory_window is not None else '')
+    else:
+        layout()
+    status('Items active • 背包监测中' if inventory_window is not None else '')
+
+close_map=tk.Button(map_header,text='× Close map 关闭地图',command=dismiss_map,
+                    bg=ORANGE,fg=INK,activebackground='#FF815C',activeforeground=INK,
+                    font=('Segoe UI',-13,'bold'),relief='flat',cursor='hand2',padx=7,pady=5)
 panel=tk.Canvas(body,width=396,height=257,highlightthickness=0,bg=NAVY)
 panel.pack()
 def clear(text):
@@ -275,7 +292,10 @@ def layout():
     mini.pack_forget()
     dock.pack_forget()
     shuffle_host.pack_forget()
-    display_map=saved is not None and bool(mode)
+    display_map=saved is not None and bool(mode) and (mode=='shuffle' or not map_dismissed)
+    close_map.pack_forget()
+    heading.config(wraplength=255 if display_map else 398)
+    if display_map and not active:close_map.pack(side='right',padx=2,pady=2)
     if active or display_map or mode=='shuffle':
         shuffle_host.pack(before=bar,fill='x')
     if active:
@@ -285,9 +305,9 @@ def layout():
         if saved is not None:showmap()
         else:panel.config(width=396,height=257)
     if mode and mode!='shuffle':
-        limit=min(535,root.winfo_screenheight()-255) if not (active or saved is not None) else min(820,root.winfo_screenheight()-300)
+        limit=min(535,root.winfo_screenheight()-255) if not (active or display_map) else min(820,root.winfo_screenheight()-300)
         if active:limit-=field.winfo_reqheight()+57
-        elif saved is not None:limit-=314
+        elif display_map:limit-=314
         viewport.config(height=max(100,limit))
         dock.pack(before=bar,padx=4,fill='x')
     for button,key in ((items_button,'items'),(shuffle_button,'shuffle'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
@@ -334,7 +354,7 @@ def change_view(target,focus=None):
     mode=target
     layout()
     viewport.yview_moveto(0)
-    if saved is None or not mode:
+    if saved is None or not mode or (map_dismissed and mode!='shuffle'):
         status('Items active • 背包监测中' if inventory_window is not None else '')
 def open_guide(event=None):
     change_view('guide')
@@ -495,7 +515,8 @@ settings_btn=secondary('Settings\n设置',settings)
 settings_btn.pack(side='left',fill='both',padx=(5,0))
 
 def finish(label,message):
-    global active,showing_start,last_note
+    global active,showing_start,last_note,map_dismissed
+    map_dismissed=False
     active=False
     showing_start=False
     last_note=message

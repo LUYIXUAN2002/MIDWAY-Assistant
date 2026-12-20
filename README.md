@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03w
+# MIDWAY Assistant / 迷乱奇境助手 1.03x
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03w/MIDWAY-Assistant-1.03w-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03w once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03x once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03w**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03x**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03w. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03x. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03w，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03x，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -179,6 +179,10 @@ Search by hero, item or ingredient in either language. Select one route per bran
 26 Antiques and 5 event components, checked December 15, 2026. Verify in the shop after updates. 共 26 件古董和 5 个活动配件，核对日期为 2026 年 12 月 15 日。更新后请以游戏商店为准。[English recipes 英文配方](https://dotacounterpick.com/midway-of-madness/antiques) · [Chinese recipes 中文配方](https://dotacounterpick.com/zh/midway-of-madness/antiques)
 
 ## Shuffle map / 洗牌地图
+
+Click **× Close map** above the finished map to hide it across tabs. Items keeps running. Reopen **Shuffle** to view or save the result before resetting, starting another round or quitting.
+
+洗牌结束后，点击地图上方的 **× 关闭地图**。切换页面时地图会保持隐藏，背包识别继续运行。重置、开始下一轮或退出前，可点击**洗牌**重新查看或保存结果。
 
 **1.03d** checks unpaired movers against the other 23 boxes. It excludes occupied and stationary positions. A unique remaining path still needs visible movement and brightness evidence. Inferred swaps stay amber and are excluded from spoken GB picks. On the same 60 simulations, correct destinations increased from 1,351 to 1,355 of 1,440. There were still 46 unflagged errors.
 

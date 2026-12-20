@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03w   |   迷乱奇境助手
+MIDWAY Assistant 1.03x   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -86,3 +86,7 @@ Check Items also scans shop prices and visible star buttons automatically. ◆ m
 
 Keep the minimap clear. Follow the green marker on the map. When the Backstage gate is closed, stand on a star to wait.
 请勿遮挡小地图。留意小地图绿色出口标记，后台门未开时站上星形按钮等待。
+
+Click × Close map above the finished map to hide it across tabs. Items keeps running. Reopen Shuffle to view or save the result before resetting, starting another round or quitting.
+
+洗牌结束后，点击地图上方的 × 关闭地图。切换页面时地图会保持隐藏，背包识别继续运行。重置、开始下一轮或退出前，可点击洗牌重新查看或保存结果。

@@ -2,7 +2,7 @@ from PIL import Image
 from pathlib import Path
 from functools import lru_cache
 NAME='MIDWAY Assistant'
-VERSION='1.03w'
+VERSION='1.03x'
 TITLE=f'{NAME} {VERSION} · 迷乱奇境助手'
 BLUE='#0021A5'
 ORANGE='#FA4616'

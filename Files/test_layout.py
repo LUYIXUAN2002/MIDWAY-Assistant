@@ -25,9 +25,9 @@ class Layout(unittest.TestCase):
             for unwanted in ('tk.Toplevel(', 'webbrowser.open(', 'os.startfile(', 'user.SetWindowPos('):
                 if f=='catalog.py' and unwanted=='webbrowser.open(':continue
                 self.assertNotIn(unwanted,text)
-        nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout')]
-        env={s:MagicMock() for s in 'root body mini dock shuffle_host home item_action action reset_btn save_btn settings_btn shuffle_button bar viewport items_button souvenir_button guide_button inside status audio field selection inventory_area showmap panel'.split()}
-        env.update(mode='',active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
+        nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ('change_view','layout','dismiss_map')]
+        env={s:MagicMock() for s in 'root close_map heading body mini dock shuffle_host home item_action action reset_btn save_btn settings_btn shuffle_button bar viewport items_button souvenir_button guide_button inside status audio field selection inventory_area showmap panel'.split()}
+        env.update(mode='',map_dismissed=False,active=False,saved=None,selected=None,inventory_window=None,guide_view=None,ORANGE='orange',WHITE='white',NAVY='navy',INK='black')
         env['root'].winfo_screenheight.return_value=1080
         env['field'].winfo_reqheight.return_value=140
         exec(compile(ast.Module(body=nodes,type_ignores=[]),'app.py','exec'),env)
@@ -81,6 +81,18 @@ class Layout(unittest.TestCase):
             env.update(active=False,saved=True)
             env['layout']()
             env['showmap'].assert_called()
+            env['close_map'].pack.assert_called_once()
+            env['dismiss_map']()
+            self.assertTrue(env['map_dismissed'])
+            env['showmap'].reset_mock()
+            change('guide')
+            env['showmap'].assert_not_called()
+            self.assertTrue(env['saved'])
+            change('shuffle')
+            env['showmap'].assert_called_once()
+            env['dismiss_map']()
+            self.assertEqual(env['mode'],'items')
+            inv.return_value.destroy.assert_not_called()
             change('items')
             inv.return_value.destroy.assert_called_once()
             self.assertEqual(env['mode'],'')
