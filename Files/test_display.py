@@ -124,6 +124,25 @@ class Display(unittest.TestCase):
             pick('Compare 对比 (1)')
             pick('Back 返回')
             app.souvenir_button.invoke()
+            import inventory,mss,time,hero_reader
+            game=dict(width=2048,height=1152,left=0,top=0)
+            def grab(rect):
+                im=Image.new('RGB',(rect['width'],rect['height']),(32,31,30))
+                if rect['height']>50:
+                    for j,i in enumerate((45,109,208,62,42,43)):
+                        im.paste(inventory.thumbnail(i).resize((65,47)),(25+70*(j%3),3+52*(j//3)))
+                return SimpleNamespace(rgb=im.tobytes(),size=im.size)
+            with patch.object(app,'inventory_area',return_value=game),patch.object(mss,'MSS' if hasattr(mss,'MSS') else 'mss') as cap,patch.object(hero_reader,'identify',return_value=34):
+                cap.return_value.__enter__.return_value.grab.side_effect=grab
+                app.item_action.invoke()
+                until=time.monotonic()+9
+                while time.monotonic()<until:
+                    app.root.update()
+                    labels=[str(z.cget('text')) for z in walk(app.inventory_window) if isinstance(z,tk.Label) and z.winfo_ismapped()]
+                    if any('Apex' in x for x in labels) and any('Matched 已匹配 6/6' in x for x in labels):break
+                    time.sleep(.04)
+                else:self.fail(str(labels))
+                app.item_action.invoke()
             app.shuffle_button.invoke()
             app.root.update_idletasks()
             self.assertTrue(app.action.winfo_manager())

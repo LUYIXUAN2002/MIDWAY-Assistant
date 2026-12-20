@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03o
+# MIDWAY Assistant / 迷乱奇境助手 1.03p
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03o/MIDWAY-Assistant-1.03o-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03o once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03p once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03o**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03p**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03o. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03p. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03o，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03p，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -105,23 +105,29 @@ Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://d
 
 ## Live inventory / 实时背包
 
+**After scanning / 识别后**
+
+The top suggestion appears below the six slots. A picture without a name is only a preview. Click the slot to correct it. A partial build lists the missing parts and scroll fees. Shop paths are separate leads based on [OpenDota item components](https://github.com/odota/dotaconstants/blob/master/build/items.json). Confirm those steps in the event shop. The assistant does not read gold or buy ingredients.
+
+六格下方显示优先合成建议。只有图片没有名称表示尚未确认，点击该格即可修正。未集齐时显示缺少的配件和卷轴费用。升级方向参考普通商店配方，请在活动商店内确认。助手不会读取金币或自动购买。
+
 **Inventory lights / 背包提示灯**
 
 Green means the listed components are present. Amber means you have some parts. Check scroll fees and gold in the shop. A hollow circle means no hero is selected. Automatic shop recognition is on the waiting list pending a real shop sample. This version does not scan the pointer.
 
 绿灯表示已检测到所需配件，黄灯表示可搭配现有物品。请自行确认卷轴费用和金币。空心圆表示尚未选择英雄。商店自动识别已列入待办，等待实机商店样本。当前版本不会扫描鼠标周边。
 
-Use the standard bottom HUD. The tracker checks six equipped slots every 250 ms and confirms changes after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
+Use the standard bottom HUD. The tracker checks six equipped slots at an adaptive interval and confirms each slot after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
 
-请使用默认底部界面。程序每 250 毫秒检查六格主物品栏，连续两次识别一致才更新。优先使用指定选区，否则跟随 Dota 2 窗口或使用所在显示器。浏览器回放请使用全屏。
+请使用默认底部界面。程序动态调整扫描间隔，各格独立连续两次识别一致后更新。优先使用指定选区，否则跟随 Dota 2 窗口或使用所在显示器。浏览器回放请使用全屏。
 
 | Control / 控件 | English | 简体中文 |
 | --- | --- | --- |
 | Auto / 自动 | Reads English or Chinese above the portrait. Choose a hero to override. An unreadable name may show all heroes. | 读取头像上方的中英文英雄名。可手动指定英雄，识别失败时可能显示全部英雄。 |
 | ➜ / ✓ / + | Each build uses your items independently. Checks mark owned parts, plus signs show missing parts. Confirm gold and scroll costs in the shop. | 各路线独立计算，勾号表示已拥有，加号表示尚缺。请在商店确认金币和卷轴费用。 |
 | Slots / 格子 | Click to correct an empty or unmatched slot. Pins expire when the recognized item changes. Unpin clears all corrections. Pause freezes the inventory. | 点击格子可修正空位或识别错误。识别物品变化后修正失效。取消锁定可清空修正，暂停会冻结背包。 |
-| Matched / 已匹配 | Recognized ingredients out of six. Only guide ingredients are recognized. Cooldowns, overlays and alternate icons can interfere. | 六格中已识别的配件数。只识别图鉴中的配件，冷却、遮挡或不同图标会影响结果。 |
-| Icons / 图标 | 60 offline recognition templates. Dagon 5 and Devil’s Will share artwork. | 内置 60 个离线识别模板，五级达贡之神力与魔鬼意志共用图标。 |
+| Matched / 已匹配 | Recognized ingredients out of six. Some recognized items have no Antique route. Cooldowns, overlays and alternate icons can interfere. | 六格中已识别的配件数。部分已识别物品没有古董路线，冷却、遮挡或不同图标会影响结果。 |
+| Icons / 图标 | 118 offline recognition templates. Dagon 5 and Devil’s Will share artwork. | 内置 118 个离线识别模板，五级达贡之神力与魔鬼意志共用图标。 |
 
 ## Antiques / 古董图鉴
 

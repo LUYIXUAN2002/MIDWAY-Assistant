@@ -1,6 +1,6 @@
 """Compare the item under the pointer with every recipe, including alternate routes."""
 from collections import Counter
-from inventory import ITEMS,options,descriptor,name
+from inventory import MASK,ITEMS,options,descriptor,name
 import numpy as np
 from PIL import Image
 
@@ -63,7 +63,7 @@ class Hover:
                     if x<0 or y<0 or x+width>w or y+high>h:continue
                     probes.append(cv2.resize(raw[y:y+high,x:x+width],(16,12),interpolation=cv2.INTER_AREA)[1:-1,1:-1])
         if not probes:return 0
-        a=np.asarray(probes,dtype=np.float32).reshape(len(probes),-1)
+        a=np.asarray(probes,dtype=np.float32)[:,MASK].reshape(len(probes),-1)
         a-=a.mean(axis=1,keepdims=True)
         a/=np.maximum(1,np.linalg.norm(a,axis=1,keepdims=True))
         scores=np.einsum('ik,jk->ij',a,self.templates).max(axis=0)

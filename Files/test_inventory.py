@@ -13,7 +13,7 @@ class InventoryTest(unittest.TestCase):
         import tempfile, queue, threading, io
         from unittest.mock import patch
         from inventory import ART,load_bank
-        from inventory import thumbnail,thumbnails
+        from inventory import thumbnail,thumbnails,SCAN
         from catalog import HEROES
         from pathlib import Path
         ids={0,*ART,*HEROES}
@@ -28,8 +28,8 @@ class InventoryTest(unittest.TestCase):
                 q=queue.Queue()
                 load_bank(q,threading.Event())
                 bank=q.get_nowait()
-                self.assertEqual(set(bank.ids),set(ICONS))
-                self.assertEqual(set(bank.images)|set(q.get_nowait()),set(ART))
+                self.assertEqual(set(bank.ids),set(SCAN))
+                self.assertEqual(set(bank.images)|set(q.get_nowait()),set(ART)|set(SCAN))
                 self.assertEqual(bank.match(thumbnail(72)),72)
 
     def test_builds(self):
@@ -125,3 +125,31 @@ class InventoryTest(unittest.TestCase):
                 if not ids:self.assertFalse(plans(current))
 
 if __name__=='__main__':unittest.main()
+
+class InventoryReport(unittest.TestCase):
+    def test_techies_shifted_and_unstable(self):
+        from inventory import AutoWatch,SCAN,thumbnail,aligned,capture_area,plans,next_steps
+        from unittest.mock import Mock
+        bank=Matcher({i:thumbnail(i) for i in SCAN})
+        g=dict(width=2048,height=1152,left=0,top=0)
+        a=capture_area(g)
+        frame=Image.new('RGB',(a['width'],a['height']),(36,33,31))
+        for j,i in enumerate([45,109,208,62,42,43]):
+            frame.paste(thumbnail(i).resize((65,47)),(25+70*(j%3),3+52*(j//3)))
+        view,area=aligned(frame,g)
+        self.assertLessEqual(abs(area['left']-1179),3)
+        watch=AutoWatch()
+        for _ in range(2):slots=watch.read(view,area,bank)
+        self.assertEqual(slots[1:3],[109,208])
+        noisy=Mock()
+        noisy.match.side_effect=[0,109,208,0,0,0,0,109,208,0,0,62]
+        watch=AutoWatch()
+        for _ in range(2):slots=watch.read(view,area,noisy)
+        self.assertEqual(slots,[0,109,208,0,0,0])
+        self.assertEqual(plans(slots,34)[0][1:4],(42,(109,),990))
+        self.assertIn((104,102),[r[2:4] for r in next_steps(slots,34)])
+    def test_empty_and_filtered(self):
+        from inventory import summary,plans,next_steps
+        self.assertIn('No matches',summary([],0,[],[]))
+        self.assertIn('hero',summary([56],11,[],[]))
+        self.assertIn('complete',summary([42,43],34,plans([42,43],34),[]))

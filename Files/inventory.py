@@ -26,8 +26,14 @@ def thumbnails():
 
 def thumbnail(i):
     import base64
-    with Image.open(io.BytesIO(base64.b64decode(thumbnails()[str(i)]))) as im:
+    with Image.open(io.BytesIO(base64.b64decode(EXTRA[i][3] if i in EXTRA else thumbnails()[str(i)]))) as im:
         return im.convert('RGB')
+
+BAG=json.loads(Path(__file__).with_name('bag_parts.json').read_text(encoding='utf8'))
+EXTRA={int(i):x for i,x in BAG['extra'].items()}
+UPGRADES={int(i):x for i,x in BAG['routes'].items()}
+NAMES.update({i:x[1:3] for i,x in EXTRA.items()})
+SCAN={**ICONS,**{i:x[0] for i,x in EXTRA.items()}}
 
 def name(i):
     return ' / '.join(NAMES[i])
@@ -59,6 +65,31 @@ def plans(slots,hero=0):
         if best:rows.append(best)
     return sorted(rows)
 
+def next_steps(slots,hero=0):
+    # Standard shop components are leads only. Event prices and scrolls can differ.
+    have=Counter(i for i in slots if i)
+    steps=[]
+    for upgrade,parts in UPGRADES.items():
+        if have[upgrade]:continue
+        need=Counter(parts)
+        used=need & have
+        if not used:continue
+        targets=[row[1] for row in plans([upgrade],hero)]
+        if not targets:continue
+        missing=tuple((need-have).elements())
+        steps.append((len(missing),-sum(used.values()),upgrade,targets[0],missing))
+    return sorted(steps)
+
+def summary(slots,hero,matches,steps):
+    if matches:
+        complete=sum(not row[2] for row in matches)
+        return f'{complete} complete 配件齐全 · {len(matches)-complete} partial 尚缺配件'
+    if steps:return 'Possible upgrades below / 下方可查看升级方向'
+    if not any(slots):return 'No matches yet. Click a slot to correct it. / 暂未识别，请点击格子修正'
+    if hero and (plans(slots) or next_steps(slots)):
+        return 'No route for this hero. Check hero above. / 当前英雄无匹配，请核对英雄'
+    return 'No Antique uses these matches. Check unrecognized slots. / 暂无合成，请核对未识别格子'
+
 def suggest(slots,hero=0):
     return [x[:4] for x in plans(slots,hero)]
 
@@ -79,26 +110,35 @@ def aligned(frame,game):
     # Dividers run the full height of the two inventory rows. Their luminance
     # varies less than pixels running through the centre of an item or ability.
     area=capture_area(game)
-    candidates=[]
-    for replay in (False,True):
-        rect=region(game,replay)
-        x=rect['left']-area['left']
-        y=rect['top']-area['top']
-        part=frame.crop((x,y,x+rect['width'],y+rect['height']))
-        a=np.asarray(part.convert('L').resize((210,104)),float)
-        cols=a[5:-5].std(axis=0)
-        score=sum(min(cols[j-3:j+4]) for j in (70,140))
-        candidates.append((score,part,rect))
-    live,observer=candidates
-    return (observer if observer[0]+5<live[0] else live)[1:]
+    # Normalize once. HUD position varies with the hero's ability bar.
+    cols=np.asarray(frame.convert('L').resize((247,108)),float)[5:-5].std(axis=0)
+    smooth=np.convolve(cols,[1/3]*3,mode='same')
+    score=smooth[70:107]+smooth[140:177]
+    x=int(score.argmin())
+    observer=smooth[73]+smooth[146]
+    if observer+3<score[x] or (x<9 and observer<=score[x]+1):
+        rect=region(game,True)
+    else:
+        # Keep a stable anchor when several adjacent columns are equally dark.
+        if score[36]<=score[x]+3 or score[x]>60:x=36
+        elif score[23]<=score[x]+3:x=23
+        rect=region(game)
+        rect['left']-=round((36-x)*game['height']/1152)
+    dx,dy=rect['left']-area['left'],rect['top']-area['top']
+    return frame.crop((dx,dy,dx+rect['width'],dy+rect['height'])),rect
 
 def tiles(frame):
     w,h=frame.size
     return [frame.crop((round(c*w/3),round(r*h/2),round((c+1)*w/3),round((r+1)*h/2)))
             for r in range(2) for c in range(3)]
 
+MASK=np.ones((10,14),dtype=bool)
+MASK[:3,:5]=MASK[-3:,:4]=MASK[-3:,-6:]=False
+
 def descriptor(im):
     a=np.asarray(im.convert('RGB').resize((16,12),Image.Resampling.BILINEAR),dtype=np.float32)[1:-1,1:-1]
+    # Exclude HUD hotkeys, charges and mana costs in the corners.
+    a=a[MASK]
     a=a-a.mean()
     return a.ravel()/max(1.,np.linalg.norm(a))
 
@@ -131,7 +171,7 @@ class Matcher:
         if a.mean(axis=2).std()<12:return 0
         scores=np.einsum('ijk,k->ij',self.bank,descriptor(pic)).max(axis=1)
         order=scores.argsort()
-        if scores[order[-1]]<.76 or (len(order)>1 and scores[order[-1]]-scores[order[-2]]<.08):return 0
+        if scores[order[-1]]<.82 or (len(order)>1 and scores[order[-1]]-scores[order[-2]]<.08):return 0
         return self.ids[order[-1]]
 
 def load_bank(out,stop):
@@ -143,11 +183,11 @@ def load_bank(out,stop):
         try:
             with Image.open(cache/(key+'.png')) as im:
                 if im.format=='PNG' and max(im.size)<=512:return i,im.convert('RGB')
-        except (OSError,ValueError):pass
+        except (OSError,ValueError,SyntaxError):pass
         return i,thumbnail(i)
     try:
         with ThreadPoolExecutor(max_workers=6) as pool:
-            images=dict(x for x in pool.map(fetch,ICONS.items()) if x)
+            images=dict(x for x in pool.map(fetch,SCAN.items()) if x)
             if stop.is_set():return
             bank=Matcher(images)
             out.put(bank)
@@ -177,6 +217,10 @@ class AutoWatch:
         self.location=None
         self.idle=0
     def read(self,frame,location,bank):
+        if self.location and isinstance(location,dict) and 'width' in location and all(
+                location[k]==self.location[k] for k in ('width','height','top')) and abs(
+                location['left']-self.location['left'])<=max(2,location['width']//65):
+            location=self.location
         if location!=self.location:
             self.__init__()
             self.location=location.copy()
@@ -187,7 +231,9 @@ class AutoWatch:
             self.last=stamp
             self.idle=0
             ids=[bank.match(t) for t in tiles(frame)]
-            if ids==self.previous:self.slots=ids
+            if self.previous is not None:
+                for j,i in enumerate(ids):
+                    if i==self.previous[j]:self.slots[j]=i
             self.previous=ids
         return self.slots.copy()
 
@@ -233,7 +279,7 @@ def panel(root,game):
             w.selected_hero=new
             hero.set('Auto 自动 • '+name(new) if new else heroes[0])
             refresh()
-    line('Live slots / 实时背包   •   Click to correct / 点击修正',WHITE)
+    line('Live slots · previews without names are unconfirmed / 无名称仅为预览',WHITE)
     watch=AutoWatch()
     pins={}
     result=queue.Queue()
@@ -272,7 +318,7 @@ def panel(root,game):
         box.pack(side='bottom',fill='both',expand=True)
         found=[]
         def update(e=None):
-            found[:]=sorted([i for i in ICONS if query.get().strip().casefold() in name(i).casefold()],key=name)
+            found[:]=sorted([i for i in SCAN if query.get().strip().casefold() in name(i).casefold()],key=name)
             box.delete(0,'end')
             for i in found:box.insert('end',name(i))
             if found:box.selection_set(0)
@@ -310,6 +356,8 @@ def panel(root,game):
         pins.clear()
         refresh()
     btn(controls,'Unpin 取消锁定',clear)
+    headline=line('',WHITE)
+    best=line('','#78F1AE')
     legend=row()
     for title,color in [('● Parts complete 配件齐全','#78F1AE'),('● Linked 可搭配','#FFD064')]:
         tk.Label(legend,text=title,bg=NAVY,fg=color,font=('Segoe UI',-13,'bold')).pack(side='left',padx=5)
@@ -327,6 +375,7 @@ def panel(root,game):
             label.pack(side='left',fill='x',expand=True)
             labels.append((band,strip,label))
         cards.append(labels)
+    more=line('',MUTED)
     nav=row()
     def turn(delta):
         nonlocal page
@@ -343,6 +392,8 @@ def panel(root,game):
         key=(tuple(slots),w.selected_hero,automatic)
         if key!=last:
             page=0
+            if w.winfo_ismapped() and isinstance(root.master,tk.Canvas):
+                root.master.yview_moveto(0)
         last=key
         for j,i in enumerate(slots):
             item_image=photo(i,24) or thumbs[j] or empty
@@ -352,8 +403,23 @@ def panel(root,game):
         matches=plans(slots,w.selected_hero)
         prev.config(state='normal' if page else 'disabled')
         nxt.config(state='normal' if (page+1)*3<len(matches) else 'disabled')
-        heading.config(text=(f'Builds / 合成   {page+1} / {(len(matches)+2)//3}' if matches else 'Watching for parts • 等待配件')+
-                       (('   •   Scanning / 识别中' if automatic else '   •   All heroes / 全部英雄') if not w.selected_hero else ''))
+        steps=next_steps(slots,w.selected_hero)
+        headline.config(text=summary(slots,w.selected_hero,matches,steps))
+        if matches:
+            _,target,missing,fee,_=matches[0]
+            best.config(text=name(target)+'  ·  '+(f'Need 尚缺 {len(missing)}' if missing else
+                        (f'Scroll 卷轴 {fee:,} G' if fee else 'Parts ready 配件齐全')),
+                        fg='#FFD064' if missing else '#78F1AE')
+        elif steps:
+            _,_,upgrade,target,_=steps[0]
+            best.config(text=name(upgrade)+' → '+name(target),fg='#FFD064')
+        else:best.config(text='')
+        more.config(text='Shop paths · verify in shop / 升级方向 · 请核对商店\n'+'\n'.join(
+            name(u)+' → '+name(t) for _,_,u,t,_ in steps[:3]) if steps else '')
+        heading.config(text=(f'Builds 合成   {page+1} / {(len(matches)+2)//3}' if matches else '')+
+                       ('  ·  All heroes 全部英雄' if not w.selected_hero and (matches or steps) else ''))
+        if nav.winfo_manager() and len(matches)<=3:nav.pack_forget()
+        if len(matches)>3 and not nav.winfo_manager():nav.pack(fill='x',pady=3,before=more)
         for n,c in enumerate(cards):
             idx=page*3+n
             if idx>=len(matches):
@@ -373,6 +439,12 @@ def panel(root,game):
                 if not band.winfo_manager():band.pack(fill='x',padx=6)
     hero.bind('<<ComboboxSelected>>',choose_hero)
     def tick():
+        try:scan()
+        except Exception as exc:
+            if not stop.is_set():
+                status.config(text='Read error / 读取失败 · '+type(exc).__name__)
+                w.after(600,tick)
+    def scan():
         nonlocal bank,watch,loading
         if stop.is_set():return
         while not result.empty():
@@ -394,28 +466,30 @@ def panel(root,game):
                     return
                 with getattr(mss,'MSS',mss.mss)() as grab:
                     if automatic:
-                        head=grab.grab(hero_reader.hud_box(view))
-                        detect_hero(Image.frombytes('RGB',head.size,head.rgb))
+                        try:
+                            head=grab.grab(hero_reader.hud_box(view))
+                            detect_hero(Image.frombytes('RGB',head.size,head.rgb))
+                        except (OSError,ValueError,RuntimeError,KeyError):
+                            pass
                     screen=grab.grab(capture_area(view))
                     raw=Image.frombytes('RGB',screen.size,screen.rgb)
                 frame,area=aligned(raw,view)
                 old=watch.slots.copy()
-                moved=area!=watch.location
+                previous_location=watch.location
                 new=watch.read(frame,area,bank)
-                if moved:pins.clear()
+                moved=previous_location!=watch.location
+                if moved and previous_location is not None:pins.clear()
                 if watch.idle==0:
                     for j,pic in enumerate(tiles(frame)):
                         thumbs[j]=ImageTk.PhotoImage(pic.resize((45,33),Image.Resampling.LANCZOS),master=w)
                         if not new[j] and j not in pins:
                             buttons[j].config(image=thumbs[j])
                 if new!=old or moved:refresh()
-                info='Loading / 加载中' if loading else f'Icons 图标 {len(bank.ids)}/{len(ICONS)}'
-                status.config(text=f'Matched 已匹配 {sum(bool(i) for i in new)}/6   •   '+info)
-            except Exception:
-                status.config(text='Retrying screen capture / 正在重试截屏')
-                watch=AutoWatch()
-                pins.clear()
-                refresh()
+                count=sum(bool(pins[j][0] if j in pins else i) for j,i in enumerate(new))
+                info='Loading / 加载中' if loading else ('Click to correct 点击修正' if bank.ids else 'No icons 图标加载失败')
+                status.config(text=f'Matched 已匹配 {count}/6   •   '+info)
+            except Exception as exc:
+                status.config(text='Last scan · retrying / 上次结果 · 重试中 '+type(exc).__name__)
         elif paused:status.config(text='Paused / 已暂停')
         # Confirm changed slots quickly. Slow down while paused or stable.
         delay=750 if paused else 90 if watch.previous!=watch.slots else 330 if watch.idle>=3 else 210

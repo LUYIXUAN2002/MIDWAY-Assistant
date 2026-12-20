@@ -26,7 +26,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python portable.py "$env:pythonLocation" pkgs
           if ($LASTEXITCODE) { exit 1 }
-          Expand-Archive MIDWAY-Assistant-1.03o-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
+          Expand-Archive MIDWAY-Assistant-1.03p-All-You-Can-Eat-Windows-x64.zip 'Test Folder'
           Set-Location 'Test Folder/Files'
           $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
           .\Runtime\python.exe -E -s -B -c "import mss, cv2, inventory, tkinter, vision, native, theme; w=tkinter.Tk(); w.withdraw(); theme.mark(); w.destroy()"
@@ -37,9 +37,9 @@ jobs:
               Start-Sleep -Milliseconds 250
               $probe.Refresh()
               if ($probe.HasExited) { throw 'Windowed launch exited early' }
-              if ($probe.MainWindowTitle -like '*MIDWAY Assistant*1.03o*') { break }
+              if ($probe.MainWindowTitle -like '*MIDWAY Assistant*1.03p*') { break }
             }
-            if ($probe.MainWindowTitle -notlike '*MIDWAY Assistant*1.03o*') { throw 'Main window missing' }
+            if ($probe.MainWindowTitle -notlike '*MIDWAY Assistant*1.03p*') { throw 'Main window missing' }
           } finally {
             if (!$probe.HasExited) { Stop-Process -Id $probe.Id -Force }
           }
@@ -49,8 +49,8 @@ jobs:
         with:
           name: all-you-can-eat-x64
           path: |
-            MIDWAY-Assistant-1.03o-All-You-Can-Eat-Windows-x64.zip
-            MIDWAY-Assistant-1.03o-Windows.zip
+            MIDWAY-Assistant-1.03p-All-You-Can-Eat-Windows-x64.zip
+            MIDWAY-Assistant-1.03p-Windows.zip
           compression-level: 0
   publish:
     needs: build
@@ -68,7 +68,7 @@ jobs:
         run: |
           python - <<'PYTHON'
           import hashlib,json,pathlib
-          tag='v1.03o'
+          tag='v1.03p'
           assets=[]
           for path in sorted(pathlib.Path('.').glob('MIDWAY-Assistant-*.zip')):
               with path.open('rb') as stream:
@@ -78,4 +78,4 @@ jobs:
           assert len(assets)==2
           pathlib.Path('midway.json').write_text(json.dumps(dict(tag_name=tag,assets=assets)))
           PYTHON
-          gh release create v1.03o MIDWAY-Assistant-1.03o-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03o-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03o" --notes "Win Rates includes offline portraits and souvenir icons. Scroll hero, item and souvenir lists. Windowed startup. 纪念品胜率页内置头像与纪念品图标。英雄、物品和纪念品均可滚动浏览。窗口启动。"
+          gh release create v1.03p MIDWAY-Assistant-1.03p-All-You-Can-Eat-Windows-x64.zip MIDWAY-Assistant-1.03p-Windows.zip midway.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MIDWAY Assistant 1.03p" --notes "Inventory alignment for shifted HUDs, independent slot confirmation, and visible build summaries. 自动校准背包位置，逐格确认物品并直接显示合成建议。"
