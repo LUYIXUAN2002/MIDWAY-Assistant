@@ -30,3 +30,23 @@ class ShopTests(unittest.TestCase):
         im=Image.new('RGB',(768,432))
         im.paste(Image.fromarray(gate.signs()[0]).convert('RGB'),(500,90))
         self.assertIn('↗',gate.hint(gate.locate(im)))
+    def test_map_marker(self):
+        im=Image.new('RGB',(200,200),'black')
+        d=ImageDraw.Draw(im)
+        d.ellipse((75,70,90,85),fill='lime')
+        self.assertIsNone(gate.minimap(im))
+        d.ellipse((189,36,198,51),fill='lime')
+        mark=gate.minimap(im)
+        self.assertTrue(190<=mark[0]<200)
+        field=__import__('numpy').zeros((302,525,3),dtype='uint8')
+        from unittest.mock import patch
+        for kind in range(3):
+            with patch.object(gate,'doorway',return_value=(.81,kind,480,206)):
+                msg=gate.hint(gate.guidance(field,mark if kind!=2 else None))
+                self.assertIn(['Entrance here','Exit gate','Gate closed'][kind],msg)
+                if kind!=2:self.assertIn('右上',msg)
+                else:self.assertNotIn('Exit',msg)
+    def test_shop_resources(self):
+        self.assertEqual(len(shop.digits()[0]),len(shop.digits()[1]))
+        self.assertEqual(len(gate.doors()),3)
+        self.assertEqual(len(gate.pads()),3)

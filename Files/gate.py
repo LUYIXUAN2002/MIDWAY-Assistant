@@ -32,23 +32,6 @@ def lettering(rgb):
         if any(cv2.matchTemplate(crop,t,cv2.TM_CCOEFF_NORMED)[0,0]>.75 for t in signs()):
             return int(x+w/2),int(y+h/2)
 
-def passage(rgb):
-    # A central gap between two tall red curtain panels. Require a clear opening.
-    r,g,b=rgb.astype(np.int16).transpose(2,0,1)
-    red=((r>75)&(r>g*1.75)&(r>b*1.42)).astype(np.uint8)
-    curtain=cv2.morphologyEx(red,cv2.MORPH_CLOSE,np.ones((9,5),np.uint8))
-    bars=[(int(x),int(y),int(w),int(h)) for x,y,w,h,n in cv2.connectedComponentsWithStats(curtain)[2][1:]
-          if h>=45 and 8<=w<=85 and h>1.25*w and n>w*h*.45]
-    for x,y,w,h in sorted(bars):
-        for X,Y,W,H in bars:
-            span=X-x-w
-            if not (38<span<180 and abs(y-Y)<15 and .68<h/H<1.5):continue
-            top=max(y,Y)
-            bottom=min(y+h,Y+H)
-            gap=rgb[top:bottom,x+w:X]
-            if gap.mean()<56 and red[top:bottom,x+w:X].mean()<.045 and gap.std()>6:
-                return (x+w+X)//2,(top+bottom)//2
-
 def locate(pic):
     a=np.asarray(pic.convert('RGB').resize((768,432),Image.Resampling.BILINEAR))
     return detect(a[48:350,125:650])
@@ -59,7 +42,7 @@ def detect(field):
     for ref in pads():
         _,v,_,(x,y)=cv2.minMaxLoc(cv2.matchTemplate(m,ref,cv2.TM_CCOEFF_NORMED))
         if v>.865:return 'Star button 星形按钮',x+141,y+58
-    pt=lettering(field) or passage(field)
+    pt=lettering(field)
     if pt:return 'Possible exit 疑似出口',pt[0]+125,pt[1]+48
 
 def hint(mark):
@@ -67,6 +50,8 @@ def hint(mark):
     dx=0 if abs(x-384)<67 else 1 if x>384 else -1
     dy=0 if abs(y-216)<23 else 1 if y>216 else -1
     arrow=('↖','↑','↗','←','◎','→','↙','↓','↘')[(dy+1)*3+dx+1]
+    if label.startswith(('Gate closed','Entrance only')):return label
+    if 'Exit on minimap' in label:return label.replace('Exit on minimap',arrow+' Exit on minimap')
     return f'{arrow} {label} · Screen 屏幕 {round(x/7.68)}% → {round(y/4.32)}% ↓'
 
 class Watch:
@@ -82,9 +67,51 @@ class Watch:
         w,h=game['width'],game['height']
         rect=dict(left=game['left']+round(w*125/768),top=game['top']+round(h*48/432),
                   width=round(w*525/768),height=round(h*302/432))
-        mark=detect(np.asarray(capture(rect).resize((525,302),Image.Resampling.BILINEAR)))
+        scale=h/1152
+        mini=dict(left=game['left']+round(scale*18),top=game['top']+round(scale*934),
+                  width=round(200*scale),height=round(200*scale))
+        mark=guidance(np.asarray(capture(rect).resize((525,302),Image.Resampling.BILINEAR)),minimap(capture(mini)))
         self.message=''
         if mark and self.last and mark[0]==self.last[0] and abs(mark[1]-self.last[1])+abs(mark[2]-self.last[2])<35:
             self.message=hint(mark)
         self.last=mark
         return self.message
+@lru_cache(1)
+def doors():
+    with np.load(Path(__file__).with_name('doors.npz'),allow_pickle=False) as data:
+        return tuple(data[str(i)] for i in range(3))
+
+def doorway(field):
+    gray=cv2.cvtColor(field,cv2.COLOR_RGB2GRAY)
+    edges=cv2.GaussianBlur(cv2.convertScaleAbs(cv2.Laplacian(gray,cv2.CV_16S,ksize=3)),(3,3),0)
+    hits=[]
+    for i,t in enumerate(doors()):
+        _,v,_,(x,y)=cv2.minMaxLoc(cv2.matchTemplate(edges,t,cv2.TM_CCOEFF_NORMED))
+        hits.append((v,i,x+125+t.shape[1]//2,y+48+t.shape[0]//2))
+    return max(hits)
+
+def minimap(pic):
+    r,g,b=np.asarray(pic.convert('RGB').resize((200,200)),dtype=np.int16).transpose(2,0,1)
+    green=((g>150)&(g>r+90)&(g>b+90)).astype(np.uint8)
+    marks=[]
+    for x,y,w,h,n in cv2.connectedComponentsWithStats(green)[2][1:]:
+        if not (5<=w<=22 and 5<=h<=22 and 43<=n<=295 and n>.42*w*h):continue
+        if min(x,y,200-x-w,200-y-h)>13:continue
+        marks.append((int(x+w/2),int(y+h/2)))
+    return marks[0] if len(marks)==1 else None
+
+def guidance(field,marker):
+    v,kind,x,y=doorway(field)
+    if v>.57 and kind==2:
+        return 'Gate closed · Stand on a star / 门未开，站上星形按钮',384,216
+    if marker:
+        mx,my=marker
+        direction=('upper ' if my<65 else 'lower ' if my>135 else '')+('left' if mx<65 else 'right' if mx>135 else 'center')
+        zh=('左' if mx<65 else '右' if mx>135 else '')+('上' if my<65 else '下' if my>135 else '侧')
+        prefix='Entrance here · 这里是入口\n' if v>.57 and kind==0 else ''
+        if v>.57 and kind==1:
+            return 'Exit gate 出口 · See minimap 小地图 '+direction+' '+zh,x,y
+        return prefix+'Exit on minimap 小地图出口 · '+direction+' '+zh,round(mx*3.84),round(my*2.16)
+    if v>.57 and kind==0:return 'Entrance only 入口 · Find exit 找出口',384,216
+    return detect(field)
+

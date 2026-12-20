@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03v   |   迷乱奇境助手
+MIDWAY Assistant 1.03w   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -83,3 +83,6 @@ Check Items > click a named bag item > click an upgrade to see missing parts and
 
 Check Items also scans shop prices and visible star buttons automatically. ◆ marks a related item. Verify prices and experimental exit arrows before acting.
 开启背包识别后自动识别商店价格及可见星形按钮。◆ 表示相关物品。请核对价格及测试版出口箭头。
+
+Keep the minimap clear. Follow the green marker on the map. When the Backstage gate is closed, stand on a star to wait.
+请勿遮挡小地图。留意小地图绿色出口标记，后台门未开时站上星形按钮等待。

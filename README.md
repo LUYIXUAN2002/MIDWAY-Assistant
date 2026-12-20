@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03v
+# MIDWAY Assistant / 迷乱奇境助手 1.03w
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03v/MIDWAY-Assistant-1.03v-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03v once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03w once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03v**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03w**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03v. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03w. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03v，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03w，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -77,13 +77,13 @@ Start **Check Items** once. The assistant checks the shop and play area locally 
 
 - **◆** marks upgrades and matching ingredients. L, M, R and Sale mean left, middle, right and limited offers. Green means enough gold for that row. Red gives the shortfall. Each row is priced separately. A component is only one purchase. The top item uses the shop’s displayed total. Click a catalog item to inspect the tree. **Shop** is the detected price. **≈** is a base estimate. Discounts and rerolls may take two readings to appear.
 - Only recognized offers appear. Small digits, overlays, resolution, discounts or different layouts may cause omissions or mistakes. Check the price in game. Tested with two 16:9 shop images.
-- **Star button** points toward a visible Backstage pad. **Possible exit** is experimental. It looks for EXIT or 出口 lettering or separated red curtains in the central play area. The arrow starts at screen center. Percentages are measured from the left and top. No minimap routing or off-screen gate tracking. Combat exits have not been validated in live play.
+- **Exit on minimap** shows the bright green edge marker relative to the map center. **Entrance here** warns that the doorway in view is the entrance. **Exit gate** indicates the visible gate on screen. **Gate closed** means wait on a star button. A star hint points at a visible button. Screen percentages start at the top left. Keep the bottom-left minimap unobstructed. Experimental, tested on three reference screenshots at six sizes. Other layouts and obstructions may cause missed or incorrect hints. Arrows show locations, not walkable paths or permission to enter.
 
 开启一次**背包识别**即可在本机自动检查商店及游戏画面。请勿遮挡商品、价格和底部背包。暂停或停止背包识别会停止这些提示。助手不会自动购买或移动。
 
 - **◆** 标出升级目标及相关配件。左、中、右、限时对应商店位置。绿色表示够买该行，红色显示还差多少。每行单独计算，配件价格只适用于该配件，顶部成品使用商店显示的总价。点击已收录物品查看合成树。“商店”为识别现价，“≈”为估算原价。刷新后需连续确认两次。
 - 仅显示识别到的商品。低分辨率、遮挡、折扣和不同布局可能造成漏识别或误读。请以游戏为准。已测试两张 16:9 商店截图。
-- **星形按钮**指向画面内的后台踏板。**疑似出口**为测试功能，在画面中部寻找出口文字或拉开的红色幕布。箭头以屏幕中心为起点，百分比从左边和上边算起。暂不支持小地图导航或屏幕外定位，战斗出口尚未实战验证。
+- **小地图出口**表示亮绿色边缘标记相对小地图中心的方位。**这里是入口**表示眼前的门是入口。**出口**箭头指向屏幕中的出口位置。**门未开**时站到星形按钮上等待。屏幕百分比以左上角为起点，请勿遮挡左下角小地图。方向提示为测试功能，已用三张参考截图测试六种尺寸。其他布局或遮挡可能导致误判或漏识别，箭头仅表示方位，不代表行走路线或已可通行。
 
 ## Live bag → Item tree / 实时背包 → 物品图鉴
 
