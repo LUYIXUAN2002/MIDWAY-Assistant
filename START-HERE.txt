@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03s   |   迷乱奇境助手
+MIDWAY Assistant 1.03t   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -77,3 +77,6 @@ Antiques > Item tree > All items. Click any component or upgrade to center it.
 古董图鉴 > 物品图鉴 > 全部物品。点击配件或升级物品即可切换中心。
 Items and Win rates also check the reward cards and limited shop souvenirs locally. Keep the cards unobstructed.
 背包和纪念品胜率页会在本机识别奖励卡和限时纪念品，请勿遮挡。
+
+Check Items > click a named bag item > click an upgrade to see missing parts and estimated gold. Right-click to correct. Check prices in game.
+背包识别 > 点击有名称的物品 > 点击升级目标，查看缺少的配件和预计金币。右键修正，以游戏内价格为准。

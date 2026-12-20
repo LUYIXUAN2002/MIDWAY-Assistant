@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03s
+# MIDWAY Assistant / 迷乱奇境助手 1.03t
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03s/MIDWAY-Assistant-1.03s-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03s once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03t once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03s**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03t**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03s. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03t. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03s，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03t，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -70,6 +70,16 @@ Press **[** once to hide the window and again to restore it, even while the game
 **Settings → Shortcuts → Show / Hide** changes the only default binding. Click **Record**, press **Insert** or a combination such as **Ctrl+F8**, then click **Done**. The button returns to **Record** and the saved shortcut stays visible. Repeating the same shortcut also confirms it. Click **Done** without pressing a key to keep the old setting. **Clear** disables the shortcut. This key works globally and still reaches other programs, including game chat. Close settings before using it. Other actions start unassigned and work only in the tracker. Preferences are stored under `%LOCALAPPDATA%/SHUFFLE-Traker`.
 
 进入**设置 → 快捷键 → 显示或隐藏**可修改唯一的默认快捷键。点击 **Record**，按下 **Insert** 或 **Ctrl+F8** 等组合键，再点击 **Done**。按钮恢复为 **Record**，旁边保留已保存的快捷键。重复按下相同快捷键也可确认。未录入时点击 **Done** 保留原设置。点击**清除**可禁用。该键全局生效，按键仍会传给其他程序，包括游戏聊天框。使用前请关闭设置窗口。其他操作默认不绑定按键，仅在本程序内生效。设置保存在 `%LOCALAPPDATA%/SHUFFLE-Traker`。
+
+## Live bag → Item tree / 实时背包 → 物品图鉴
+
+Start **Check Items**. Click a named item in the assistant to see its upgrades below it. Click an upgrade to see its recipe. Green means owned. Amber shows missing quantities. The estimate credits matching subcomponents once, adds scroll fees and compares the remaining cost with your lower-right gold counter. For example, Yasha and Kaya plus Sange leaves a 1,000 G Trident scroll. At 435 G you need 565 G more.
+
+**Right-click** to correct a slot. **Bag** returns without stopping the reader. The tree also follows a running inventory from Antiques. Only confirmed or corrected slots count. The local gold reader needs two consistent readings. If unavailable it omits the shortfall. Prices use recorded recipes and standard base costs, including estimates inferred from recipe totals. Verify discounts, markups, hero eligibility and gold in game. No purchases are automated.
+
+开启**背包识别**，点击助手中有名称的物品，在下方选择升级目标。绿色表示已持有，橙色显示缺少数量。系统会扣除可用的下级配件，每份只计算一次，并计入卷轴费用。比如已有慧夜对剑和散华，合成三元重戟只需 1,000 金币的卷轴。若有 435 金币，还差 565 金币。
+
+**右键**修正格子，点击**背包**返回且继续识别。背包识别开启时，古董图鉴里的物品树也会同步。只计算已确认或手动修正的物品。本机连续两次读到相同的右下角金币后才显示差额。估价采用已收录配方及基础价格，部分价格由总价推算。请在游戏内核对折扣、加价、英雄限制和金币。不会自动购买。
 
 ## Item tree / 物品图鉴
 
@@ -118,9 +128,9 @@ Data collected December 19, 2026 from [DotaTrack hero pools and rates](https://d
 
 **After scanning / 识别后**
 
-The top suggestion appears below the six slots. A picture without a name is only a preview. Click the slot to correct it. A partial build lists the missing parts and scroll fees. Shop paths are separate leads based on [OpenDota item components](https://github.com/odota/dotaconstants/blob/master/build/items.json). Confirm those steps in the event shop. The assistant does not read gold or buy ingredients.
+The top suggestion appears below the six slots. A picture without a name is only a preview. Right-click a slot to correct it. A partial build lists the missing parts and scroll fees. Shop paths are separate leads based on [OpenDota item components](https://github.com/odota/dotaconstants/blob/master/build/items.json). Confirm those steps in the event shop. The assistant never buys ingredients.
 
-六格下方显示优先合成建议。只有图片没有名称表示尚未确认，点击该格即可修正。未集齐时显示缺少的配件和卷轴费用。升级方向参考普通商店配方，请在活动商店内确认。助手不会读取金币或自动购买。
+六格下方显示优先合成建议。只有图片没有名称表示尚未确认，点击该格即可修正。未集齐时显示缺少的配件和卷轴费用。升级方向参考普通商店配方，请在活动商店内确认。助手不会自动购买。
 
 **Inventory lights / 背包提示灯**
 
@@ -136,7 +146,7 @@ Use the standard bottom HUD. The tracker checks six equipped slots at an adaptiv
 | --- | --- | --- |
 | Auto / 自动 | Reads English or Chinese above the portrait. Choose a hero to override. An unreadable name may show all heroes. | 读取头像上方的中英文英雄名。可手动指定英雄，识别失败时可能显示全部英雄。 |
 | ➜ / ✓ / + | Each build uses your items independently. Checks mark owned parts, plus signs show missing parts. Confirm gold and scroll costs in the shop. | 各路线独立计算，勾号表示已拥有，加号表示尚缺。请在商店确认金币和卷轴费用。 |
-| Slots / 格子 | Click to correct an empty or unmatched slot. Pins expire when the recognized item changes. Unpin clears all corrections. Pause freezes the inventory. | 点击格子可修正空位或识别错误。识别物品变化后修正失效。取消锁定可清空修正，暂停会冻结背包。 |
+| Slots / 格子 | Click a named slot to see upgrades. Right-click to correct. Pins expire when the recognized item changes. Unpin clears all corrections. Pause freezes the inventory. | 点击查看升级，右键修正。识别物品变化后修正失效。取消锁定可清空修正，暂停会冻结背包。 |
 | Matched / 已匹配 | Recognized ingredients out of six. Some recognized items have no Antique route. Cooldowns, overlays and alternate icons can interfere. | 六格中已识别的配件数。部分已识别物品没有古董路线，冷却、遮挡或不同图标会影响结果。 |
 | Icons / 图标 | 118 offline recognition templates. Dagon 5 and Devil’s Will share artwork. | 内置 118 个离线识别模板，五级达贡之神力与魔鬼意志共用图标。 |
 

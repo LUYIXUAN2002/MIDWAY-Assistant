@@ -31,3 +31,27 @@ class TreeTest(unittest.TestCase):
         self.assertIn('Legendary',msg)
         self.assertIn('43.6%',msg)
         self.assertIn('Owned',describe(34,('shop',(175,None)),(175,)))
+    def test_trident_balance(self):
+        bag=Counter([75,107])
+        route=pick_route(102,75,bag)
+        self.assertEqual(route,3)
+        self.assertEqual(breakdown(102,route,bag),(Counter(),1000,1000))
+        self.assertIn('565 G',bill(102,route,bag,435))
+        self.assertIn('6,366 G',bill(102,route,bag,7366))
+        self.assertIn('Gold unread',bill(102,route,bag,None))
+        self.assertIn('Owned',bill(75,0,bag,435))
+    def test_duplicate_and_nested(self):
+        self.assertEqual(breakdown(42,1,Counter([109])),(Counter([109]),990,1495))
+        self.assertEqual(breakdown(41,1,Counter([45,109,109])),(Counter(),3990,3990))
+        self.assertEqual(breakdown(41,1,Counter([45,42,109,109])),(Counter(),3000,3000))
+        self.assertEqual(breakdown(227,0,Counter([226,209]))[0],Counter([209]))
+    def test_prices(self):
+        for i,paths in ROUTES.items():
+            for n,path in enumerate(paths):
+                self.assertGreaterEqual(fee(i,path),0)
+                self.assertEqual(breakdown(i,n,Counter())[2],PRICES[i])
+                self.assertEqual(breakdown(i,n,Counter(path))[2],fee(i,path))
+    def test_dark_balance(self):
+        import balance
+        self.assertIsNone(balance.read(Image.new('RGB',(130,36),'black')))
+        self.assertEqual({k for k,t in balance.templates()},set('0123456789'))

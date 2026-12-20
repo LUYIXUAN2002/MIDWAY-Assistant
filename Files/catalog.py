@@ -20,7 +20,7 @@ def results(hero,query):
     return [i for i,x in ITEMS.items() if
             (not hero or not x['heroes'] or hero in x['heroes']) and includes(i,query.strip().casefold())]
 
-def panel(parent,chosen=0):
+def panel(parent,chosen=0,inv=None):
     w=tk.Frame(parent,bg=NAVY,padx=10,pady=6)
     colors=dict(bg=NAVY,fg=WHITE)
     def label(parent,text,color=MUTED):
@@ -60,7 +60,7 @@ def panel(parent,chosen=0):
             header.pack(fill='x',pady=(0,6))
             form.pack(fill='x')
             reveal()
-        view=item_tree.panel(w,target,close_tree)
+        view=item_tree.panel(w,target,close_tree,inv)
         view.pack(fill='x')
         reveal()
     button(form,'Item tree  物品图鉴   ›',open_tree).pack(fill='x',pady=(0,5))

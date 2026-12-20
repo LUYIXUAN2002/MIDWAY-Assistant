@@ -291,13 +291,13 @@ def layout():
         viewport.config(height=max(100,limit))
         dock.pack(before=bar,padx=4,fill='x')
     for button,key in ((items_button,'items'),(shuffle_button,'shuffle'),(guide_button,'guide'),(souvenir_button,'souvenirs')):
-        button.config(bg=ORANGE if (mode or "items")==key else '#152B52',
-                      fg=INK if (mode or "items")==key else WHITE)
+        button.config(bg=ORANGE if ("items" if mode=="bag_tree" else mode or "items")==key else '#152B52',
+                      fg=INK if ("items" if mode=="bag_tree" else mode or "items")==key else WHITE)
     items_button.config(text='Items\n背包 ●' if inventory_window is not None else 'Items\n背包')
     souvenir_button.config(text='Win rates\n纪念品胜率 ×' if mode=='souvenirs' else 'Win rates\n纪念品胜率')
     guide_button.config(text='Antiques\n古董图鉴 ×' if mode=='guide' else 'Antiques\n古董图鉴')
 
-def change_view(target):
+def change_view(target,focus=None):
     global mode,inventory_window,guide_view
     previous=mode
     old_view=guide_view
@@ -305,29 +305,32 @@ def change_view(target):
         target='items' if mode in ('shuffle','guide','souvenirs','test','events') and inventory_window is not None else ''
     if target=='items' and inventory_window is None:
         import inventory
-        inventory_window=inventory.panel(inside,inventory_area)
+        inventory_window=inventory.panel(inside,inventory_area,lambda i:change_view('bag_tree',i))
     if target=='events':
         import event_tools
         guide_view=event_tools.panel(inside,lambda:change_view('events'))
     if target=='test':
         import sideshow
         guide_view=sideshow.panel(inside,inventory_area,lambda:change_view('test'))
+    if target=='bag_tree':
+        import item_tree
+        guide_view=item_tree.panel(inside,focus,lambda:change_view('items'),inventory_window,True)
     if target=='guide':
         import catalog
-        guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0))
+        guide_view=catalog.panel(inside,getattr(inventory_window,'selected_hero',0),inventory_window)
     if target=='souvenirs':
         import souvenirs
         guide_view=souvenirs.panel(inside,lambda:getattr(inventory_window,'selected_hero',0))
-    if previous in ('guide','souvenirs','test','events'):
+    if previous in ('guide','souvenirs','test','events','bag_tree'):
         old_view.destroy()
-        if target not in ('guide','souvenirs','test','events'):guide_view=None
+        if target not in ('guide','souvenirs','test','events','bag_tree'):guide_view=None
     if inventory_window is not None:
         inventory_window.pack_forget()
         if not target:
             inventory_window.destroy()
             inventory_window=None
         elif target=='items':inventory_window.pack(fill='x')
-    if target in ('guide','souvenirs','test','events'):guide_view.pack(fill='x')
+    if target in ('guide','souvenirs','test','events','bag_tree'):guide_view.pack(fill='x')
     mode=target
     layout()
     viewport.yview_moveto(0)

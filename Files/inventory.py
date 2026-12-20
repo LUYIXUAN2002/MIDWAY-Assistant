@@ -237,7 +237,8 @@ class AutoWatch:
             self.previous=ids
         return self.slots.copy()
 
-def panel(root,game):
+def panel(root,game,open_tree=None):
+    import balance
     import tkinter as tk
     from tkinter import ttk
     import mss,hero_reader
@@ -258,6 +259,9 @@ def panel(root,game):
         f.pack(fill='x',pady=3)
         return f
     w.inventory_panel=True
+    w.bag=(0,)*6
+    w.gold=None
+    pending_gold=None
     w.selected_hero=0
     reader=hero_reader.HeroLock()
     automatic=True
@@ -281,7 +285,7 @@ def panel(root,game):
             w.selected_hero=new
             hero.set('Auto 自动 • '+name(new) if new else heroes[0])
             refresh()
-    line('Live slots · previews without names are unconfirmed / 无名称仅为预览',WHITE)
+    line('Click for tree · Right-click to edit / 点击查看合成树，右键修正',WHITE)
     watch=AutoWatch()
     pins={}
     result=queue.Queue()
@@ -343,7 +347,8 @@ def panel(root,game):
         query.focus_set()
     empty=tk.PhotoImage(master=w,width=1,height=1)
     for j in range(6):
-        b=btn(rows[j//3],'—',lambda j=j:edit(j),INK)
+        b=btn(rows[j//3],'—',lambda j=j:open_tree(w.bag[j]) if open_tree and w.bag[j] else edit(j),INK)
+        b.bind('<Button-3>',lambda e,j=j:edit(j))
         b.config(image=empty,compound='left',width=124,height=44,padx=2,font=('Segoe UI',-13),wraplength=95)
         buttons.append(b)
     status=line('Loading icons • 正在加载图标')
@@ -393,7 +398,8 @@ def panel(root,game):
         for j in list(pins):
             if pins[j][1]!=watch.slots[j]:pins.pop(j)
         slots=[pins[j][0] if j in pins else i for j,i in enumerate(watch.slots)]
-        key=(tuple(slots),w.selected_hero,automatic)
+        w.bag=tuple(slots)
+        key=(w.bag,w.selected_hero,automatic)
         if key!=last:
             page=0
             if w.winfo_ismapped() and isinstance(root.master,tk.Canvas):
@@ -449,7 +455,7 @@ def panel(root,game):
                 status.config(text='Read error / 读取失败 · '+type(exc).__name__)
                 w.after(600,tick)
     def scan():
-        nonlocal bank,watch,loading
+        nonlocal bank,watch,loading,pending_gold
         if stop.is_set():return
         while not result.empty():
             update=result.get()
@@ -465,6 +471,7 @@ def panel(root,game):
             try:
                 view=game()
                 if view is None:
+                    w.gold=pending_gold=None
                     status.config(text='Dota minimized / 游戏最小化')
                     w.after(300,tick)
                     return
@@ -477,6 +484,13 @@ def panel(root,game):
                             pass
                     screen=grab.grab(capture_area(view))
                     raw=Image.frombytes('RGB',screen.size,screen.rgb)
+                    try:
+                        shot=grab.grab(balance.area(view))
+                        value=balance.read(Image.frombytes('RGB',shot.size,shot.rgb))
+                    except (ValueError,OSError,RuntimeError,KeyError):
+                        value=None
+                    w.gold=value if value==pending_gold else None
+                    pending_gold=value
                 frame,area=aligned(raw,view)
                 old=watch.slots.copy()
                 previous_location=watch.location
@@ -490,9 +504,10 @@ def panel(root,game):
                             buttons[j].config(image=thumbs[j])
                 if new!=old or moved:refresh()
                 count=sum(bool(pins[j][0] if j in pins else i) for j,i in enumerate(new))
-                info='Loading / 加载中' if loading else ('Click to correct 点击修正' if bank.ids else 'No icons 图标加载失败')
+                info='Loading / 加载中' if loading else ('Click for tree 点击查看图鉴' if bank.ids else 'No icons 图标加载失败')
                 status.config(text=f'Matched 已匹配 {count}/6   •   '+info)
             except Exception as exc:
+                w.gold=pending_gold=None
                 status.config(text='Last scan · retrying / 上次结果 · 重试中 '+type(exc).__name__)
         elif paused:status.config(text='Paused / 已暂停')
         # Confirm changed slots quickly. Slow down while paused or stable.

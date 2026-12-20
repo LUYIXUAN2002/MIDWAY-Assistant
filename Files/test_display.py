@@ -140,7 +140,7 @@ class Display(unittest.TestCase):
             def grab(rect):
                 im=Image.new('RGB',(rect['width'],rect['height']),(32,31,30))
                 if rect['height']>50:
-                    for j,i in enumerate((45,109,208,62,42,43)):
+                    for j,i in enumerate((45,109,208,62,75,43)):
                         im.paste(inventory.thumbnail(i).resize((65,47)),(25+70*(j%3),3+52*(j//3)))
                 return SimpleNamespace(rgb=im.tobytes(),size=im.size)
             with patch.object(app,'inventory_area',return_value=game),patch.object(mss,'MSS' if hasattr(mss,'MSS') else 'mss') as cap,patch.object(hero_reader,'identify',return_value=34):
@@ -153,6 +153,16 @@ class Display(unittest.TestCase):
                     if any('Apex' in x for x in labels) and any('Matched 已匹配 6/6' in x for x in labels):break
                     time.sleep(.04)
                 else:self.fail(str(labels))
+                inv=app.inventory_window
+                next(b for b in walk(inv) if isinstance(b,tk.Button) and 'Null Talisman' in b.cget('text')).invoke()
+                self.assertEqual(app.mode,'bag_tree')
+                guide=app.guide_view
+                pick('Vambrace')
+                self.assertTrue(any(isinstance(b,tk.Button) and '1/2' in b.cget('text') for b in walk(guide)))
+                self.assertTrue(any(isinstance(b,tk.Label) and '1,495 G' in b.cget('text') for b in walk(guide)))
+                pick('Bag 背包')
+                self.assertIs(inv,app.inventory_window)
+                self.assertEqual(app.mode,'items')
                 app.item_action.invoke()
             app.shuffle_button.invoke()
             app.root.update_idletasks()
