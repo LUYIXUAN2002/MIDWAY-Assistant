@@ -82,6 +82,13 @@ class Display(unittest.TestCase):
                 self.assertTrue(browser.call_args.args[0].endswith('/Antiques.html'))
                 def pick(title):
                     next(b for b in walk(guide) if isinstance(b,tk.Button) and title in b.cget('text')).invoke()
+                pick('Item tree')
+                pick('All items')
+                pick('Trident')
+                pick('Sange\n')
+                pick('Trident')
+                pick('Route')
+                pick('Antiques 古董')
                 pick('All heroes /')
                 def scroll_grid(count):
                     app.root.update_idletasks()
@@ -113,7 +120,8 @@ class Display(unittest.TestCase):
                 app.guide_button.invoke()
             app.souvenir_button.invoke()
             guide=app.guide_view
-            guide.detect(34,(22,))
+            guide.detect(34,(22,),('cards',(173,115,0)))
+            self.assertTrue(any(isinstance(b,tk.Label) and '54.0%' in b.cget('text') and '43.6%' in b.cget('text') for b in walk(guide)))
             self.assertTrue(any(isinstance(b,tk.Label) and '40.7% / 55.5%' in b.cget('text') for b in walk(guide)))
             self.assertTrue(any(isinstance(b,tk.Label) and '29 in pool' in b.cget('text') for b in walk(guide)))
             pick('Techies')

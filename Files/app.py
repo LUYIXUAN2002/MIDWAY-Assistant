@@ -591,13 +591,15 @@ def choice_context():
     if inv is not None:inv.offer.pack_forget()
     return None
 
-def publish_choice(h,ids):
-    if mode=='souvenirs' and guide_view is not None:guide_view.detect(h,ids)
+def publish_choice(h,ids,found=()):
+    if mode=='souvenirs' and guide_view is not None:guide_view.detect(h,ids,found)
     elif mode=='items' and inventory_window is not None:
         label=inventory_window.offer
-        if not ids:label.pack_forget()
+        if not ids and not found:label.pack_forget()
         else:
-            label.config(text=choice.report(h,ids))
+            msg=choice.report(h,ids,found)
+            if found and label.cget('text')!=msg:viewport.yview_moveto(0)
+            label.config(text=msg)
             if not label.winfo_manager():
                 label.pack(fill='x',before=inventory_window.pack_slaves()[0])
                 viewport.yview_moveto(0)

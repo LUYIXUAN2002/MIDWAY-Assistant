@@ -47,10 +47,13 @@ def owned(image,hero):
     return tuple(i for x,i in sorted(hits))
 
 @lru_cache(32)
-def report(hero,ids):
+def report(hero,ids,found=()):
+    from offers import describe
+    suggestion=describe(hero,found,ids)
+    if not ids:return suggestion
     from souvenirs import title,rank
     def pct(v):return '—' if v is None else f'{v:.1f}%'
-    return 'Owned 已持有 · Held 持有 / Picked 选取\n'+'\n'.join(
+    return (suggestion+'\n' if suggestion else '')+'Owned 已持有 · Held 持有 / Picked 选取\n'+'\n'.join(
         f'{title(r[0])}  {pct(r[1])} / {pct(r[5])}' for r in rank(hero,1,ids=ids))
 
 def advice(hero,ids):
@@ -84,19 +87,28 @@ class Scan:
         return self.confirmed
     def read(self,game,fixed=0,scan_bag=True):
         import mss
-        if not game:return 0,()
+        from offers import region,detect
+        if not game:
+            self.confirm(0,())
+            return 0,(),()
         with getattr(mss,'MSS',mss.mss)() as grab:
             def capture(area):
                 shot=grab.grab(area)
                 return Image.frombytes('RGB',shot.size,shot.rgb)
             hero=fixed or self.lock.feed(hero_reader.identify(capture(hero_reader.hud_box(game))))
-            if not hero or not scan_bag:return hero,self.confirm(hero,())
+            if not hero or not scan_bag:
+                self.confirm(0,())
+                return hero,(),()
             im=capture(strip(game))
+            area=region(game)
+            found=detect(capture(area),hero) if area else ()
         key=(hero,im.size,im.tobytes())
         if self.cache!=key:
             self.result=owned(im,hero)
             self.cache=key
-        return hero,self.confirm(hero,self.result)
+        confirmed=self.confirm(hero,(self.result,found))
+        if not confirmed:return hero,(),()
+        return hero,confirmed[0],confirmed[1] if confirmed[1]==found else ()
 
 def monitor(root,game,context,publish):
     """One capture at a time. All interaction with Tk stays in the UI thread."""

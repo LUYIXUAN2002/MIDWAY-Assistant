@@ -51,6 +51,19 @@ def panel(parent,chosen=0):
     def button(parent,title,command):
         return tk.Button(parent,text=title,command=command,bg='#172F56',fg=WHITE,activebackground=BLUE,
                          activeforeground=WHITE,font=('Segoe UI',-14,'bold'),relief='flat',cursor='hand2',pady=6)
+    def open_tree():
+        import item_tree
+        form.pack_forget()
+        header.pack_forget()
+        def close_tree():
+            view.destroy()
+            header.pack(fill='x',pady=(0,6))
+            form.pack(fill='x')
+            reveal()
+        view=item_tree.panel(w,target,close_tree)
+        view.pack(fill='x')
+        reveal()
+    button(form,'Item tree  物品图鉴   ›',open_tree).pack(fill='x',pady=(0,5))
     def icon(widget,i,large=False):
         if i is None:return
         key=(i,large)

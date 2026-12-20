@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03q
+# MIDWAY Assistant / 迷乱奇境助手 1.03r
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03q/MIDWAY-Assistant-1.03q-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03q once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03r once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03q**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03r**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03q. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03r. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03q，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03r，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -71,6 +71,12 @@ Press **[** once to hide the window and again to restore it, even while the game
 
 进入**设置 → 快捷键 → 显示或隐藏**可修改唯一的默认快捷键。点击 **Record**，按下 **Insert** 或 **Ctrl+F8** 等组合键，再点击 **Done**。按钮恢复为 **Record**，旁边保留已保存的快捷键。重复按下相同快捷键也可确认。未录入时点击 **Done** 保留原设置。点击**清除**可禁用。该键全局生效，按键仍会传给其他程序，包括游戏聊天框。使用前请关闭设置窗口。其他操作默认不绑定按键，仅在本程序内生效。设置保存在 `%LOCALAPPDATA%/SHUFFLE-Traker`。
 
+## Item tree / 物品图鉴
+
+**Antiques → Item tree → All items** opens a searchable index of 143 items. Select one to center it in orange. Click a component above or an upgrade below to move there. **Route** cycles through alternate recipes. **Back** retraces your path. For example, select Yasha and Kaya, then Trident. Check the shop before paying. The index combines event recipes with standard component links. A missing link means no entry in the local guide.
+
+**古董图鉴 → 物品图鉴 → 全部物品**，可用中英文搜索 143 种物品。选中的物品居中并以橙色标示。点击上方配件或下方升级物品即可切换中心。点击**路线**切换配方，点击**返回**回到上一步。例如从慧夜对剑点入三元重戟。图鉴同时包含活动配方及常规配件关系，空白表示本地没有记录，请以游戏商店为准。
+
 ## Souvenir win rates / 纪念品胜率
 
 Offline artwork uses the ability icons associated with the souvenirs. Several share artwork, so check the names. / 内置纪念品对应的技能图标。部分图标相同，请核对名称。
@@ -80,11 +86,11 @@ Offline artwork uses the ability icons associated with the souvenirs. Several sh
 
 Open **Win rates** to read the hero name and list the recorded pool. Click the portrait to override. Both Items and Win rates read the bottom **SOUVENIRS** strip beside the bag. Recognized icons show Held and Picked win percentages after two consistent reads. Keep the bottom HUD visible. Shared or unclear art may be missed.
 
-Select one or more candidates manually and click **Compare** under Picked win %. Owned matches are excluded from the suggestion. “Consider” means at least the median historical picked win rate for this hero. A lower rate does not prove that skipping helps. The bottom strip only shows owned souvenirs. No offer screen is scanned and no choice is clicked.
+Select one or more candidates manually and click **Compare** under Picked win %. Owned matches are excluded from the suggestion. “Consider” means at least the median historical picked win rate for this hero. A lower rate does not prove that skipping helps. While Items or Win rates is open, a narrow band across the reward icons is also checked locally for the three reward cards or limited shop souvenirs. Keep the assistant to one side. Numbers follow card order or shop order from the top. Only matched, rated, unowned options are compared. Random augments have no assigned rate. Verify penalties, prices and unread options yourself. No automatic clicks. Tested on resized 16:9 screenshots. Other layouts may miss offers.
 
-打开**纪念品胜率**即可识别英雄并列出统计池，也可以点击头像手动选择。背包和胜率页只读取背包旁的底部纪念品栏。连续两次识别一致后显示持有胜率和选取胜率。请勿遮挡底部界面，共用图标或模糊图标可能无法识别。
+打开**纪念品胜率**即可识别英雄并列出统计池，也可以点击头像手动选择。背包和胜率页读取背包旁的底部纪念品栏。连续两次识别一致后显示持有胜率和选取胜率。请勿遮挡底部界面，共用图标或模糊图标可能无法识别。
 
-在**选取胜率**下手动勾选一个或多个候选项，点击**对比**。建议会排除已识别的持有项。“可考虑”表示历史选取胜率达到该英雄的中位数，低于中位数并不代表跳过更好。底部仅显示已持有纪念品，助手不会扫描候选窗口或自动操作游戏。
+在**选取胜率**下手动勾选一个或多个候选项，点击**对比**。建议会排除已识别的持有项。“可考虑”表示历史选取胜率达到该英雄的中位数，低于中位数并不代表跳过更好。打开背包或胜率页时，助手还会在本机读取奖励图标所在的横条，识别三选一与商店限时纪念品。请把助手移到屏幕一侧。编号按从左到右或商店从上到下排列。只比较已识别、有统计且未持有的选项。随机强化不计胜率，请核对负面效果、价格和未识别项。不会自动点击。已使用多种尺寸的 16:9 截图测试，其他布局可能漏识别。
 
 
 | Measure / 指标 | Meaning / 含义 |
@@ -118,9 +124,9 @@ The top suggestion appears below the six slots. A picture without a name is only
 
 **Inventory lights / 背包提示灯**
 
-Green means the listed components are present. Amber means you have some parts. Check scroll fees and gold in the shop. A hollow circle means no hero is selected. Automatic shop recognition is on the waiting list pending a real shop sample. This version does not scan the pointer.
+Green means the listed components are present. Amber means you have some parts. Check scroll fees and gold in the shop. A hollow circle means no hero is selected. Only limited souvenir offers are scanned in the shop. This version does not scan the pointer.
 
-绿灯表示已检测到所需配件，黄灯表示可搭配现有物品。请自行确认卷轴费用和金币。空心圆表示尚未选择英雄。商店自动识别已列入待办，等待实机商店样本。当前版本不会扫描鼠标周边。
+绿灯表示已检测到所需配件，黄灯表示可搭配现有物品。请自行确认卷轴费用和金币。空心圆表示尚未选择英雄。商店目前仅识别限时纪念品。当前版本不会扫描鼠标周边。
 
 Use the standard bottom HUD. The tracker checks six equipped slots at an adaptive interval and confirms each slot after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
 

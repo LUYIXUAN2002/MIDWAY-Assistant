@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03q   |   迷乱奇境助手
+MIDWAY Assistant 1.03r   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -72,3 +72,8 @@ App won't open? Extract the complete ZIP into a new writable folder.
 Double-click Files\run.cmd for error details. Keep Windows security protections on.
 无法启动？请完整解压到新的可写文件夹。双击 Files\run.cmd 查看报错。
 请保持 Windows 安全防护开启。
+
+Antiques > Item tree > All items. Click any component or upgrade to center it.
+古董图鉴 > 物品图鉴 > 全部物品。点击配件或升级物品即可切换中心。
+Items and Win rates also check the reward cards and limited shop souvenirs locally. Keep the cards unobstructed.
+背包和纪念品胜率页会在本机识别奖励卡和限时纪念品，请勿遮挡。

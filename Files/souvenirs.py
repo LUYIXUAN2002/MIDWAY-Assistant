@@ -78,22 +78,24 @@ def panel(parent,get_hero):
     host.owned=()
     host.detected=0
     hint=tk.Label(w,bg=INK,fg='#80F1BB',wraplength=396,justify='left',font=('Segoe UI',-14,'bold'),pady=6)
-    def show_offer(h,ids):
+    def show_offer(h,ids,found=()):
         import choice
-        if ids and h==current:
-            hint.config(text=choice.report(h,ids))
+        if (ids or found) and h==current:
+            msg=choice.report(h,ids,found)
+            if found and hint.cget('text')!=msg and w.winfo_ismapped():scroll_top()
+            hint.config(text=msg)
             if not hint.winfo_manager():
                 hint.pack(fill='x',before=filters)
                 scroll_top()
         else:hint.pack_forget()
     host.show_offer=show_offer
-    def detected(h,ids):
+    def detected(h,ids,found=()):
         host.detected=h
         changed=host.owned!=ids
         host.owned=ids
         if not manual and (get_hero() or h)!=current:draw()
         elif changed and comparing:draw()
-        show_offer(h,ids)
+        show_offer(h,ids,found)
     host.detect=detected
     def choose():
         w.pack_forget()
