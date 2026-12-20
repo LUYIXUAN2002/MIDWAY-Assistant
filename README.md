@@ -1,4 +1,4 @@
-# MIDWAY Assistant / 迷乱奇境助手 1.03u
+# MIDWAY Assistant / 迷乱奇境助手 1.03v
 
 <a href="https://github.com/LUYIXUAN2002/MIDWAY-Assistant/releases/download/v1.03u/MIDWAY-Assistant-1.03u-All-You-Can-Eat-Windows-x64.zip"><img src="./docs/all-you-can-eat.svg" width="440" alt="Download All You Can Eat · 下载自助餐版"></a>
 
@@ -23,9 +23,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 
 **1.03i 无法检查更新？** 在上方下载相同类型的版本，完整解压到新文件夹，打开 MIDWAY Assistant.exe。确认设置和地图前请保留旧文件夹。从 1.03j 开始，主接口失败时会自动读取备用更新清单。如果仍然失败，可点击**打开发布页**。
 
-**Install 1.03u once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
+**Install 1.03v once** if you are on 1.03g or earlier. Extract the entire ZIP to a writable folder. Keep opening the original **MIDWAY Assistant.exe**. Choose **Settings → Updates**.
 
-**1.03g 及更早版本请先手动安装一次 1.03u**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
+**1.03g 及更早版本请先手动安装一次 1.03v**。将整个压缩包解压到可写文件夹，以后仍双击原来的 **MIDWAY Assistant.exe**。打开**设置 → 更新**。
 
 | Mode / 模式 | English | 简体中文 |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ The setup console closes when it starts the windowed app. A first-time Python in
 | Auto-update / 自动更新 | Downloads the same edition while idle. Choose when to restart once the download is ready. | 空闲时自动下载同一版本类型。下载就绪后选择何时重启。 |
 | Manual only / 仅手动检查 | No automatic update requests. Select **Check now** when needed. | 不自动检查。需要时点击**立即检查**。 |
 
-**Already using 1.03h?** Check for updates and download 1.03u. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
+**Already using 1.03h?** Check for updates and download 1.03v. Close and reopen the app once. The following options appear for future updates under **Settings → Updates**.
 
-**正在使用 1.03h？** 检查更新并下载 1.03u，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
+**正在使用 1.03h？** 检查更新并下载 1.03v，关闭并重新打开一次应用。之后有新版下载就绪时，**设置 → 更新**会显示以下选项。
 
 - **Restart Now / 立即重启** — Stop monitoring and save any map you want to keep first. The assistant reopens automatically. 请先停止监测并保存需要的地图，助手会自动重新打开。
 - **Update on Exit / 退出后更新** — Keep playing. Close the app normally and open the same EXE next time. 继续游戏，正常退出，下次打开原程序时启用新版。
@@ -70,6 +70,20 @@ Press **[** once to hide the window and again to restore it, even while the game
 **Settings → Shortcuts → Show / Hide** changes the only default binding. Click **Record**, press **Insert** or a combination such as **Ctrl+F8**, then click **Done**. The button returns to **Record** and the saved shortcut stays visible. Repeating the same shortcut also confirms it. Click **Done** without pressing a key to keep the old setting. **Clear** disables the shortcut. This key works globally and still reaches other programs, including game chat. Close settings before using it. Other actions start unassigned and work only in the tracker. Preferences are stored under `%LOCALAPPDATA%/SHUFFLE-Traker`.
 
 进入**设置 → 快捷键 → 显示或隐藏**可修改唯一的默认快捷键。点击 **Record**，按下 **Insert** 或 **Ctrl+F8** 等组合键，再点击 **Done**。按钮恢复为 **Record**，旁边保留已保存的快捷键。重复按下相同快捷键也可确认。未录入时点击 **Done** 保留原设置。点击**清除**可禁用。该键全局生效，按键仍会传给其他程序，包括游戏聊天框。使用前请关闭设置窗口。其他操作默认不绑定按键，仅在本程序内生效。设置保存在 `%LOCALAPPDATA%/SHUFFLE-Traker`。
+
+## Shop and directions / 商店与方向提示
+
+Start **Check Items** once. The assistant checks the shop and play area locally while inventory monitoring runs. Keep shop icons, prices, and the bottom HUD clear. **Pause** or **Stop Items** stops these hints. The app never buys or moves for you.
+
+- **◆** marks upgrades and matching ingredients. L, M, R and Sale mean left, middle, right and limited offers. Green means enough gold for that row. Red gives the shortfall. Each row is priced separately. A component is only one purchase. The top item uses the shop’s displayed total. Click a catalog item to inspect the tree. **Shop** is the detected price. **≈** is a base estimate. Discounts and rerolls may take two readings to appear.
+- Only recognized offers appear. Small digits, overlays, resolution, discounts or different layouts may cause omissions or mistakes. Check the price in game. Tested with two 16:9 shop images.
+- **Star button** points toward a visible Backstage pad. **Possible exit** is experimental. It looks for EXIT or 出口 lettering or separated red curtains in the central play area. The arrow starts at screen center. Percentages are measured from the left and top. No minimap routing or off-screen gate tracking. Combat exits have not been validated in live play.
+
+开启一次**背包识别**即可在本机自动检查商店及游戏画面。请勿遮挡商品、价格和底部背包。暂停或停止背包识别会停止这些提示。助手不会自动购买或移动。
+
+- **◆** 标出升级目标及相关配件。左、中、右、限时对应商店位置。绿色表示够买该行，红色显示还差多少。每行单独计算，配件价格只适用于该配件，顶部成品使用商店显示的总价。点击已收录物品查看合成树。“商店”为识别现价，“≈”为估算原价。刷新后需连续确认两次。
+- 仅显示识别到的商品。低分辨率、遮挡、折扣和不同布局可能造成漏识别或误读。请以游戏为准。已测试两张 16:9 商店截图。
+- **星形按钮**指向画面内的后台踏板。**疑似出口**为测试功能，在画面中部寻找出口文字或拉开的红色幕布。箭头以屏幕中心为起点，百分比从左边和上边算起。暂不支持小地图导航或屏幕外定位，战斗出口尚未实战验证。
 
 ## Live bag → Item tree / 实时背包 → 物品图鉴
 
@@ -134,9 +148,9 @@ The top suggestion appears below the six slots. A picture without a name is only
 
 **Inventory lights / 背包提示灯**
 
-Green means the listed components are present. Amber means you have some parts. Check scroll fees and gold in the shop. A hollow circle means no hero is selected. Only limited souvenir offers are scanned in the shop. This version does not scan the pointer.
+Green means the listed components are present. Amber means you have some parts. Check scroll fees and gold in the shop. A hollow circle means no hero is selected. Prices in the shop panel come from the visible offer rows. This version does not scan the pointer.
 
-绿灯表示已检测到所需配件，黄灯表示可搭配现有物品。请自行确认卷轴费用和金币。空心圆表示尚未选择英雄。商店目前仅识别限时纪念品。当前版本不会扫描鼠标周边。
+绿灯表示已检测到所需配件，黄灯表示可搭配现有物品。请自行确认卷轴费用和金币。空心圆表示尚未选择英雄。商店提示使用画面中的商品价格。当前版本不会扫描鼠标周边。
 
 Use the standard bottom HUD. The tracker checks six equipped slots at an adaptive interval and confirms each slot after two consistent reads. A custom area takes priority. Otherwise it follows the Dota 2 window or uses the monitor. Use full screen for browser replays.
 

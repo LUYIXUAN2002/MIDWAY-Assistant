@@ -239,7 +239,8 @@ class AutoWatch:
         return self.slots.copy()
 
 def panel(root,game,open_tree=None):
-    import balance
+    import balance,time,gate
+    import live_shop as shop
     import tkinter as tk
     from tkinter import ttk
     import mss,hero_reader
@@ -263,6 +264,50 @@ def panel(root,game,open_tree=None):
     w.bag=(0,)*6
     w.gold=None
     pending_gold=None
+    w.shop=()
+    market=shop.Watch()
+    exits=gate.Watch()
+    next_read=0
+    previous_report=None
+    w.notice=""
+    gate_label=line('',WHITE)
+    gate_label.pack_forget()
+    market_view=tk.Frame(w,bg=NAVY)
+    def render_shop(offers):
+        nonlocal previous_report
+        w.shop=offers
+        key=(offers,w.bag,w.selected_hero,w.gold)
+        if key==previous_report:return
+        previous_report=key
+        for c in market_view.winfo_children():c.destroy()
+        if not offers:
+            market_view.pack_forget()
+            return
+        if not market_view.winfo_manager():
+            market_view.pack(fill='x',before=hero)
+            if w.winfo_ismapped():root.master.yview_moveto(0)
+        wallet=f'{w.gold:,} G' if w.gold is not None else '—'
+        tk.Label(market_view,text=f'Shop 商店 · {wallet}    ◆ Linked 可搭配',bg=BLUE,fg=WHITE,font=('Segoe UI',-14,'bold')).pack(fill='x')
+        for plain,part,j,txt,color,i in shop.lines(offers,w.bag,w.selected_hero,w.gold):
+            b=tk.Label(market_view,text=txt,fg=color,bg=INK if plain else '#13405A',wraplength=391,
+                       justify='left',anchor='w',font=('Segoe UI',-13,'normal' if plain else 'bold'),pady=4)
+            if open_tree and isinstance(i,int) and i not in shop.OTHER:
+                b.configure(cursor='hand2')
+                b.bind('<Button-1>',lambda e,k=i:open_tree(k))
+            b.pack(fill='x',pady=1)
+        tk.Label(market_view,text='Detected prices · Verify in game / 识别价格，请核对',bg=NAVY,fg=MUTED).pack()
+    def hint(msg):
+        if w.shop:
+            first=shop.lines(w.shop,w.bag,w.selected_hero,w.gold)[0]
+            w.notice=first[3] if not first[0] else 'Shop open • See Items / 商店已打开，请查看背包'
+        else:w.notice=msg
+        if not msg:gate_label.pack_forget()
+        else:
+            gate_label.config(text=msg,fg='#FFDB8C')
+            if not gate_label.winfo_manager():
+                gate_label.pack(fill='x',before=hero)
+                if w.winfo_ismapped():root.master.yview_moveto(0)
+
     w.selected_hero=0
     reader=hero_reader.HeroLock()
     automatic=True
@@ -359,6 +404,8 @@ def panel(root,game,open_tree=None):
         paused=not paused
         w.monitor_paused=paused
         w.offer.pack_forget()
+        render_shop(market.feed(()))
+        hint('')
         pause.config(text='Resume 继续' if paused else 'Pause 暂停')
         if not paused and loading:status.config(text='Loading icons • 正在加载图标')
     pause=btn(controls,'Pause 暂停',toggle)
@@ -456,7 +503,7 @@ def panel(root,game,open_tree=None):
                 status.config(text='Read error / 读取失败 · '+type(exc).__name__)
                 w.after(600,tick)
     def scan():
-        nonlocal bank,watch,loading,pending_gold
+        nonlocal bank,watch,loading,pending_gold,next_read
         if stop.is_set():return
         while not result.empty():
             update=result.get()
@@ -472,6 +519,8 @@ def panel(root,game,open_tree=None):
             try:
                 view=game()
                 if view is None:
+                    render_shop(market.feed(()))
+                    hint('')
                     w.gold=pending_gold=None
                     status.config(text='Dota minimized / 游戏最小化')
                     w.after(300,tick)
@@ -492,6 +541,19 @@ def panel(root,game,open_tree=None):
                         value=None
                     w.gold=value if value==pending_gold else None
                     pending_gold=value
+                    if time.monotonic()>=next_read:
+                        next_read=time.monotonic()+.36
+                        def capture(rect):
+                            frame=grab.grab(rect)
+                            return Image.frombytes('RGB',frame.size,frame.rgb)
+                        try:
+                            listing=market.check(capture,view,w.selected_hero)
+                            render_shop(listing)
+                            hint('' if market.last is not None else exits.check(capture,view))
+                        except Exception:
+                            render_shop(market.feed(()))
+                            hint('')
+
                 frame,area=aligned(raw,view)
                 old=watch.slots.copy()
                 previous_location=watch.location
@@ -504,10 +566,13 @@ def panel(root,game,open_tree=None):
                         if not new[j] and j not in pins:
                             buttons[j].config(image=thumbs[j])
                 if new!=old or moved:refresh()
+                if w.shop:render_shop(w.shop)
                 count=sum(bool(pins[j][0] if j in pins else i) for j,i in enumerate(new))
                 info='Loading / 加载中' if loading else ('Click for tree 点击查看图鉴' if bank.ids else 'No icons 图标加载失败')
                 status.config(text=f'Matched 已匹配 {count}/6   •   '+info)
             except Exception as exc:
+                render_shop(market.feed(()))
+                hint('')
                 w.gold=pending_gold=None
                 status.config(text='Last scan · retrying / 上次结果 · 重试中 '+type(exc).__name__)
         elif paused:status.config(text='Paused / 已暂停')

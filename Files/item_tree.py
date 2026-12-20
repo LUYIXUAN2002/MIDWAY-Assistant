@@ -84,17 +84,24 @@ def panel(parent,initial,close,inv=None,from_bag=False):
     history=[]
     bag=Counter()
     gold=None
+    current_offers=()
+    def cost_label():
+        import live_shop as shop
+        live=shop.quote(current_offers,focus)
+        if live is None:return bill(focus,route,bag,gold)
+        return 'Shop 商店 · '+shop.payment(live,gold)
     browsing=False
     quote=None
     def sync():
-        nonlocal bag,gold
+        nonlocal bag,gold,current_offers
         if inv is None:return
         current=Counter(i for i in inv.bag if i)
-        changed=bag!=current
+        changed=bag!=current or current_offers!=inv.shop
+        current_offers=inv.shop
         bag,gold=current,inv.gold
         if not browsing:
             if changed:draw()
-            elif quote is not None:quote.config(text=bill(focus,route,bag,gold))
+            elif quote is not None:quote.config(text=cost_label())
         host.after(350,sync)
     focus=initial or 102
     route=0
@@ -147,7 +154,10 @@ def panel(parent,initial,close,inv=None,from_bag=False):
                     idx=pick_route(i,focus,bag)
                     missing,_,cost=breakdown(i,idx,bag)
                     color='#114D68' if not missing else '#193360'
-                    if cost is not None:text+=f'\n≈ {cost:,} G'
+                    import live_shop as shop
+                    live=shop.quote(current_offers,i)
+                    if live is not None:text+=f'\nShop 商店 {live:,} G'
+                    elif cost is not None:text+=f'\n≈ {cost:,} G'
             tile=button(p,text,lambda k=i:visit(k),i)
             tile.config(bg=color)
             tile.grid(row=pos//columns,column=pos%columns,padx=2,pady=2,sticky='nsew')
@@ -212,7 +222,7 @@ def panel(parent,initial,close,inv=None,from_bag=False):
         button(host,'  '+'\n'.join(NAMES[focus])+note,browse,focus,True).pack(fill='x',padx=26)
         if inv is not None:
             quote=tk.Label(host,bg=INK,fg='#FFDB8C',font=('Segoe UI',-14,'bold'),wraplength=394,pady=5,
-                           text=bill(focus,route,bag,gold))
+                           text=cost_label())
             quote.pack(fill='x',pady=3)
         label(host,'Upgrades / 可升级为')
         branch(sorted(PARENTS[focus],key=name),False)
@@ -226,6 +236,7 @@ def panel(parent,initial,close,inv=None,from_bag=False):
     if inv is not None:
         bag=Counter(i for i in inv.bag if i)
         gold=inv.gold
+        current_offers=inv.shop
     draw()
     sync()
     return host

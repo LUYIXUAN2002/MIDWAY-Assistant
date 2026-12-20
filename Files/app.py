@@ -608,6 +608,16 @@ def publish_choice(h,ids,found=()):
                 viewport.yview_moveto(0)
 
 choice.monitor(root,inventory_area,choice_context,publish_choice)
+notice=tk.Label(dock,bg='#12475E',fg='#FFDE90',font=('Segoe UI',-13,'bold'),wraplength=404,pady=3)
+def relay():
+    inv=inventory_window
+    msg=inv.notice if inv is not None and mode not in ('items','shuffle') and not active else ''
+    if msg:
+        notice.config(text=msg)
+        if not notice.winfo_manager():notice.pack(before=scroll,fill='x')
+    else:notice.pack_forget()
+    root.after(400,relay)
+root.after(400,relay)
 root.protocol('WM_DELETE_WINDOW',quit_app)
 for task in (monitor,speaker):threading.Thread(target=task,daemon=True).start()
 refresh()

@@ -1,4 +1,4 @@
-MIDWAY Assistant 1.03u   |   迷乱奇境助手
+MIDWAY Assistant 1.03v   |   迷乱奇境助手
 Windows 10 / 11 · 64-bit x64
 
 1. Download / 下载
@@ -80,3 +80,6 @@ Items and Win rates also check the reward cards and limited shop souvenirs local
 
 Check Items > click a named bag item > click an upgrade to see missing parts and estimated gold. Right-click to correct. Check prices in game.
 背包识别 > 点击有名称的物品 > 点击升级目标，查看缺少的配件和预计金币。右键修正，以游戏内价格为准。
+
+Check Items also scans shop prices and visible star buttons automatically. ◆ marks a related item. Verify prices and experimental exit arrows before acting.
+开启背包识别后自动识别商店价格及可见星形按钮。◆ 表示相关物品。请核对价格及测试版出口箭头。
