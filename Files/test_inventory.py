@@ -153,3 +153,16 @@ class InventoryReport(unittest.TestCase):
         self.assertIn('No matches',summary([],0,[],[]))
         self.assertIn('hero',summary([56],11,[],[]))
         self.assertIn('complete',summary([42,43],34,plans([42,43],34),[]))
+
+class ExpandedHud(unittest.TestCase):
+    def test_six_abilities(self):
+        from inventory import SCAN,thumbnail,capture_area,aligned,tiles
+        game=dict(width=2048,height=1152,left=0,top=0)
+        a=capture_area(game)
+        frame=Image.new('RGB',(a['width'],a['height']),(36,33,31))
+        expected=[256,109,75,107,251,200]
+        for j,i in enumerate(expected):
+            frame.paste(thumbnail(i).resize((65,47)),(71+70*(j%3),3+52*(j//3)))
+        view,rect=aligned(frame,game)
+        bank=Matcher({i:thumbnail(i) for i in SCAN})
+        self.assertEqual([bank.match(t) for t in tiles(view)],expected)

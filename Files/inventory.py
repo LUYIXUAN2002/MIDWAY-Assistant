@@ -104,16 +104,16 @@ def region(game,replay=False):
 
 def capture_area(game):
     a,b=region(game),region(game,True)
-    return dict(left=b['left'],top=b['top'],width=a['left']+a['width']-b['left'],height=b['height'])
+    return dict(left=b['left'],top=b['top'],width=a['left']+a['width']-b['left']+round(40*game['height']/1152),height=b['height'])
 
 def aligned(frame,game):
     # Dividers run the full height of the two inventory rows. Their luminance
     # varies less than pixels running through the centre of an item or ability.
     area=capture_area(game)
     # Normalize once. HUD position varies with the hero's ability bar.
-    cols=np.asarray(frame.convert('L').resize((247,108)),float)[5:-5].std(axis=0)
+    cols=np.asarray(frame.convert('L').resize((287,108)),float)[5:-5].std(axis=0)
     smooth=np.convolve(cols,[1/3]*3,mode='same')
-    score=smooth[70:107]+smooth[140:177]
+    score=smooth[70:147]+smooth[140:217]
     x=int(score.argmin())
     observer=smooth[73]+smooth[146]
     if observer+3<score[x] or (x<9 and observer<=score[x]+1):
@@ -122,6 +122,7 @@ def aligned(frame,game):
         # Keep a stable anchor when several adjacent columns are equally dark.
         if score[36]<=score[x]+3 or score[x]>60:x=36
         elif score[23]<=score[x]+3:x=23
+        elif score[69]<=score[x]+3:x=69
         rect=region(game)
         rect['left']-=round((36-x)*game['height']/1152)
     dx,dy=rect['left']-area['left'],rect['top']-area['top']
